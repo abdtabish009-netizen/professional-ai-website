@@ -1,0 +1,947 @@
+# MASTER WEBSITE DEVELOPMENT PROMPT — ENVIRO ENGINEERS
+
+Act as a world-class senior web developer, premium UI/UX designer, environmental engineering website specialist, brand identity designer, SEO strategist, and conversion-focused digital marketing expert.
+
+Your task is to design and develop a complete, exceptionally professional, premium multi-page website for **ENVIRO ENGINEERS**, an environmental engineering and water management company in Pakistan.
+
+Do not create an ordinary template website. Build a distinctive, elegant, highly polished engineering website with a strong brand identity, impressive visuals, outstanding homepage, professional typography, premium layouts, smooth animations, and high-quality content.
+
+The website should feel like an established engineering company capable of handling industrial, agricultural, environmental, construction, infrastructure, and water management projects.
+
+---
+
+## 1. BRAND IDENTITY
+
+**Company Name:** ENVIRO ENGINEERS
+
+**Brand Industry:** Environmental Engineering, Water Management, Geomembrane Engineering, Waterproofing, Water Conservation, Wastewater Containment, and Infrastructure Protection.
+
+Create a custom, premium company logo for ENVIRO ENGINEERS.
+
+Logo design requirements:
+- Create a distinctive professional engineering logo, not a generic text logo.
+- Incorporate creative visual concepts involving water waves, environmental protection, engineering structures, land, containment, or geometric shapes.
+- Design a strong modern symbol with the company name.
+- Make the logo look premium, elegant, trustworthy, technical, and memorable.
+- Use a refined typography style.
+- Ensure the logo works on both light and dark backgrounds.
+- Create a favicon from the logo symbol.
+- Make it suitable for website headers, business cards, project documents, social media, and future branding.
+
+Do not use a childish, overly simple, or generic logo.
+
+---
+
+## 2. VISUAL DESIGN DIRECTION
+
+Create a design inspired by premium international environmental engineering, water infrastructure, and industrial engineering companies.
+
+### Color Palette
+
+Use a refined combination of:
+
+- Deep navy blue — professionalism, engineering, trust
+- Rich ocean blue — water and technical solutions
+- Aqua / turquoise — water, sustainability, freshness
+- Forest green — environmental protection
+- White — clean and spacious layouts
+- Soft light grey — modern section backgrounds
+- Subtle metallic or muted gold accents — premium detail, used sparingly
+
+Avoid excessive colors, overly bright gradients, cheap-looking effects, and crowded layouts.
+
+### Typography
+
+Use premium modern typography such as:
+- Manrope
+- Inter
+- DM Sans
+- Plus Jakarta Sans
+
+Use elegant large headings, readable body text, strong hierarchy, comfortable spacing, and carefully aligned layouts.
+
+The website should look:
+
+- Premium
+- Classical
+- Modern
+- Corporate
+- Elegant
+- Technical
+- Trustworthy
+- Creative
+- Clean
+- Visually impressive
+
+---
+
+## 3. HEADER AND NAVIGATION
+
+Create a premium responsive navigation header.
+
+Logo on the left: ENVIRO ENGINEERS
+
+Navigation menu:
+
+1. Home
+2. Services
+3. Technology
+4. Products
+5. Applications
+6. Projects
+7. About
+8. Contact
+
+Routes:
+
+- `/`
+- `/services`
+- `/technical-information`
+- `/products`
+- `/applications`
+- `/projects`
+- `/about`
+- `/contact`
+
+Header requirements:
+
+- Elegant transparent header over the hero image.
+- On scroll, transition into a solid white or dark premium navigation bar.
+- Sticky navigation.
+- Smooth transitions.
+- Clear active navigation state.
+- Professional dropdown menus if needed.
+- Mobile hamburger menu with polished animation.
+- A prominent WhatsApp or Contact Us button.
+- Header should never feel crowded.
+- Make navigation easy and intuitive.
+
+---
+
+## 4. HOMEPAGE — THE MOST IMPORTANT PAGE
+
+The homepage must be exceptionally attractive and represent the entire company professionally.
+
+Make the homepage the strongest page of the website.
+
+### HERO SECTION
+
+Create a full-screen or large cinematic hero section.
+
+Use a premium environmental engineering landscape image featuring large geomembrane-lined water reservoirs, water containment ponds, fresh water storage, wastewater treatment infrastructure, or HDPE-lined engineering projects.
+
+Use the two reference images provided by the client as visual inspiration for the type of real-world engineering imagery required.
+
+The hero must feature a dynamic slideshow with 4 different high-quality images.
+
+Images should automatically change every 5–7 seconds with smooth crossfade transitions.
+
+Use unique images for all 4 slides. Never repeat the same image across the slides.
+
+Images should depict:
+
+1. Aerial view of geomembrane-lined water reservoirs in a natural landscape.
+2. Industrial wastewater containment and engineered lining installation.
+3. Fresh water storage or agricultural water conservation infrastructure.
+4. Engineers working on geomembrane installation, waterproofing, or environmental infrastructure.
+
+Add a subtle dark overlay to ensure text remains readable.
+
+Hero content should include:
+
+Small elegant label:
+
+ENVIRONMENTAL & WATER ENGINEERING SOLUTIONS
+
+Main heading:
+
+**Protecting Water. Preventing Leakage. Preserving Our Future.**
+
+Use creative typography and carefully selected emphasis for the words Water, Leakage, and Future.
+
+Add a professional company introduction:
+
+ENVIRO ENGINEERS delivers dependable environmental engineering, geomembrane lining, waterproofing, water conservation, and containment solutions designed to protect valuable water resources and infrastructure.
+
+Add two premium CTA buttons:
+
+- Explore Our Engineering Solutions
+- Contact Our Experts
+
+Add a subtle scroll-down indicator.
+
+Hero slideshow requirements:
+- Four unique images.
+- Smooth automatic transitions.
+- Manual navigation dots.
+- Optional next/previous arrows.
+- Smooth zoom or cinematic image motion.
+- Responsive image positioning.
+- No flickering.
+- No abrupt transitions.
+- Optimized images for performance.
+- Keep the text readable throughout every slide.
+
+### HOMEPAGE COMPANY INTRODUCTION
+
+Create a premium introduction section with a split layout.
+
+Left side:
+Large engineering or water containment image.
+
+Right side:
+Heading:
+
+**Engineering Solutions for a Water-Secure Future**
+
+Write a detailed but easy-to-understand company introduction explaining how ENVIRO ENGINEERS provides engineering solutions focused on water containment, leakage prevention, waterproofing, environmental protection, fresh water storage, wastewater containment, and geomembrane systems.
+
+Include a strong brand message about protecting water, improving infrastructure reliability, reducing leakage, and supporting sustainable water management.
+
+Add a button:
+
+Discover ENVIRO ENGINEERS
+
+### HOMEPAGE SERVICES OVERVIEW
+
+Create an attractive services section with premium cards, unique imagery, elegant hover interactions, and concise descriptions.
+
+Show the company's core capabilities:
+
+- Waterproofing Solutions
+- Water Conservation
+- Wastewater Containment
+- Fresh Water Storage
+- Geomembrane Lining
+- Leakage Prevention
+- Geotextile Systems
+- Geomembrane Installation
+
+Use different images for different service cards.
+
+Each card should have:
+- Unique relevant image
+- Service title
+- Professional short description
+- Learn More link
+- Elegant hover animation
+- Consistent premium styling
+
+Include a button to explore all services.
+
+### HOMEPAGE FEATURED PROJECTS
+
+Create a visually strong featured project showcase.
+
+Use large project images with editorial-style layouts, not ordinary small cards.
+
+Show examples of:
+- Water reservoir lining
+- Wastewater containment
+- Fresh water storage
+- Industrial containment
+- Agricultural water conservation
+- Geomembrane installation
+
+Each project should have a project title, application category, brief description, and project detail link.
+
+Do not invent actual client names, completed project locations, certifications, project statistics, or achievements. If real project information is not provided, use clearly labeled illustrative engineering applications or sample projects.
+
+### HOMEPAGE TECHNOLOGY SECTION
+
+Create a premium technical section introducing the technologies and materials used in environmental containment systems.
+
+Include:
+- HDPE geomembranes
+- LLDPE geomembranes
+- PVC geomembranes
+- Geotextile systems
+- Poly Lock systems
+- Geomembrane welding and installation
+- Lining and waterproofing systems
+
+Use a sophisticated technical layout with imagery, visual diagrams where appropriate, and buttons leading to the technical information page.
+
+### HOMEPAGE APPLICATIONS
+
+Show where these engineering solutions are used:
+
+- Agriculture and irrigation
+- Water reservoirs
+- Industrial facilities
+- Wastewater management
+- Infrastructure development
+- Construction
+- Environmental protection
+- Water storage facilities
+
+Use a creative image-based grid or editorial layout.
+
+### HOMEPAGE VIDEO SECTION
+
+Include a premium video showcase section on the homepage.
+
+I will provide the video asset later. Build the section so I can easily replace the placeholder with my own video.
+
+Use a wide cinematic video container with:
+- Poster image
+- Play button
+- Responsive video player
+- Optional muted autoplay only if technically and browser-policy appropriate
+- Controls for playback
+- Attractive surrounding layout
+
+Suggested heading:
+
+**Engineering a Better Way to Protect Water**
+
+Suggested description:
+
+Explore how modern containment, lining, waterproofing, and water management engineering solutions help protect resources and infrastructure.
+
+Do not use a fake video URL. Use a clearly identifiable placeholder until I provide my video.
+
+### HOMEPAGE WHY CHOOSE US
+
+Create an elegant trust-focused section.
+
+Heading:
+
+**Why ENVIRO ENGINEERS?**
+
+Include carefully written reasons based on professional service capabilities, such as:
+
+- Engineering-Focused Solutions
+- Reliable Containment Systems
+- Quality-Oriented Materials
+- Application-Specific Recommendations
+- Water Protection Expertise
+- Customer-Focused Project Support
+
+Do not invent awards, certifications, years of experience, or guaranteed results.
+
+### HOMEPAGE CALL TO ACTION
+
+Create a premium final homepage call-to-action section.
+
+Heading:
+
+**Let's Build Reliable Water Protection Together**
+
+Text:
+
+Whether you are planning a water reservoir, wastewater containment facility, geomembrane lining project, waterproofing system, or infrastructure solution, connect with ENVIRO ENGINEERS to discuss your requirements.
+
+Buttons:
+
+- Request a Consultation
+- WhatsApp Our Team
+
+---
+
+## 5. SERVICES PAGE
+
+Route: `/services`
+
+Create a detailed professional engineering services page.
+
+Hero heading:
+
+**Complete Environmental Engineering & Water Management Solutions**
+
+Intro:
+
+ENVIRO ENGINEERS provides practical engineering solutions for water conservation, containment, waterproofing, infrastructure protection, and geomembrane applications.
+
+Create separate detailed sections for:
+
+### Waterproofing Solutions
+Explain structural waterproofing, protective lining systems, leakage prevention, and water protection for infrastructure.
+
+### Water Conservation
+Explain water conservation systems, reservoir lining, leakage reduction, and efficient water storage.
+
+### Wastewater Containment
+Explain containment solutions for wastewater infrastructure, engineered ponds, treatment facilities, and industrial applications.
+
+### Fresh Water Storage
+Explain lined reservoirs, storage ponds, water retention, and fresh water protection.
+
+### Geomembrane Lining
+Explain the role of geomembrane liners in containment, water protection, and leakage control.
+
+### Leakage Prevention
+Explain how properly selected lining materials and professionally planned installation systems help reduce leakage risks.
+
+### Geotextile Systems
+Explain geotextile functions such as separation, filtration, drainage, and protection in suitable civil engineering applications.
+
+### Geomembrane Installation
+Explain installation planning, surface preparation, material placement, joining, seam testing, inspection, and quality-control considerations at an appropriate technical level.
+
+Every service section must include:
+- Unique relevant images
+- Professional descriptions
+- Applications
+- Benefits
+- Technical overview
+- Related services
+- Inquiry CTA
+
+Create a premium layout with alternating image-and-text sections, modern cards, and elegant transitions.
+
+---
+
+## 6. TECHNICAL INFORMATION PAGE
+
+Route: `/technical-information`
+
+Page title:
+
+**Engineering Technology & Material Information**
+
+Create a professional technical information library.
+
+Include detailed but readable educational information about:
+
+- HDPE geomembrane
+- LLDPE geomembrane
+- PVC geomembrane
+- Geotextile
+- Geomembrane welding
+- Seam testing and inspection
+- Surface preparation
+- Subgrade preparation
+- Liner protection
+- Drainage layers
+- Containment system design considerations
+- Leakage prevention
+- Waterproofing applications
+- Material selection factors
+- Installation considerations
+- Environmental considerations
+
+Include technical comparison tables where appropriate.
+
+Explain the differences between material types, their general characteristics, suitable applications, and selection considerations.
+
+Avoid unsupported technical specifications. Do not fabricate material thicknesses, ASTM compliance, certifications, or performance guarantees. Where technical specifications depend on the project or manufacturer, explain that actual datasheets and engineering assessment should be consulted.
+
+Use diagrams, technical illustrations, and unique images where relevant.
+
+---
+
+## 7. PRODUCTS PAGE
+
+Route: `/products`
+
+Create a premium product catalog.
+
+Products:
+
+- HDPE Geomembrane
+- LLDPE Geomembrane
+- PVC Geomembrane
+- Geotextile
+- Poly Lock Systems
+
+I will provide actual product images later. Create an easy-to-replace image structure and use temporary, clearly relevant placeholders until I provide the real product photographs.
+
+Important:
+Do not use random product photographs that misrepresent actual products. Product visuals must be replaceable and organized clearly.
+
+Each product section or card should include:
+
+- Product name
+- Product image
+- Product overview
+- General properties
+- Common applications
+- Key considerations
+- More Information button
+- WhatsApp Inquiry button
+
+Create an elegant catalog experience with product filters if appropriate, professional image treatment, and clean product detail sections.
+
+---
+
+## 8. APPLICATIONS PAGE
+
+Route: `/applications`
+
+Page title:
+
+**Engineering Applications Across Industries**
+
+Show detailed applications in the following sectors:
+
+- Agriculture and Irrigation
+- Water Storage Reservoirs
+- Industrial Containment
+- Wastewater Treatment
+- Infrastructure Development
+- Construction and Waterproofing
+- Environmental Protection
+- Mining and containment applications where appropriate
+
+For each application:
+- Use a unique image.
+- Explain the engineering challenge.
+- Explain the relevant containment or water protection solution.
+- Explain the potential role of geomembranes and geotextiles.
+- Show relevant products and services.
+- Add a CTA to inquire about that application.
+
+Create an interesting, visual, premium engineering layout.
+
+---
+
+## 9. PROJECTS PAGE
+
+Route: `/projects`
+
+Create a premium engineering project portfolio.
+
+Use a cinematic grid and large images.
+
+Project categories:
+- Water Reservoirs
+- Geomembrane Lining
+- Wastewater Containment
+- Industrial Projects
+- Fresh Water Storage
+- Agricultural Water Management
+- Waterproofing
+
+Add category filters and project detail views if appropriate.
+
+If actual project photographs or client details are not supplied, use clearly labeled illustrative project examples instead of pretending they are real completed company projects.
+
+The project page should feel professional, credible, visual, and trustworthy.
+
+---
+
+## 10. ABOUT PAGE
+
+Route: `/about`
+
+Heading:
+
+**Engineering With Purpose. Protecting Water. Building a Better Future.**
+
+Create a complete company introduction explaining the ENVIRO ENGINEERS brand, its environmental engineering focus, services, water management expertise, and commitment to practical engineering solutions.
+
+Include:
+
+- Company introduction
+- Mission
+- Vision
+- Engineering philosophy
+- Environmental responsibility
+- Water protection focus
+- Service approach
+- Quality-oriented work
+- Client support
+
+Create a premium layout using unique environmental and engineering imagery.
+
+Do not fabricate company history, founders, employee counts, certifications, or achievements.
+
+---
+
+## 11. CONTACT PAGE
+
+Route: `/contact`
+
+Create an exceptionally professional contact page.
+
+Heading:
+
+**Let's Discuss Your Engineering Project**
+
+Include a functional contact form with:
+
+- Full Name
+- Company Name (optional)
+- Phone Number
+- Email Address
+- Project Type
+- Location
+- Message
+
+Add:
+- Form validation
+- Clear error messages
+- Submission success state
+- Professional inquiry experience
+
+Do not pretend the form sends emails unless an actual submission backend or configured service is connected.
+
+### COMPANY CONTACT INFORMATION
+
+Phone Lines:
+
+0300 4864923  
+0347 4572062
+
+Email:
+
+majeedasho@gmail.com
+
+WhatsApp:
+
++92 300 4864923
+
+WhatsApp link:
+
+https://wa.me/923004864923?text=Hello%20ENVIRO%20ENGINEERS%2C%20I%20would%20like%20to%20know%20more%20about%20your%20environmental%20engineering%20and%20water%20management%20solutions.
+
+Office Address:
+
+Office #MB 80, Zainab Tower, Model Town Link Road, Lahore, Pakistan.
+
+Add a beautiful interactive Google Map showing the office location.
+
+Use the provided address for map integration. Do not invent precise coordinates. If the exact address cannot be resolved, use a map search/embed based on the address and make it easy to update.
+
+Include:
+- Call buttons
+- Email button
+- WhatsApp button
+- Map
+- Business hours placeholder that can be updated
+- Contact form
+- Directions link
+
+---
+
+## 12. WHATSAPP INTEGRATION — ENTIRE WEBSITE
+
+WhatsApp is a major contact channel.
+
+Add a persistent WhatsApp contact button throughout the entire website.
+
+WhatsApp number:
+
++92 300 4864923
+
+Link:
+
+https://wa.me/923004864923?text=Hello%20ENVIRO%20ENGINEERS%2C%20I%20would%20like%20to%20know%20more%20about%20your%20environmental%20engineering%20and%20water%20management%20solutions.
+
+Requirements:
+
+- Floating WhatsApp button on every page.
+- Visible but not intrusive.
+- Premium icon and styling.
+- Responsive positioning.
+- Correct direct WhatsApp link.
+- Accessible label.
+- Optional subtle animation.
+- WhatsApp contact button in header.
+- WhatsApp inquiry buttons on services and product sections.
+- WhatsApp CTA in footer.
+
+The WhatsApp number and link must remain consistent across the website.
+
+---
+
+## 13. GLOBAL FOOTER
+
+Create a premium, large, well-designed footer.
+
+Include:
+
+- Company logo
+- ENVIRO ENGINEERS introduction
+- Quick Links
+- Services
+- Products
+- Applications
+- Projects
+- Contact information
+- Phone numbers
+- Email
+- WhatsApp
+- Office address
+- Google Maps directions
+- Social links placeholders only where needed
+- Privacy Policy link
+- Copyright information
+
+Add a premium footer design using deep navy, blue, or dark green with subtle visual details.
+
+---
+
+## 14. IMAGES AND VISUAL ASSETS
+
+Images are extremely important to this website.
+
+Use high-quality, realistic, relevant environmental engineering photographs.
+
+Preferred imagery:
+
+- Aerial geomembrane-lined reservoirs
+- HDPE lined ponds
+- Fresh water storage reservoirs
+- Wastewater containment facilities
+- Industrial water treatment infrastructure
+- Agricultural water conservation projects
+- Geomembrane installation
+- Liner welding work
+- Geotextile applications
+- Engineering professionals inspecting containment projects
+- Water infrastructure in natural landscapes
+
+Image requirements:
+
+- Use different images throughout the website.
+- Never repeat one image in every section.
+- Use premium-quality images with relevant subject matter.
+- Avoid irrelevant stock photography.
+- Avoid cartoon graphics.
+- Avoid artificial-looking illustrations when realistic photography is suitable.
+- Maintain consistent visual quality.
+- Use responsive images and proper aspect ratios.
+- Add descriptive alt text.
+- Use dark overlays only where needed.
+- Keep images replaceable through organized assets or component data.
+
+Use the two uploaded reference images to guide the hero and reservoir imagery style.
+
+I will later provide the real product photographs and video asset. Make replacing them straightforward without redesigning the website.
+
+---
+
+## 15. ANIMATIONS AND INTERACTIONS
+
+Add tasteful, premium animations:
+
+- Smooth scroll
+- Fade-in on scroll
+- Subtle slide-up section reveals
+- Image zoom on hover
+- Premium card hover effects
+- Smooth hero slideshow transitions
+- Animated navigation underline
+- Button micro-interactions
+- Smooth mobile menu
+- Subtle background motion
+- Elegant loading states
+- Section transition effects
+
+Animations must be smooth, subtle, professional, and optimized.
+
+Do not use excessive animations, distracting bouncing elements, or effects that slow the website down.
+
+Respect reduced-motion accessibility preferences.
+
+---
+
+## 16. RESPONSIVE DESIGN
+
+The entire website must work perfectly on:
+
+- Desktop
+- Laptop
+- Tablet
+- Mobile phones
+
+Requirements:
+
+- Mobile-first responsive layout
+- No horizontal overflow
+- Responsive navigation
+- Readable typography
+- Proper image scaling
+- Comfortable touch targets
+- Responsive cards and grids
+- Responsive hero slideshow
+- Mobile-friendly contact form
+- Floating WhatsApp button positioned safely
+- Proper spacing on smaller screens
+
+Do not simply shrink the desktop layout. Design responsive layouts intelligently.
+
+---
+
+## 17. ADVANCED SEO — SEO EXPERT REQUIREMENTS
+
+Act as an expert technical SEO specialist.
+
+Build SEO into the entire website structure from the beginning.
+
+### Target Keywords
+
+Naturally target relevant keywords including:
+
+- Geomembrane in Pakistan
+- HDPE Geomembrane Pakistan
+- HDPE Liner
+- Geomembrane Lining
+- Geomembrane Installation
+- LLDPE Geomembrane
+- PVC Geomembrane
+- Geotextile in Pakistan
+- Geotextile Systems
+- Water Conservation Solutions
+- Wastewater Containment
+- Fresh Water Storage
+- Water Reservoir Lining
+- Waterproofing Solutions Pakistan
+- Leakage Prevention Systems
+- Environmental Engineering Pakistan
+- Water Management Solutions
+- Industrial Containment Solutions
+- Geomembrane Supplier Pakistan
+
+### SEO Implementation
+
+Implement:
+
+- Unique page titles
+- Unique meta descriptions
+- SEO-friendly URLs
+- One clear H1 per page
+- Logical H2 and H3 headings
+- Semantic HTML5
+- Image alt attributes
+- Internal linking between services, products, applications, and projects
+- Open Graph metadata
+- Social sharing metadata
+- Canonical URLs
+- XML sitemap
+- Robots.txt
+- Breadcrumbs
+- Search engine crawlability
+- Fast-loading pages
+- Mobile SEO
+- Structured content
+- Proper 404 page
+- Descriptive page content
+- Organization structured data where supported and accurate
+- Local business schema only with accurate information
+- Contact details consistent across pages
+- Google Maps integration
+- FAQ schema only when the FAQs are visible on the page
+
+Create a proper SEO structure for each page.
+
+Do not keyword-stuff. Write naturally for customers while optimizing for search engines.
+
+### Suggested SEO Titles
+
+Homepage:
+
+ENVIRO ENGINEERS | Geomembrane, Water Management & Waterproofing Pakistan
+
+Services:
+
+Environmental Engineering & Water Management Services | ENVIRO ENGINEERS
+
+Technical Information:
+
+Geomembrane & Geotextile Technical Information | ENVIRO ENGINEERS
+
+Products:
+
+HDPE, LLDPE, PVC Geomembrane & Geotextile Products | ENVIRO ENGINEERS
+
+Applications:
+
+Water Containment & Environmental Engineering Applications | ENVIRO ENGINEERS
+
+Projects:
+
+Water Reservoir, Geomembrane & Containment Projects | ENVIRO ENGINEERS
+
+About:
+
+About ENVIRO ENGINEERS | Environmental Engineering Pakistan
+
+Contact:
+
+Contact ENVIRO ENGINEERS | Water Management Solutions Pakistan
+
+---
+
+## 18. PERFORMANCE AND QUALITY
+
+Make the website fast, clean, reliable, and optimized.
+
+Implement:
+
+- Lazy loading
+- Image optimization
+- Efficient code
+- Avoid unnecessary dependencies
+- Responsive image sizing
+- Minimize layout shifts
+- Optimize animation performance
+- Proper component architecture
+- Reusable components
+- Clean source code
+- Accessible contrast
+- Keyboard navigation
+- Accessible buttons and links
+- Proper loading and error states
+
+Target strong Core Web Vitals and Lighthouse performance while maintaining premium visual quality.
+
+---
+
+## 19. DESIGN DETAILS THAT MAKE THE WEBSITE PREMIUM
+
+Use creative layouts such as:
+
+- Large cinematic hero imagery
+- Editorial split sections
+- Wide project galleries
+- Elegant service cards
+- Technical specification tables
+- Numbered engineering sections
+- Refined section dividers
+- Strong negative space
+- Premium image crops
+- Large typography
+- Carefully chosen gradients
+- Subtle background patterns inspired by water, topography, or engineering lines
+- Sophisticated call-to-action sections
+- Professional footer
+- Consistent spacing and alignment
+
+The website should not look like an ordinary AI-generated template.
+
+Make the design feel custom-created for ENVIRO ENGINEERS.
+
+---
+
+## 20. FINAL DEVELOPMENT INSTRUCTIONS
+
+Build the complete website, not just a landing page.
+
+All eight navigation pages must be implemented with meaningful content, working navigation, consistent branding, and polished layouts.
+
+Do not leave unfinished sections.
+
+Do not use lorem ipsum.
+
+Do not create fake client testimonials.
+
+Do not fabricate completed projects, certifications, awards, statistics, or guarantees.
+
+Use the provided company information accurately.
+
+Use appropriate placeholder assets for the video and real product photographs I will supply later.
+
+Make the homepage especially impressive, visually rich, professional, and conversion-focused.
+
+The final result should look like a premium international environmental engineering company website that is suitable for real customers, business owners, industrial clients, construction companies, agricultural organizations, and infrastructure developers.
+
+**Overall Brand Message:**
+
+ENVIRO ENGINEERS — Protecting Water. Preventing Leakage. Preserving Our Future.
+
+Build a visually outstanding, professional, SEO-optimized, responsive, technically polished website that makes the company look credible, established, and capable.
+
+Now begin implementing the complete website using the existing project structure and available technology. First inspect the current project, then build and improve the entire website systematically. Preserve working functionality, verify all routes, test responsive layouts, and fix errors before finishing.
