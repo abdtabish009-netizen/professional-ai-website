@@ -162,6 +162,8 @@ export function HeroAndServices({
                   src={slide.src}
                   alt={slide.alt}
                   referrerPolicy="no-referrer"
+                  decoding="async"
+                  fetchPriority={index === 0 ? 'high' : 'auto'}
                   className={`w-full h-full object-cover ${
                     slide.cropTop ? 'object-top scale-105' : 'object-center'
                   } ${isActive ? 'hero-kenburns' : ''}`}
@@ -241,30 +243,39 @@ export function HeroAndServices({
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3 sm:gap-3.5">
-              <button
-                type="button"
-                onClick={() => onNavigateSection('services')}
+              <a
+                href="#services"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigateSection('services');
+                }}
                 className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-lg bg-[#176B87] hover:bg-[#138A8A] text-white text-sm font-semibold shadow-lg shadow-[#0B1E2E]/40 transition-all duration-200 cursor-pointer whitespace-nowrap"
               >
                 <span>Explore Our Solutions</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigateSection('contact')}
+              </a>
+              <a
+                href="#contact"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigateSection('contact');
+                }}
                 className="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-lg bg-white/12 hover:bg-white/22 border border-white/30 backdrop-blur-xs text-white text-sm font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap"
               >
                 <span>Discuss Your Project</span>
                 <ArrowUpRight className="w-4 h-4 text-[#7DD3FC]" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigateSection('office-location')}
+              </a>
+              <a
+                href="#office-location"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigateSection('office-location');
+                }}
                 className="inline-flex items-center gap-2 px-4 py-3.5 rounded-lg bg-white/8 hover:bg-white/18 border border-white/20 backdrop-blur-xs text-slate-100 text-sm font-medium transition-all duration-200 cursor-pointer whitespace-nowrap"
               >
                 <MapPin className="w-4 h-4 text-[#7DD3FC]" aria-hidden="true" />
                 <span>Lahore Office &amp; Map</span>
-              </button>
+              </a>
               <a
                 href={SITE_CONFIG.whatsappUrl}
                 target="_blank"

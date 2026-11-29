@@ -119,10 +119,13 @@ export function CapabilitiesMarquee({ onNavigateSection }: CapabilitiesMarqueePr
   const renderCard = (item: CapabilityCardItem, keyPrefix: string) => {
     const Icon = item.icon;
     return (
-      <button
+      <a
         key={`${keyPrefix}-${item.id}`}
-        type="button"
-        onClick={() => onNavigateSection(item.targetSection)}
+        href={`#${item.targetSection}`}
+        onClick={(e) => {
+          e.preventDefault();
+          onNavigateSection(item.targetSection);
+        }}
         className="group w-[300px] sm:w-[320px] shrink-0 rounded-2xl border border-slate-200/90 bg-white px-4 py-3.5 shadow-[0_2px_10px_rgba(16,43,63,0.03)] hover:border-[#176B87]/50 hover:shadow-md transition-all duration-200 flex items-center justify-between gap-3.5 text-left cursor-pointer"
       >
         <div className="flex items-center gap-3.5 min-w-0">
@@ -138,7 +141,7 @@ export function CapabilitiesMarquee({ onNavigateSection }: CapabilitiesMarqueePr
           className="w-4 h-4 text-[#176B87] shrink-0 group-hover:translate-x-0.5 transition-transform"
           aria-hidden="true"
         />
-      </button>
+      </a>
     );
   };
 
@@ -159,14 +162,17 @@ export function CapabilitiesMarquee({ onNavigateSection }: CapabilitiesMarqueePr
             </h2>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onNavigateSection('services')}
+          <a
+            href="#services"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigateSection('services');
+            }}
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#102B3F] hover:text-[#176B87] transition-colors cursor-pointer whitespace-nowrap self-start md:self-auto"
           >
             <span>Explore Full Engineering Scope</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </button>
+          </a>
         </div>
       </div>
 

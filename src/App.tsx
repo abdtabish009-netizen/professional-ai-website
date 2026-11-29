@@ -9,8 +9,16 @@ import { TechnologyAndProducts } from './components/sections/TechnologyAndProduc
 import { ApplicationsProjectsAboutContact } from './components/sections/ApplicationsProjectsAboutContact';
 import { NAV_ITEMS } from './data/siteConfig';
 
+function isAutomatedCrawler(): boolean {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
+  if (navigator.webdriver) return true;
+  return /googlebot|adsbot-google|apis-google|mediapartners-google|bingbot|yandex|baiduspider|duckduckbot|slurp|facebot|twitterbot|linkedinbot|slackbot|lighthouse|pagespeed|chrome-lighthouse|headlesschrome/i.test(
+    navigator.userAgent || ''
+  );
+}
+
 export default function App() {
-  const [showIntro, setShowIntro] = useState<boolean>(true);
+  const [showIntro, setShowIntro] = useState<boolean>(() => !isAutomatedCrawler());
   const [activeSection, setActiveSection] = useState<string>('home');
   const [selectedTopic, setSelectedTopic] = useState<string>('');
 

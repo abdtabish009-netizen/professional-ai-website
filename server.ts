@@ -419,9 +419,21 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
+    app.get('/sitemap.xml', (_req: Request, res: Response) => {
+      res.type('application/xml; charset=utf-8');
+      res.sendFile(path.join(distDir, 'sitemap.xml'));
+    });
+    app.get('/robots.txt', (_req: Request, res: Response) => {
+      res.type('text/plain; charset=utf-8');
+      res.sendFile(path.join(distDir, 'robots.txt'));
+    });
     app.use(express.static(distDir));
-    app.get('*', (_req: Request, res: Response) => {
+    app.get(['/', '/index.html'], (_req: Request, res: Response) => {
       res.sendFile(path.join(distDir, 'index.html'));
+    });
+    app.use((_req: Request, res: Response) => {
+      res.setHeader('X-Robots-Tag', 'noindex');
+      res.status(404).send('Not Found');
     });
   }
 
