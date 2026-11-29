@@ -52,14 +52,14 @@ export function Footer({ onNavigateSection }: FooterProps) {
                   <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>WhatsApp {SITE_CONFIG.whatsappDisplay}</span>
                 </a>
-                <button
-                  type="button"
-                  onClick={() => onNavigateSection('home')}
+                <a
+                  href="#home"
+                  onClick={(e) => handleAnchor(e, 'home')}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-white/20 hover:bg-white/10 text-white text-xs font-semibold transition-colors cursor-pointer"
                 >
                   <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Back to Top</span>
-                </button>
+                </a>
               </div>
             </div>
 

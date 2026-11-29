@@ -98,9 +98,12 @@ export function SectionContactStrip({
           <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
           <span>WhatsApp · {SITE_CONFIG.whatsappDisplay}</span>
         </a>
-        <button
-          type="button"
-          onClick={() => onInquireTopic(topic)}
+        <a
+          href="#contact"
+          onClick={(e) => {
+            e.preventDefault();
+            onInquireTopic(topic);
+          }}
           className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
             isDark
               ? 'bg-[#176B87] hover:bg-[#138A8A] text-white'
@@ -109,7 +112,7 @@ export function SectionContactStrip({
         >
           <Send className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Submit Inquiry</span>
-        </button>
+        </a>
       </div>
     </div>
   );

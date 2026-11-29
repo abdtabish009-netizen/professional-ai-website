@@ -103,11 +103,13 @@ const WHY_ITEMS = [
 
 interface ApplicationsProjectsAboutContactProps {
   selectedTopic: string;
+  onNavigateSection: (sectionId: string) => void;
   onInquireTopic: (topic: string) => void;
 }
 
 export function ApplicationsProjectsAboutContact({
   selectedTopic,
+  onNavigateSection,
   onInquireTopic,
 }: ApplicationsProjectsAboutContactProps) {
   const [projectCategory, setProjectCategory] = useState<string>('All');
@@ -362,14 +364,17 @@ export function ApplicationsProjectsAboutContact({
                       <span className="text-xs font-medium text-[#102B3F]">
                         {sector.materials.join(' · ')}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => onInquireTopic(sector.title)}
+                      <a
+                        href="#contact"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onInquireTopic(sector.title);
+                        }}
                         className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#176B87] hover:text-[#102B3F] transition-colors cursor-pointer whitespace-nowrap"
                       >
                         <span>Inquire About Application</span>
                         <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
+                      </a>
                     </div>
                   </div>
                 </article>
@@ -396,7 +401,17 @@ export function ApplicationsProjectsAboutContact({
               </h2>
               <p className="mt-3 text-sm sm:text-base text-[#667784]">
                 Illustrative system architectures demonstrating how geomembrane lining,
-                waterproofing, and containment barriers are engineered across sectors.
+                waterproofing, and containment barriers are engineered across sectors.{' '}
+                <a
+                  href="#services"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigateSection('services');
+                  }}
+                  className="font-semibold text-[#176B87] hover:text-[#102B3F] underline underline-offset-4"
+                >
+                  Explore our geomembrane &amp; waterproofing services →
+                </a>
               </p>
             </div>
           </div>
@@ -501,7 +516,17 @@ export function ApplicationsProjectsAboutContact({
                 ENVIRO ENGINEERS is an environmental engineering and water management company based
                 in Lahore, Pakistan. Our work centers on dependable geomembrane containment,
                 structural waterproofing, fresh water storage, wastewater isolation, and
-                water-saving infrastructure designed around practical site conditions.
+                water-saving infrastructure designed around practical site conditions.{' '}
+                <a
+                  href="#contact"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigateSection('contact');
+                  }}
+                  className="font-semibold text-[#176B87] hover:text-[#102B3F] underline underline-offset-4"
+                >
+                  Contact our Lahore engineering desk →
+                </a>
               </p>
 
               <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-6">

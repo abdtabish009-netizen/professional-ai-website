@@ -62,6 +62,7 @@ const STACK_LAYERS = [
 const PRODUCT_FILTERS = ['All', 'Geomembranes', 'Geosynthetics', 'Anchoring Systems'] as const;
 
 interface TechnologyAndProductsProps {
+  onNavigateSection: (sectionId: string) => void;
   onInquireTopic: (topic: string) => void;
 }
 
@@ -75,7 +76,10 @@ interface ReportSubmissionResult {
   summaryText: string;
 }
 
-export function TechnologyAndProducts({ onInquireTopic }: TechnologyAndProductsProps) {
+export function TechnologyAndProducts({
+  onNavigateSection,
+  onInquireTopic,
+}: TechnologyAndProductsProps) {
   const [activeTechTab, setActiveTechTab] = useState(TECHNOLOGY_PILLARS[0].id);
   const [activeLayer, setActiveLayer] = useState(STACK_LAYERS[1].id);
   const [productFilter, setProductFilter] = useState<(typeof PRODUCT_FILTERS)[number]>('All');
@@ -435,6 +439,17 @@ export function TechnologyAndProducts({ onInquireTopic }: TechnologyAndProductsP
                   thicknesses are confirmed against engineering assessments and supplier datasheets.
                 </p>
               </div>
+              <a
+                href="#products"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigateSection('products');
+                }}
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#7DD3FC] hover:text-white transition-colors whitespace-nowrap shrink-0"
+              >
+                <span>Inspect Geomembrane &amp; Poly Lock Products</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </a>
             </div>
 
             <div className="rounded-xl border border-white/15 bg-[#0B1E2E]/90 overflow-x-auto">
@@ -506,7 +521,17 @@ export function TechnologyAndProducts({ onInquireTopic }: TechnologyAndProductsP
                 >
                   {SITE_CONFIG.secondaryEmail}
                 </a>
-                .
+                .{' '}
+                <a
+                  href="#applications"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigateSection('applications');
+                  }}
+                  className="font-semibold text-[#176B87] hover:text-[#102B3F] underline underline-offset-4"
+                >
+                  Explore sector applications →
+                </a>
               </p>
             </div>
 

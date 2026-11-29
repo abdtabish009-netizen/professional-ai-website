@@ -7,15 +7,7 @@ import { WaterIntroSplash } from './components/WaterIntroSplash';
 import { HeroAndServices } from './components/sections/HeroAndServices';
 import { TechnologyAndProducts } from './components/sections/TechnologyAndProducts';
 import { ApplicationsProjectsAboutContact } from './components/sections/ApplicationsProjectsAboutContact';
-import { NAV_ITEMS } from './data/siteConfig';
-
-function isAutomatedCrawler(): boolean {
-  if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
-  if (navigator.webdriver) return true;
-  return /googlebot|adsbot-google|apis-google|mediapartners-google|bingbot|yandex|baiduspider|duckduckbot|slurp|facebot|twitterbot|linkedinbot|slackbot|lighthouse|pagespeed|chrome-lighthouse|headlesschrome/i.test(
-    navigator.userAgent || ''
-  );
-}
+import { NAV_ITEMS, SECTION_SEO_META, isAutomatedCrawler } from './data/siteConfig';
 
 export default function App() {
   const [showIntro, setShowIntro] = useState<boolean>(() => !isAutomatedCrawler());
@@ -51,6 +43,18 @@ export default function App() {
     },
     [scrollToSection]
   );
+
+  // Sync page title and meta description cleanly with active section while keeping canonical URL fixed
+  useEffect(() => {
+    const meta = SECTION_SEO_META[activeSection] ?? SECTION_SEO_META.home;
+    if (document.title !== meta.title) {
+      document.title = meta.title;
+    }
+    const descEl = document.querySelector('meta[name="description"]');
+    if (descEl && descEl.getAttribute('content') !== meta.description) {
+      descEl.setAttribute('content', meta.description);
+    }
+  }, [activeSection]);
 
   // Active section scroll spy accounting for sticky header height
   useEffect(() => {
@@ -96,9 +100,13 @@ export default function App() {
           onInquireTopic={handleInquireTopic}
           onReplayIntro={() => setShowIntro(true)}
         />
-        <TechnologyAndProducts onInquireTopic={handleInquireTopic} />
+        <TechnologyAndProducts
+          onNavigateSection={scrollToSection}
+          onInquireTopic={handleInquireTopic}
+        />
         <ApplicationsProjectsAboutContact
           selectedTopic={selectedTopic}
+          onNavigateSection={scrollToSection}
           onInquireTopic={handleInquireTopic}
         />
       </main>

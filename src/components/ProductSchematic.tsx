@@ -5,13 +5,21 @@ interface ProductSchematicProps {
   className?: string;
 }
 
+const PRODUCT_IMAGE_ALTS: Record<ProductItem['id'], string> = {
+  hdpe: 'HDPE Geomembrane black polyethylene liner roll supplied in Pakistan for pond lining, canal seepage control, and wastewater containment',
+  lldpe: 'LLDPE Geomembrane flexible polyethylene liner roll for contoured agricultural water storage ponds and uneven soils in Pakistan',
+  pvc: 'PVC Geomembrane pliable waterproofing sheet roll for underground concrete tanks, tunnels, and structural waterproofing',
+  geotextile: 'Non-woven needle-punched geotextile fabric roll in Pakistan for geomembrane puncture protection, filtration, and separation',
+  polylock: 'Poly Lock HDPE concrete embed profile for watertight extrusion-welded joints between geomembranes and concrete headwalls',
+};
+
 export function ProductSchematic({ product, className = '' }: ProductSchematicProps) {
   if (product.photoUrl) {
     return (
       <div className={`group relative overflow-hidden bg-[#102B3F] ${className}`}>
         <img
           src={product.photoUrl}
-          alt={`${product.name} engineered containment material`}
+          alt={PRODUCT_IMAGE_ALTS[product.id] ?? `${product.name} engineered containment material`}
           referrerPolicy="no-referrer"
           loading="lazy"
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"

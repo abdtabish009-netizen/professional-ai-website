@@ -394,15 +394,18 @@ export function HeroAndServices({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onNavigateSection('capabilities')}
+        <a
+          href="#capabilities"
+          onClick={(e) => {
+            e.preventDefault();
+            onNavigateSection('capabilities');
+          }}
           aria-label="Scroll to engineering capabilities and field videos"
           className="hidden md:inline-flex items-center gap-2 absolute bottom-6 left-1/2 -translate-x-1/2 z-20 text-xs font-medium text-slate-300 hover:text-white transition-colors cursor-pointer"
         >
           <span>Scroll</span>
           <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
-        </button>
+        </a>
       </section>
 
       {/* 01B. CONTINUOUS ENGINEERING CAPABILITIES MARQUEE */}
@@ -575,14 +578,17 @@ export function HeroAndServices({
                       {activeReel.description}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => onInquireTopic(activeReel.title)}
+                  <a
+                    href="#contact"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onInquireTopic(activeReel.title);
+                    }}
                     className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#7DD3FC] hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
                   >
                     <span>Discuss Similar Scope</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  </button>
+                  </a>
                 </div>
               </div>
 
@@ -714,13 +720,16 @@ export function HeroAndServices({
                       Core Engineering Materials We Supply &amp; Install
                     </h3>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => onNavigateSection('products')}
+                  <a
+                    href="#products"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigateSection('products');
+                    }}
                     className="text-xs font-semibold text-[#176B87] hover:text-[#102B3F] cursor-pointer whitespace-nowrap"
                   >
                     Products &amp; Reports →
-                  </button>
+                  </a>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2 text-xs text-[#667784]">
                   {PRODUCTS_DATA.map((prod) => (
@@ -739,14 +748,17 @@ export function HeroAndServices({
               </div>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => onNavigateSection('services')}
+                <a
+                  href="#services"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigateSection('services');
+                  }}
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#102B3F] hover:bg-[#176B87] text-white text-sm font-semibold transition-colors cursor-pointer"
                 >
                   <span>View All 8 Services</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </button>
+                </a>
                 <a
                   href={SITE_CONFIG.whatsappUrl}
                   target="_blank"
@@ -896,14 +908,17 @@ export function HeroAndServices({
                         </ul>
 
                         <div className="mt-6 pt-4 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
-                          <button
-                            type="button"
-                            onClick={() => onInquireTopic(point.title)}
+                          <a
+                            href="#contact"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              onInquireTopic(point.title);
+                            }}
                             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#102B3F] hover:text-[#176B87] transition-colors cursor-pointer"
                           >
                             <span>Discuss This Solution</span>
                             <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                          </button>
+                          </a>
 
                           <a
                             href={`https://wa.me/923004864923?text=${encodeURIComponent(
@@ -940,14 +955,17 @@ export function HeroAndServices({
                   engineers pick the right lining system for every soil and water condition.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => onNavigateSection('contact')}
+              <a
+                href="#contact"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigateSection('contact');
+                }}
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#102B3F] hover:bg-[#176B87] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <span>Request Site Evaluation</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </button>
+              </a>
             </Reveal>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
@@ -1005,14 +1023,17 @@ export function HeroAndServices({
                       </div>
 
                       <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
-                        <button
-                          type="button"
-                          onClick={() => onInquireTopic(`${item.title} (${item.region})`)}
+                        <a
+                          href="#contact"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onInquireTopic(`${item.title} (${item.region})`);
+                          }}
                           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#176B87] hover:text-[#102B3F] transition-colors cursor-pointer"
                         >
                           <span>Inquire About Criteria</span>
                           <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                        </button>
+                        </a>
                         <a
                           href={`https://wa.me/923004864923?text=${encodeURIComponent(
                             `Hello ENVIRO ENGINEERS, I want guidance on ${item.title} (${item.region}).`
@@ -1146,7 +1167,17 @@ export function HeroAndServices({
             </h2>
             <p className="mt-4 text-base text-[#667784] leading-relaxed">
               Explore a comprehensive range of engineering solutions designed for water storage,
-              containment, waterproofing, leakage prevention, and infrastructure protection.
+              containment, waterproofing, leakage prevention, and infrastructure protection.{' '}
+              <a
+                href="#products"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigateSection('products');
+                }}
+                className="font-semibold text-[#176B87] hover:text-[#102B3F] underline underline-offset-4"
+              >
+                Compare HDPE, LLDPE, PVC, Geotextile &amp; Poly Lock materials →
+              </a>
             </p>
           </div>
 

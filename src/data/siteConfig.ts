@@ -75,6 +75,62 @@ export const NAV_ITEMS: AnchorNavItem[] = [
   { id: 'contact', label: 'Contact', href: '#contact' },
 ];
 
+export interface SectionSeoMetadata {
+  title: string;
+  description: string;
+}
+
+export const SECTION_SEO_META: Record<string, SectionSeoMetadata> = {
+  home: {
+    title: 'ENVIRO ENGINEERS | Geomembrane & Pond Lining Pakistan',
+    description:
+      'ENVIRO ENGINEERS: HDPE, LLDPE & PVC geomembrane supplier in Pakistan for pond & canal lining, water conservation, fresh water storage & waterproofing.',
+  },
+  services: {
+    title: 'Water Containment & Geomembrane Installation Services | ENVIRO ENGINEERS',
+    description:
+      'Waterproofing, canal lining, village pond lining, wastewater containment, fresh water storage, geotextile protection & geomembrane installation in Pakistan.',
+  },
+  technology: {
+    title: 'Geomembrane Welding, Seam QA & Poly Lock Technology | ENVIRO ENGINEERS',
+    description:
+      'Dual-track hot-wedge thermal welding, extrusion fillet sealing, air-channel pressure testing, subgrade prep & Poly Lock concrete anchor technology.',
+  },
+  products: {
+    title: 'HDPE, LLDPE, PVC Geomembranes, Geotextile & Poly Lock | ENVIRO ENGINEERS',
+    description:
+      'Explore HDPE liners, flexible LLDPE geomembranes, PVC waterproofing sheets, non-woven geotextiles & Poly Lock embeds supplied across Pakistan.',
+  },
+  applications: {
+    title: 'Pond Lining, Canal, Industrial & Wastewater Applications | ENVIRO ENGINEERS',
+    description:
+      'Geomembrane containment solutions for agriculture, farm ponds, irrigation canals, fresh water reservoirs, industrial lagoons & construction waterproofing.',
+  },
+  projects: {
+    title: 'Water Containment & Pond Lining Systems Portfolio | ENVIRO ENGINEERS',
+    description:
+      'Illustrative reservoir lining, rural village pond conservation, wastewater lagoon, canal seepage control & concrete waterproofing engineering models.',
+  },
+  about: {
+    title: 'About ENVIRO ENGINEERS | Environmental Engineering Lahore Pakistan',
+    description:
+      'Lahore-based environmental engineering company specializing in water conservation systems, geomembrane containment, leakage prevention & site support.',
+  },
+  contact: {
+    title: 'Contact ENVIRO ENGINEERS Lahore | Project Quotes & Product Reports',
+    description:
+      'Contact ENVIRO ENGINEERS at Zainab Tower, Model Town Link Road, Lahore via WhatsApp (0300 4864923), Yahoo Mail, Gmail, or our online project form.',
+  },
+};
+
+export function isAutomatedCrawler(): boolean {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
+  if (navigator.webdriver) return true;
+  return /googlebot|adsbot-google|apis-google|mediapartners-google|bingbot|yandex|baiduspider|duckduckbot|slurp|facebot|twitterbot|linkedinbot|slackbot|lighthouse|pagespeed|chrome-lighthouse|headlesschrome/i.test(
+    navigator.userAgent || ''
+  );
+}
+
 export const MEDIA_REGISTRY = {
   heroSlides: [
     {
