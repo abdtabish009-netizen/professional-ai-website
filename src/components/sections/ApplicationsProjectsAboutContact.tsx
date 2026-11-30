@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
@@ -128,6 +128,7 @@ export function ApplicationsProjectsAboutContact({
   const [message, setMessage] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submittedResult, setSubmittedResult] = useState<{
     referenceId: string;
@@ -175,6 +176,8 @@ export function ApplicationsProjectsAboutContact({
 
   const handleFormSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submittingRef.current) return;
+
     const nextErrors: Record<string, string> = {};
 
     if (!name.trim() || name.trim().length < 2) {
@@ -226,19 +229,33 @@ export function ApplicationsProjectsAboutContact({
       .filter(Boolean)
       .join('\n');
 
+    submittingRef.current = true;
     setSubmitting(true);
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
+
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
+        signal: controller.signal,
       });
-      const data = await response.json();
 
-      if (!response.ok || !data?.ok) {
-        setSubmitError(
-          data?.error || 'Could not submit form. Please use WhatsApp or Yahoo Mail directly.'
-        );
+      const rawText = await response.text();
+      let data: Record<string, unknown> | null = null;
+      try {
+        data = rawText ? (JSON.parse(rawText) as Record<string, unknown>) : null;
+      } catch {
+        data = null;
+      }
+
+      if (!response.ok || !data?.ok || !data?.delivered) {
+        const serverError =
+          typeof data?.error === 'string' && data.error.trim()
+            ? data.error
+            : `Server returned an unexpected response (${response.status}). Your entered details are preserved—please retry or contact us via WhatsApp (+92 300 4864923) or Yahoo Mail (${SITE_CONFIG.email}).`;
+        setSubmitError(serverError);
         return;
       }
 
@@ -267,11 +284,16 @@ export function ApplicationsProjectsAboutContact({
         gmailComposeUrl: gmailUrl,
         summaryText: fullSummary,
       });
-    } catch {
+    } catch (err) {
+      const isTimeout = err instanceof DOMException && err.name === 'AbortError';
       setSubmitError(
-        `Network error submitting the form. You can contact our team directly on WhatsApp (+92 300 4864923), Yahoo Mail (${SITE_CONFIG.email}), or Gmail (${SITE_CONFIG.secondaryEmail}).`
+        isTimeout
+          ? `The request timed out before the server confirmed delivery. Your form details are preserved—please try again or contact us on WhatsApp (+92 300 4864923) or Yahoo Mail (${SITE_CONFIG.email}).`
+          : `Unable to reach the submission server. Your entered details are preserved—please check your connection and retry, or contact our team on WhatsApp (+92 300 4864923), Yahoo Mail (${SITE_CONFIG.email}), or Gmail (${SITE_CONFIG.secondaryEmail}).`
       );
     } finally {
+      window.clearTimeout(timeoutId);
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
