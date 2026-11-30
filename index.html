@@ -205,10 +205,192 @@
         ]
       }
     </script>
+    <script>
+      (function () {
+        try {
+          var ua = navigator.userAgent || '';
+          var isBot =
+            navigator.webdriver === true ||
+            /googlebot|google-inspectiontool|storebot-google|googleother|google-extended|adsbot-google|apis-google|mediapartners-google|bingbot|yandex|baiduspider|duckduckbot|slurp|applebot|facebot|twitterbot|linkedinbot|slackbot|lighthouse|pagespeed|chrome-lighthouse|headlesschrome/i.test(
+              ua
+            );
+          if (isBot) {
+            document.documentElement.classList.add('ee-crawler');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <style id="ee-critical-boot-style">
+      html,
+      body {
+        margin: 0;
+      }
+      html:not(.ee-crawler) body {
+        background-color: #061523;
+      }
+      #ee-boot-shell {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        text-align: center;
+        background: linear-gradient(180deg, #061523 0%, #0b253a 52%, #0f3952 100%);
+        color: #ffffff;
+        font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        transition: opacity 220ms ease-out, visibility 220ms ease-out;
+      }
+      #ee-boot-shell.ee-boot-shell--hide {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .ee-crawler #ee-boot-shell {
+        display: none !important;
+      }
+      .ee-boot-emblem {
+        width: 4rem;
+        height: 4rem;
+        margin: 0 auto 1.25rem;
+        border-radius: 1rem;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(125, 211, 252, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.35);
+      }
+      .ee-boot-kicker {
+        margin: 0;
+        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+        font-size: 0.75rem;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: #7dd3fc;
+      }
+      .ee-boot-title {
+        margin: 0.9rem 0 0;
+        font-family: 'Manrope', 'Inter', system-ui, sans-serif;
+        font-size: clamp(2.1rem, 6vw, 4rem);
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+      }
+      .ee-boot-title-enviro {
+        color: #ffffff;
+      }
+      .ee-boot-title-engineers {
+        font-style: italic;
+        font-weight: 700;
+        color: #7dd3fc;
+      }
+      .ee-boot-tagline {
+        margin: 0.9rem auto 0;
+        max-width: 34rem;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        color: #e2e8f0;
+      }
+      .ee-boot-progress {
+        margin: 1.75rem auto 0;
+        width: 11rem;
+        height: 3px;
+        border-radius: 9999px;
+        background: rgba(255, 255, 255, 0.14);
+        overflow: hidden;
+      }
+      .ee-boot-progress-bar {
+        width: 45%;
+        height: 100%;
+        border-radius: 9999px;
+        background: linear-gradient(90deg, #38bdf8, #2dd4bf, #4ade80);
+        animation: eeBootSlide 1.15s ease-in-out infinite;
+      }
+      @keyframes eeBootSlide {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(260%);
+        }
+      }
+      .ee-seo-fallback {
+        max-width: 72rem;
+        margin: 0 auto;
+        padding: 1.5rem 1.25rem;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        color: #102b3f;
+        line-height: 1.65;
+      }
+      .ee-seo-fallback a {
+        color: #176b87;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .ee-seo-fallback nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem 1.25rem;
+        margin-top: 0.75rem;
+      }
+      .ee-seo-fallback section {
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #cbd5e1;
+      }
+      .ee-seo-fallback h1,
+      .ee-seo-fallback h2,
+      .ee-seo-fallback h3 {
+        color: #102b3f;
+        line-height: 1.25;
+      }
+    </style>
+    <noscript>
+      <style>
+        #ee-boot-shell {
+          display: none !important;
+        }
+        html,
+        body {
+          background-color: #f4f7f8 !important;
+        }
+      </style>
+    </noscript>
   </head>
   <body class="bg-[#F4F7F8] text-[#102B3F] antialiased selection:bg-[#176B87] selection:text-white">
+    <div id="ee-boot-shell" aria-hidden="true">
+      <div style="max-width: 44rem; width: 100%;">
+        <div class="ee-boot-emblem">
+          <svg width="38" height="32" viewBox="0 0 60 48" fill="none">
+            <path
+              d="M2 20C6.5 14.5 11.5 14.5 16 19.5C19 22.8 21.5 22.5 24 20.5V26.5C21 28.5 17.5 28.5 14 25C10.2 21.2 6.2 21.5 2 26V20Z"
+              fill="#38BDF8"
+            />
+            <path
+              d="M4 31C8.2 26.5 12.5 26.5 16.5 30.8C19.2 33.5 21.6 33.4 24 31.8V37.2C20.8 39 17.4 39 14.2 35.8C10.8 32.4 7.2 32.5 4 36.2V31Z"
+              fill="#2DD4BF"
+            />
+            <path d="M27 7H35.5V33H56.5L51 41H27V7Z" fill="#FFFFFF" />
+            <path d="M38.5 7H56.5L51 14.5H38.5V7Z" fill="#4ADE80" />
+            <path d="M38.5 19.5H52L46.8 27H38.5V19.5Z" fill="#38BDF8" />
+          </svg>
+        </div>
+        <p class="ee-boot-kicker">Environmental &amp; Water Infrastructure · Pakistan</p>
+        <div class="ee-boot-title">
+          <span class="ee-boot-title-enviro">ENVIRO</span>{' '}
+          <span class="ee-boot-title-engineers">ENGINEERS</span>
+        </div>
+        <p class="ee-boot-tagline">Protecting Water. Preventing Leakage. Preserving Our Future.</p>
+        <div class="ee-boot-progress">
+          <div class="ee-boot-progress-bar"></div>
+        </div>
+      </div>
+    </div>
     <div id="root">
-      <header>
+      <header class="ee-seo-fallback">
         <a href="#home">ENVIRO ENGINEERS</a>
         <nav aria-label="Primary Section Navigation">
           <a href="#home">Home</a>
@@ -221,7 +403,7 @@
           <a href="#contact">Contact</a>
         </nav>
       </header>
-      <main>
+      <main class="ee-seo-fallback">
         <section id="home">
           <h1>Protecting Water. Preventing Leakage. Preserving Our Future.</h1>
           <p>
@@ -320,7 +502,7 @@
           <p>Email: engramajeed@yahoo.com | majeedasho@gmail.com</p>
         </section>
       </main>
-      <footer>
+      <footer class="ee-seo-fallback">
         <p>ENVIRO ENGINEERS — Protecting Water. Preventing Leakage. Preserving Our Future.</p>
       </footer>
     </div>
