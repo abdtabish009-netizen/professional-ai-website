@@ -127,6 +127,7 @@ export function ApplicationsProjectsAboutContact({
   const [quantityOrArea, setQuantityOrArea] = useState('');
   const [location, setLocation] = useState('');
   const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
@@ -134,8 +135,7 @@ export function ApplicationsProjectsAboutContact({
   const [submittedResult, setSubmittedResult] = useState<{
     referenceId: string;
     submissionType: 'consultation' | 'product-report';
-    emailDispatched: boolean;
-    savedOnServer: boolean;
+    message: string;
     recipientEmail: string;
     secondaryEmail: string;
     yahooComposeUrl: string;
@@ -203,9 +203,13 @@ export function ApplicationsProjectsAboutContact({
     if (Object.keys(nextErrors).length > 0) return;
 
     const isReport = submissionMode === 'product-report';
-    const endpoint = isReport ? '/api/product-reports' : '/api/inquiries';
+    const SUCCESS_MESSAGE =
+      'Thank you! Your request has been submitted successfully. We have received your details and will contact you as soon as possible.';
+    const FAILURE_MESSAGE =
+      'Your request could not be sent at this time. Your information is still available in this form. Please try again or contact us directly.';
 
     const payload = {
+      submissionType: submissionMode,
       name: name.trim(),
       company: company.trim(),
       phone: phone.trim(),
@@ -214,10 +218,11 @@ export function ApplicationsProjectsAboutContact({
       ...(isReport ? { productName, quantityOrArea: quantityOrArea.trim() } : {}),
       location: location.trim(),
       message: message.trim(),
+      website: website.trim(),
     };
 
     const summaryText = [
-      `Type: ${isReport ? 'Client Product Report' : 'Project Consultation'}`,
+      `Type: ${isReport ? 'Product Request' : 'Project Consultation'}`,
       `Name: ${payload.name}`,
       payload.company ? `Company / Farm: ${payload.company}` : null,
       `Phone: ${payload.phone}`,
@@ -236,7 +241,7 @@ export function ApplicationsProjectsAboutContact({
     const timeoutId = window.setTimeout(() => controller.abort(), 15000);
 
     try {
-      const response = await fetch(endpoint, {
+      const response = await fetch('/api/send-request', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -251,19 +256,21 @@ export function ApplicationsProjectsAboutContact({
         data = null;
       }
 
-      if (!response.ok || !data?.ok || !data?.delivered) {
+      if (!response.ok || !data?.ok || data?.emailDispatched !== true) {
+        const isClientFeedbackStatus =
+          response.status === 400 || response.status === 409 || response.status === 429;
         const serverError =
-          typeof data?.error === 'string' && data.error.trim()
+          isClientFeedbackStatus && typeof data?.error === 'string' && data.error.trim()
             ? data.error
-            : `Server returned an unexpected response (${response.status}). Your entered details are preserved—please retry or contact us via WhatsApp (+92 300 4864923) or Yahoo Mail (${SITE_CONFIG.email}).`;
+            : FAILURE_MESSAGE;
         setSubmitError(serverError);
         return;
       }
 
-      const refId = String(data.referenceId || (isReport ? 'EE-PR-LOGGED' : 'EE-LOGGED'));
+      const refId = String(data.referenceId || (isReport ? 'EE-PR-SENT' : 'EE-SENT'));
       const fullSummary = `Reference ID: ${refId}\n${summaryText}`;
       const fallbackSubject = `[${refId}] ${
-        isReport ? 'Product Report' : 'Project Inquiry'
+        isReport ? 'Product Request' : 'Project Inquiry'
       }: ${isReport ? productName : category} (${payload.location})`;
       const yahooUrl =
         typeof data.yahooComposeUrl === 'string' && data.yahooComposeUrl
@@ -277,8 +284,8 @@ export function ApplicationsProjectsAboutContact({
       setSubmittedResult({
         referenceId: refId,
         submissionType: submissionMode,
-        emailDispatched: Boolean(data.emailDispatched),
-        savedOnServer: Boolean(data.savedOnServer),
+        message:
+          typeof data.message === 'string' && data.message.trim() ? data.message : SUCCESS_MESSAGE,
         recipientEmail: String(data.recipientEmail || SITE_CONFIG.email),
         secondaryEmail: String(data.secondaryEmail || SITE_CONFIG.secondaryEmail),
         yahooComposeUrl: yahooUrl,
@@ -286,13 +293,8 @@ export function ApplicationsProjectsAboutContact({
         summaryText: fullSummary,
       });
       trackFormSubmission(submissionMode, isReport ? productName : category, refId);
-    } catch (err) {
-      const isTimeout = err instanceof DOMException && err.name === 'AbortError';
-      setSubmitError(
-        isTimeout
-          ? `The request timed out before the server confirmed delivery. Your form details are preserved—please try again or contact us on WhatsApp (+92 300 4864923) or Yahoo Mail (${SITE_CONFIG.email}).`
-          : `Unable to reach the submission server. Your entered details are preserved—please check your connection and retry, or contact our team on WhatsApp (+92 300 4864923), Yahoo Mail (${SITE_CONFIG.email}), or Gmail (${SITE_CONFIG.secondaryEmail}).`
-      );
+    } catch {
+      setSubmitError(FAILURE_MESSAGE);
     } finally {
       window.clearTimeout(timeoutId);
       submittingRef.current = false;
@@ -771,11 +773,11 @@ export function ApplicationsProjectsAboutContact({
                   <div>
                       <h3 className="font-display text-2xl font-bold text-[#102B3F]">
                         {submissionMode === 'product-report'
-                          ? 'Product Order & Report Form'
+                          ? 'Product Order & Report Request'
                           : 'Project Consultation Form'}
                       </h3>
                       <p className="mt-1 text-xs sm:text-sm text-[#667784]">
-                        Saves on our backend server and transfers straight to{' '}
+                        Send your project details directly to our engineering team at{' '}
                         <strong className="text-[#102B3F]">{SITE_CONFIG.email}</strong> and{' '}
                         <strong className="text-[#102B3F]">{SITE_CONFIG.secondaryEmail}</strong>.
                       </p>
@@ -827,14 +829,10 @@ export function ApplicationsProjectsAboutContact({
                             Reference ID: {submittedResult.referenceId}
                           </p>
                           <h4 className="mt-1 font-display text-base font-bold">
-                            {submittedResult.submissionType === 'product-report'
-                              ? 'Client Product Report Recorded'
-                              : 'Project Inquiry Recorded'}
+                            Request Submitted
                           </h4>
                           <p className="mt-1 text-sm text-emerald-900">
-                            {submittedResult.emailDispatched
-                              ? `Your submission has been logged and emailed to ${submittedResult.recipientEmail} and ${submittedResult.secondaryEmail}. You may also open Yahoo Mail, Gmail, or WhatsApp below.`
-                              : `Your submission has been saved on our server (${submittedResult.referenceId}). Click below to send directly via Yahoo Mail (${submittedResult.recipientEmail}), Gmail (${submittedResult.secondaryEmail}), or WhatsApp.`}
+                            {submittedResult.message}
                           </p>
                         </div>
                       </div>
@@ -897,14 +895,53 @@ export function ApplicationsProjectsAboutContact({
                     </div>
                   </div>
                 ) : (
-                  <form onSubmit={handleFormSubmit} noValidate className="mt-6 space-y-5">
+                  <form onSubmit={handleFormSubmit} noValidate className="mt-6 space-y-5 relative">
+                    <div
+                      className="absolute -left-[9999px] w-px h-px overflow-hidden opacity-0 pointer-events-none"
+                      aria-hidden="true"
+                    >
+                      <label htmlFor="contact-website">Website</label>
+                      <input
+                        id="contact-website"
+                        name="website"
+                        type="text"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        value={website}
+                        onChange={(e) => setWebsite(e.target.value)}
+                      />
+                    </div>
                     {submitError && (
                       <div
                         role="alert"
-                        className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-900 text-sm flex items-start gap-2.5"
+                        className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-900 text-sm space-y-2"
                       >
-                        <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
-                        <span>{submitError}</span>
+                        <div className="flex items-start gap-2.5">
+                          <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
+                          <span>{submitError}</span>
+                        </div>
+                        <div className="pl-6.5 flex flex-wrap items-center gap-3 text-xs font-semibold">
+                          <a
+                            href={SITE_CONFIG.whatsappUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[#236B50] underline hover:text-[#102B3F]"
+                          >
+                            WhatsApp ({SITE_CONFIG.whatsappDisplay})
+                          </a>
+                          <a
+                            href={SITE_CONFIG.emailHref}
+                            className="text-[#176B87] underline hover:text-[#102B3F]"
+                          >
+                            {SITE_CONFIG.email}
+                          </a>
+                          <a
+                            href={`mailto:${SITE_CONFIG.secondaryEmail}`}
+                            className="text-[#176B87] underline hover:text-[#102B3F]"
+                          >
+                            {SITE_CONFIG.secondaryEmail}
+                          </a>
+                        </div>
                       </div>
                     )}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -1115,19 +1152,15 @@ export function ApplicationsProjectsAboutContact({
                       {submitting ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                          <span>
-                            {submissionMode === 'product-report'
-                              ? 'Submitting Product Report...'
-                              : 'Submitting Inquiry...'}
-                          </span>
+                          <span>Sending Request...</span>
                         </>
                       ) : (
                         <>
                           <Send className="w-4 h-4" aria-hidden="true" />
                           <span>
                             {submissionMode === 'product-report'
-                              ? 'Submit Order & Transfer to Yahoo Mail'
-                              : 'Submit & Transfer to Yahoo Mail'}
+                              ? 'Send Product Request'
+                              : 'Send Request'}
                           </span>
                         </>
                       )}

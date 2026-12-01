@@ -351,79 +351,175 @@ function isValidExternalHttpsUrl(rawUrl: string): boolean {
   }
 }
 
+const SUCCESS_MESSAGE =
+  'Thank you! Your request has been submitted successfully. We have received your details and will contact you as soon as possible.';
+
+const FAILURE_MESSAGE =
+  'Your request could not be sent at this time. Your information is still available in this form. Please try again or contact us directly.';
+
 function resolveRecipients(): string[] {
-  const raw = (process.env.INQUIRY_TO_EMAIL ?? '')
+  const combined = [process.env.CONTACT_TO_EMAIL ?? '', process.env.INQUIRY_TO_EMAIL ?? '']
+    .filter((v) => v.trim().length > 0)
+    .join(',');
+  const raw = combined
     .split(',')
-    .map((s) => s.trim())
+    .map((s) => stripCrLf(s))
     .filter((s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s));
-  return raw.length > 0 ? raw : DEFAULT_RECIPIENTS;
+  const unique = Array.from(new Set(raw));
+  return unique.length > 0 ? unique : DEFAULT_RECIPIENTS;
+}
+
+function resolveFromAddress(fallback: string): string {
+  const configured =
+    stripCrLf(process.env.CONTACT_FROM_EMAIL ?? '') || stripCrLf(process.env.EMAIL_FROM ?? '');
+  return configured || fallback;
+}
+
+function formatReadableTimestamp(isoTimestamp: string): string {
+  try {
+    const date = new Date(isoTimestamp);
+    const pkt = new Intl.DateTimeFormat('en-PK', {
+      timeZone: 'Asia/Karachi',
+      year: 'numeric',
+      month: 'short',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    }).format(date);
+    return `${pkt} PKT`;
+  } catch {
+    return isoTimestamp;
+  }
 }
 
 function buildEmailContent(record: InquiryRecord) {
   const isReport = record.submissionType === 'product-report';
-  const subjectPrefix = isReport ? 'Order / Product Report' : 'Project Inquiry';
+  const subjectPrefix = isReport ? 'Product Request' : 'Project Consultation';
+  const readableTime = formatReadableTimestamp(record.submittedAt);
   const safeSubject = stripCrLf(
-    `[${record.referenceId}] ${subjectPrefix}: ${record.productName || record.category} (${record.location})`
+    `[${record.referenceId}] New Request Submitted — ${subjectPrefix}: ${
+      record.productName || record.category
+    } (${record.location})`
   );
   const safeReplyTo = stripCrLf(record.email);
+  const replySubject = encodeURIComponent(`Re: ${safeSubject}`);
+  const replyHref = `mailto:${encodeURIComponent(safeReplyTo)}?subject=${replySubject}`;
+  const cleanTel = record.phone.replace(/[^\d+]/g, '');
+  const telHref = cleanTel ? `tel:${cleanTel}` : '';
 
-  const htmlRows = [
-    ['Submission Type', isReport ? 'Client Order / Product Report' : 'Project Consultation'],
+  const detailPairs: Array<[string, string]> = [
+    ['Request Type', isReport ? 'Product Order / Report Request' : 'Project Consultation'],
     ['Reference ID', record.referenceId],
-    ['Submitted At', record.submittedAt],
+    ['Submitted', `${readableTime} (${record.submittedAt})`],
     ['Client Name', record.name],
-    ['Company / Farm', record.company || 'N/A'],
+    ['Company / Farm', record.company || 'Not specified'],
     ['Phone / WhatsApp', record.phone],
     ['Client Email', record.email],
     ['Category', record.category],
-    ...(record.productName ? [['Product Selected', record.productName]] : []),
-    ...(record.quantityOrArea ? [['Dimensions / Quantity', record.quantityOrArea]] : []),
-    ['Location', record.location],
-  ]
+    ...(record.productName ? ([['Product Selected', record.productName]] as Array<[string, string]>) : []),
+    ...(record.quantityOrArea
+      ? ([['Dimensions / Quantity', record.quantityOrArea]] as Array<[string, string]>)
+      : []),
+    ['Site Location', record.location],
+  ];
+
+  const htmlRows = detailPairs
     .map(
       ([label, val]) =>
-        `<tr><td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;font-weight:600;color:#102B3F;width:180px;">${escapeHtml(
-          label
-        )}</td><td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;color:#334155;">${escapeHtml(
-          val
-        )}</td></tr>`
+        `<tr>
+          <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;font-weight:700;color:#102B3F;width:36%;vertical-align:top;font-size:13px;">${escapeHtml(
+            label
+          )}</td>
+          <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#334155;vertical-align:top;font-size:13px;word-break:break-word;">${escapeHtml(
+            val
+          )}</td>
+        </tr>`
     )
     .join('');
 
-  const htmlBody = `
-    <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;">
-      <div style="background:#102B3F;color:#ffffff;padding:18px 22px;">
-        <p style="margin:0;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#7DD3FC;">ENVIRO ENGINEERS · WEBSITE SUBMISSION</p>
-        <h2 style="margin:6px 0 0;font-size:18px;">${escapeHtml(subjectPrefix)} (${escapeHtml(
-    record.referenceId
-  )})</h2>
-      </div>
-      <div style="padding:18px 22px;background:#ffffff;">
-        <table style="width:100%;border-collapse:collapse;font-size:14px;">${htmlRows}</table>
-        <div style="margin-top:16px;padding:14px;background:#F4F7F8;border-radius:8px;border:1px solid #e2e8f0;">
-          <p style="margin:0 0 6px;font-size:12px;font-weight:700;color:#176B87;text-transform:uppercase;">Client Message / Site Requirements</p>
-          <p style="margin:0;font-size:14px;color:#102B3F;white-space:pre-wrap;line-height:1.5;">${escapeHtml(
-            record.message
-          )}</p>
-        </div>
-      </div>
-    </div>
-  `;
+  const htmlBody = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>${escapeHtml(safeSubject)}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f1f5f9;padding:20px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;background-color:#ffffff;border:1px solid #cbd5e1;border-radius:12px;overflow:hidden;">
+          <tr>
+            <td style="background-color:#102B3F;color:#ffffff;padding:22px 24px;">
+              <p style="margin:0;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#7DD3FC;">ENVIRO ENGINEERS · LAHORE, PAKISTAN</p>
+              <h1 style="margin:8px 0 0;font-size:20px;line-height:1.3;color:#ffffff;font-weight:700;">New Request Submitted</h1>
+              <p style="margin:6px 0 0;font-size:13px;color:#cbd5e1;">${escapeHtml(
+                subjectPrefix
+              )} · Ref: <strong style="color:#ffffff;">${escapeHtml(record.referenceId)}</strong></p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:20px 24px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;">
+                ${htmlRows}
+              </table>
+              <div style="margin-top:18px;padding:16px;background-color:#F4F7F8;border-radius:8px;border:1px solid #e2e8f0;">
+                <p style="margin:0 0 8px;font-size:11px;font-weight:700;color:#176B87;letter-spacing:0.8px;text-transform:uppercase;">Client Message / Site Requirements</p>
+                <p style="margin:0;font-size:14px;color:#102B3F;white-space:pre-wrap;line-height:1.55;">${escapeHtml(
+                  record.message
+                )}</p>
+              </div>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin-top:20px;">
+                <tr>
+                  <td style="padding-right:10px;padding-bottom:8px;">
+                    <a href="${escapeHtml(
+                      replyHref
+                    )}" style="display:inline-block;padding:11px 18px;background-color:#176B87;color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;border-radius:6px;">Reply to Client</a>
+                  </td>
+                  ${
+                    telHref
+                      ? `<td style="padding-bottom:8px;">
+                    <a href="${escapeHtml(
+                      telHref
+                    )}" style="display:inline-block;padding:11px 18px;background-color:#102B3F;color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;border-radius:6px;">Call ${escapeHtml(
+                          record.phone
+                        )}</a>
+                  </td>`
+                      : ''
+                  }
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:14px 24px;background-color:#f8fafc;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;">
+              Sent automatically by the ENVIRO ENGINEERS website contact system · https://enviro-eng.vercel.app
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
 
   const textBody = [
-    `Submission Type: ${isReport ? 'Client Order / Product Report' : 'Project Consultation'}`,
+    'ENVIRO ENGINEERS — New Request Submitted',
+    '========================================',
+    `Request Type: ${isReport ? 'Product Order / Report Request' : 'Project Consultation'}`,
     `Reference ID: ${record.referenceId}`,
-    `Submitted: ${record.submittedAt}`,
+    `Submitted: ${readableTime} (${record.submittedAt})`,
     `Name: ${record.name}`,
-    record.company ? `Company / Farm: ${record.company}` : 'Company / Farm: N/A',
-    `Phone: ${record.phone}`,
+    record.company ? `Company / Farm: ${record.company}` : 'Company / Farm: Not specified',
+    `Phone / WhatsApp: ${record.phone}`,
     `Email: ${record.email}`,
     `Category: ${record.category}`,
     record.productName ? `Product Selected: ${record.productName}` : null,
     record.quantityOrArea ? `Dimensions / Quantity: ${record.quantityOrArea}` : null,
-    `Location: ${record.location}`,
+    `Site Location: ${record.location}`,
     '',
-    'Details:',
+    'Client Message / Site Requirements:',
     record.message,
   ]
     .filter(Boolean)
@@ -439,9 +535,7 @@ async function sendViaResend(
   const apiKey = (process.env.RESEND_API_KEY ?? '').trim();
   if (!apiKey) return false;
 
-  const fromAddress =
-    stripCrLf(process.env.EMAIL_FROM ?? '') ||
-    'ENVIRO ENGINEERS Website <onboarding@resend.dev>';
+  const fromAddress = resolveFromAddress('ENVIRO ENGINEERS <onboarding@resend.dev>');
   const { safeSubject, safeReplyTo, htmlBody, textBody } = buildEmailContent(record);
 
   const controller = new AbortController();
@@ -499,8 +593,7 @@ async function sendViaSmtp(
     socketTimeout: 8000,
   });
 
-  const fromAddress =
-    stripCrLf(process.env.EMAIL_FROM ?? '') || `"ENVIRO ENGINEERS Website" <${user}>`;
+  const fromAddress = resolveFromAddress(`"ENVIRO ENGINEERS" <${user}>`);
   const { safeSubject, safeReplyTo, htmlBody, textBody } = buildEmailContent(record);
 
   await Promise.race([
@@ -653,7 +746,7 @@ export async function handleHealthRequest(req: ApiRequestLike, res: ApiResponseL
 export async function handleInquiryRequest(
   req: ApiRequestLike,
   res: ApiResponseLike,
-  submissionType: 'consultation' | 'product-report'
+  fixedSubmissionType?: 'consultation' | 'product-report'
 ): Promise<void> {
   applyApiHeaders(req, res);
 
@@ -693,6 +786,10 @@ export async function handleInquiryRequest(
     return;
   }
 
+  const rawType = typeof body.submissionType === 'string' ? body.submissionType.trim() : '';
+  const submissionType: 'consultation' | 'product-report' =
+    fixedSubmissionType ?? (rawType === 'product-report' ? 'product-report' : 'consultation');
+
   const { error, record } = validateAndNormalizePayload(body, submissionType);
   if (error || !record) {
     sendJson(res, 400, { ok: false, code: 'VALIDATION_ERROR', error: error || 'Invalid inquiry payload.' });
@@ -715,17 +812,17 @@ export async function handleInquiryRequest(
   const primaryYahoo = recipients[0] || DEFAULT_RECIPIENTS[0];
   const secondaryGmail = recipients[1] || DEFAULT_RECIPIENTS[1];
 
-  if (!channels.anyConfigured) {
+  if (!channels.resend && !channels.smtp) {
     sendJson(res, 503, {
       ok: false,
+      emailDispatched: false,
       code: 'EMAIL_SERVICE_NOT_CONFIGURED',
-      error:
-        'Automated server email delivery is not configured yet on this deployment. Your details are preserved—please use WhatsApp (+92 300 4864923) or email engramajeed@yahoo.com / majeedasho@gmail.com directly.',
+      error: FAILURE_MESSAGE,
     });
     return;
   }
 
-  let deliveryMethod: string | null = null;
+  let deliveryMethod: 'resend' | 'smtp' | null = null;
   const deliveryErrors: string[] = [];
 
   if (channels.resend) {
@@ -750,36 +847,31 @@ export async function handleInquiryRequest(
     }
   }
 
-  if (!deliveryMethod && channels.webhook) {
-    try {
-      const sent = await sendViaWebhook(record, recipients);
-      if (sent) deliveryMethod = 'webhook';
-    } catch (err) {
-      const reason = err instanceof Error ? err.message : String(err);
-      deliveryErrors.push(`webhook: ${reason}`);
-      console.error('Webhook delivery failed:', reason);
-    }
-  }
-
   if (!deliveryMethod) {
-    console.error('All configured inquiry delivery channels failed:', deliveryErrors.join(' | '));
+    console.error('All configured email delivery channels failed:', deliveryErrors.join(' | '));
     sendJson(res, 502, {
       ok: false,
+      emailDispatched: false,
       code: 'EMAIL_DELIVERY_FAILED',
-      error:
-        'The email delivery service could not deliver your inquiry right now. Your entered information has been kept—please retry in a moment or send via WhatsApp (+92 300 4864923).',
+      error: FAILURE_MESSAGE,
     });
     return;
+  }
+
+  if (channels.webhook) {
+    void sendViaWebhook(record, recipients).catch((err) => {
+      console.warn('Supplemental webhook notification failed:', err instanceof Error ? err.message : err);
+    });
   }
 
   markSubmissionFingerprint(fingerprint);
 
   const { dataDir, inquiriesFile, productReportsFile } = getStoragePaths();
   const targetFile = submissionType === 'product-report' ? productReportsFile : inquiriesFile;
-  const savedOnServer = appendJsonRecord(targetFile, dataDir, record);
+  appendJsonRecord(targetFile, dataDir, record);
 
   const emailSubject = `[${record.referenceId}] ${
-    submissionType === 'product-report' ? 'Order / Product Report' : 'Project Inquiry'
+    submissionType === 'product-report' ? 'Product Request' : 'Project Inquiry'
   }: ${record.productName || record.category} (${record.location})`;
 
   const emailBody = [
@@ -799,11 +891,13 @@ export async function handleInquiryRequest(
   sendJson(res, 201, {
     ok: true,
     delivered: true,
+    emailSent: true,
+    emailDispatched: true,
     deliveryMethod,
+    message: SUCCESS_MESSAGE,
     referenceId: record.referenceId,
+    submittedAt: record.submittedAt,
     submissionType,
-    savedOnServer,
-    emailDispatched: deliveryMethod === 'resend' || deliveryMethod === 'smtp',
     recipientEmail: primaryYahoo,
     secondaryEmail: secondaryGmail,
     recipientEmails: recipients,

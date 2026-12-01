@@ -78,7 +78,7 @@ interface TechnologyAndProductsProps {
 
 interface ReportSubmissionResult {
   referenceId: string;
-  emailDispatched: boolean;
+  message: string;
   recipientEmail: string;
   secondaryEmail: string;
   yahooComposeUrl: string;
@@ -105,6 +105,7 @@ export function TechnologyAndProducts({
   const [reportQuantityOrArea, setReportQuantityOrArea] = useState('');
   const [reportLocation, setReportLocation] = useState('');
   const [reportMessage, setReportMessage] = useState('');
+  const [reportWebsite, setReportWebsite] = useState('');
   const [reportErrors, setReportErrors] = useState<Record<string, string>>({});
   const [reportSubmitting, setReportSubmitting] = useState(false);
   const reportSubmittingRef = useRef(false);
@@ -159,8 +160,14 @@ export function TechnologyAndProducts({
     setReportSubmitError(null);
     if (Object.keys(nextErrors).length > 0) return;
 
+    const SUCCESS_MESSAGE =
+      'Thank you! Your request has been submitted successfully. We have received your details and will contact you as soon as possible.';
+    const FAILURE_MESSAGE =
+      'Your request could not be sent at this time. Your information is still available in this form. Please try again or contact us directly.';
+
     const selectedProductObj = PRODUCTS_DATA.find((p) => p.name === reportProductName);
     const payload = {
+      submissionType: 'product-report',
       name: reportName.trim(),
       company: reportCompany.trim(),
       phone: reportPhone.trim(),
@@ -170,6 +177,7 @@ export function TechnologyAndProducts({
       quantityOrArea: reportQuantityOrArea.trim(),
       location: reportLocation.trim(),
       message: reportMessage.trim(),
+      website: reportWebsite.trim(),
     };
 
     const summaryLines = [
@@ -191,7 +199,7 @@ export function TechnologyAndProducts({
     const timeoutId = window.setTimeout(() => controller.abort(), 15000);
 
     try {
-      const response = await fetch('/api/product-reports', {
+      const response = await fetch('/api/send-request', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -206,18 +214,20 @@ export function TechnologyAndProducts({
         data = null;
       }
 
-      if (!response.ok || !data?.ok || !data?.delivered) {
+      if (!response.ok || !data?.ok || data?.emailDispatched !== true) {
+        const isClientFeedbackStatus =
+          response.status === 400 || response.status === 409 || response.status === 429;
         const serverError =
-          typeof data?.error === 'string' && data.error.trim()
+          isClientFeedbackStatus && typeof data?.error === 'string' && data.error.trim()
             ? data.error
-            : `Server returned an unexpected response (${response.status}). Your entered details are preserved—please retry or contact us via WhatsApp (+92 300 4864923) or Yahoo Mail (${SITE_CONFIG.email}).`;
+            : FAILURE_MESSAGE;
         setReportSubmitError(serverError);
         return;
       }
 
-      const refId = String(data.referenceId || 'EE-PR-LOGGED');
+      const refId = String(data.referenceId || 'EE-PR-SENT');
       const fullSummary = `Reference ID: ${refId}\n${summaryLines}`;
-      const fallbackSubject = `[${refId}] Product Report: ${payload.productName} (${payload.location})`;
+      const fallbackSubject = `[${refId}] Product Request: ${payload.productName} (${payload.location})`;
       const yahooUrl =
         typeof data.yahooComposeUrl === 'string' && data.yahooComposeUrl
           ? data.yahooComposeUrl
@@ -229,7 +239,8 @@ export function TechnologyAndProducts({
 
       setReportResult({
         referenceId: refId,
-        emailDispatched: Boolean(data.emailDispatched),
+        message:
+          typeof data.message === 'string' && data.message.trim() ? data.message : SUCCESS_MESSAGE,
         recipientEmail: String(data.recipientEmail || SITE_CONFIG.email),
         secondaryEmail: String(data.secondaryEmail || SITE_CONFIG.secondaryEmail),
         yahooComposeUrl: yahooUrl,
@@ -237,13 +248,8 @@ export function TechnologyAndProducts({
         summaryText: fullSummary,
       });
       trackFormSubmission('product-report', payload.productName, refId);
-    } catch (err) {
-      const isTimeout = err instanceof DOMException && err.name === 'AbortError';
-      setReportSubmitError(
-        isTimeout
-          ? `The request timed out before the server confirmed delivery. Your details are preserved—please retry or contact us via WhatsApp (+92 300 4864923) or Yahoo Mail (${SITE_CONFIG.email}).`
-          : `Unable to reach the submission server. Your entered details are preserved—please check your connection and retry, or contact us via WhatsApp (+92 300 4864923), Yahoo Mail (${SITE_CONFIG.email}), or Gmail (${SITE_CONFIG.secondaryEmail}).`
-      );
+    } catch {
+      setReportSubmitError(FAILURE_MESSAGE);
     } finally {
       window.clearTimeout(timeoutId);
       reportSubmittingRef.current = false;
@@ -860,7 +866,7 @@ export function TechnologyAndProducts({
         </div>
       )}
 
-      {/* Client Product Report Submission Modal (Saved on Server + Direct Yahoo Mail Transfer) */}
+      {/* Client Product Request Submission Modal */}
       {reportModalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-xs"
@@ -876,10 +882,10 @@ export function TechnologyAndProducts({
             <div className="px-6 py-5 bg-[#102B3F] text-white flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs text-[#7DD3FC] font-semibold uppercase tracking-wider">
-                  Client Order, Product Report &amp; Yahoo Transfer
+                  Direct Engineering &amp; Quote Request
                 </p>
                 <h2 id="product-report-modal-title" className="mt-1 font-display text-xl sm:text-2xl font-bold">
-                  Submit Product Order / Report
+                  Submit Product Request
                 </h2>
               </div>
               <button
@@ -903,15 +909,13 @@ export function TechnologyAndProducts({
                       />
                       <div>
                         <p className="font-mono-tech text-xs font-bold text-[#236B50]">
-                          Report ID: {reportResult.referenceId}
+                          Reference ID: {reportResult.referenceId}
                         </p>
                         <h3 className="mt-1 font-display text-base font-bold">
-                          Product Report Saved Successfully
+                          Request Submitted
                         </h3>
                         <p className="mt-1 text-sm text-emerald-900">
-                          {reportResult.emailDispatched
-                            ? `Your product report was logged and emailed to ${reportResult.recipientEmail} and ${reportResult.secondaryEmail}. You may also open Yahoo Mail, Gmail, or WhatsApp below.`
-                            : `Your product report is saved on our server (${reportResult.referenceId}). Click below to send directly via Yahoo Mail (${reportResult.recipientEmail}), Gmail (${reportResult.secondaryEmail}), or WhatsApp.`}
+                          {reportResult.message}
                         </p>
                       </div>
                     </div>
@@ -962,10 +966,25 @@ export function TechnologyAndProducts({
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleReportSubmit} noValidate className="space-y-4">
+                <form onSubmit={handleReportSubmit} noValidate className="space-y-4 relative">
+                  <div
+                    className="absolute -left-[9999px] w-px h-px overflow-hidden opacity-0 pointer-events-none"
+                    aria-hidden="true"
+                  >
+                    <label htmlFor="report-website">Website</label>
+                    <input
+                      id="report-website"
+                      name="website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={reportWebsite}
+                      onChange={(e) => setReportWebsite(e.target.value)}
+                    />
+                  </div>
+
                   <p className="text-xs sm:text-sm text-[#667784]">
-                    Submit your pond, canal, or structural waterproofing material report. It logs
-                    on our server and prepares direct transfers to{' '}
+                    Submit your pond, canal, or structural waterproofing inquiry directly to our engineering team at{' '}
                     <strong className="text-[#102B3F]">{SITE_CONFIG.email}</strong> &amp;{' '}
                     <strong className="text-[#102B3F]">{SITE_CONFIG.secondaryEmail}</strong>.
                   </p>
@@ -973,10 +992,34 @@ export function TechnologyAndProducts({
                   {reportSubmitError && (
                     <div
                       role="alert"
-                      className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-900 text-sm flex items-start gap-2.5"
+                      className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-900 text-sm space-y-2"
                     >
-                      <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
-                      <span>{reportSubmitError}</span>
+                      <div className="flex items-start gap-2.5">
+                        <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
+                        <span>{reportSubmitError}</span>
+                      </div>
+                      <div className="pl-6.5 flex flex-wrap items-center gap-3 text-xs font-semibold">
+                        <a
+                          href={SITE_CONFIG.whatsappUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[#236B50] underline hover:text-[#102B3F]"
+                        >
+                          WhatsApp ({SITE_CONFIG.whatsappDisplay})
+                        </a>
+                        <a
+                          href={SITE_CONFIG.emailHref}
+                          className="text-[#176B87] underline hover:text-[#102B3F]"
+                        >
+                          {SITE_CONFIG.email}
+                        </a>
+                        <a
+                          href={`mailto:${SITE_CONFIG.secondaryEmail}`}
+                          className="text-[#176B87] underline hover:text-[#102B3F]"
+                        >
+                          {SITE_CONFIG.secondaryEmail}
+                        </a>
+                      </div>
                     </div>
                   )}
 
@@ -1155,17 +1198,17 @@ export function TechnologyAndProducts({
                     <button
                       type="submit"
                       disabled={reportSubmitting}
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#102B3F] hover:bg-[#176B87] disabled:opacity-60 text-white text-sm font-semibold transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#102B3F] hover:bg-[#176B87] disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors cursor-pointer"
                     >
                       {reportSubmitting ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                          <span>Saving Product Report...</span>
+                          <span>Sending Request...</span>
                         </>
                       ) : (
                         <>
                           <Send className="w-4 h-4" aria-hidden="true" />
-                          <span>Submit Order &amp; Transfer to Yahoo Mail</span>
+                          <span>Send Product Request</span>
                         </>
                       )}
                     </button>

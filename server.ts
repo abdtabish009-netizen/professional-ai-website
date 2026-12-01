@@ -31,6 +31,10 @@ async function startServer() {
     return handleHealthRequest(req, res);
   });
 
+  app.all('/api/send-request', (req: Request, res: Response) => {
+    return handleInquiryRequest(req, res);
+  });
+
   app.all('/api/inquiries', (req: Request, res: Response) => {
     return handleInquiryRequest(req, res, 'consultation');
   });
