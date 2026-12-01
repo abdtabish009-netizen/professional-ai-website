@@ -1,23 +1,19 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import {
-  AlertCircle,
   ArrowRight,
   ArrowUpRight,
   CheckCircle2,
   Clock,
   Compass,
-  Copy,
   Droplets,
   FileText,
   Info,
   Layers,
   Leaf,
-  Loader2,
   Mail,
   MapPin,
   MessageCircle,
   Phone,
-  Send,
   ShieldCheck,
   Target,
   Users,
@@ -34,6 +30,15 @@ import {
 } from '../../data/engineeringData';
 import { MEDIA_REGISTRY, SITE_CONFIG, buildGmailComposeUrl, buildYahooComposeUrl } from '../../data/siteConfig';
 import { trackFormSubmission } from '../../utils/analytics';
+import {
+  buildMailtoRequestUrl,
+  buildWhatsAppRequestUrl,
+  EmailRecipientChoice,
+  formatRequestText,
+  getEmailRecipientLabel,
+  launchExternalUri,
+  RequestMessageInput,
+} from '../../utils/requestLinks';
 
 const PROJECT_CATEGORIES = [
   'All',
@@ -127,22 +132,16 @@ export function ApplicationsProjectsAboutContact({
   const [quantityOrArea, setQuantityOrArea] = useState('');
   const [location, setLocation] = useState('');
   const [message, setMessage] = useState('');
-  const [website, setWebsite] = useState('');
+  const [emailRecipientChoice, setEmailRecipientChoice] = useState<EmailRecipientChoice>('both');
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [submitting, setSubmitting] = useState(false);
-  const submittingRef = useRef(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [submittedResult, setSubmittedResult] = useState<{
-    referenceId: string;
-    submissionType: 'consultation' | 'product-report';
-    message: string;
-    recipientEmail: string;
-    secondaryEmail: string;
-    yahooComposeUrl: string;
-    gmailComposeUrl: string;
-    summaryText: string;
+  const actionLockRef = useRef(false);
+  const [actionNotice, setActionNotice] = useState<{
+    method: 'whatsapp' | 'email';
+    url: string;
+    recipientLabel?: string;
+    yahooUrl?: string;
+    gmailUrl?: string;
   } | null>(null);
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (selectedTopic) {
@@ -156,8 +155,7 @@ export function ApplicationsProjectsAboutContact({
       setMessage((prev) =>
         prev.includes(selectedTopic) ? prev : `Inquiry regarding: ${selectedTopic}. ${prev}`.trim()
       );
-      setSubmittedResult(null);
-      setSubmitError(null);
+      setActionNotice(null);
     }
   }, [selectedTopic]);
 
@@ -175,10 +173,7 @@ export function ApplicationsProjectsAboutContact({
       ? ILLUSTRATIVE_PROJECTS
       : ILLUSTRATIVE_PROJECTS.filter((p) => p.category === projectCategory);
 
-  const handleFormSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (submittingRef.current) return;
-
+  const validateAndBuildRequest = (): RequestMessageInput | null => {
     const nextErrors: Record<string, string> = {};
 
     if (!name.trim() || name.trim().length < 2) {
@@ -188,141 +183,79 @@ export function ApplicationsProjectsAboutContact({
     if (phoneDigits.length < 7) {
       nextErrors.phone = 'Please enter a valid phone or WhatsApp number.';
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       nextErrors.email = 'Please enter a valid email address.';
     }
     if (!location.trim()) {
       nextErrors.location = 'Please provide your village, city, or project location.';
     }
     if (!message.trim() || message.trim().length < 10) {
-      nextErrors.message = 'Please describe your project scope or report details (at least 10 characters).';
+      nextErrors.message = 'Please describe your project scope or order details (at least 10 characters).';
     }
 
     setErrors(nextErrors);
-    setSubmitError(null);
-    if (Object.keys(nextErrors).length > 0) return;
+    if (Object.keys(nextErrors).length > 0) {
+      setActionNotice(null);
+      return null;
+    }
 
     const isReport = submissionMode === 'product-report';
-    const SUCCESS_MESSAGE =
-      'Thank you! Your request has been submitted successfully. We have received your details and will contact you as soon as possible.';
-    const FAILURE_MESSAGE =
-      'Your request could not be sent at this time. Your information is still available in this form. Please try again or contact us directly.';
+    const selectedItem = isReport ? productName : category;
+    const subject = `${isReport ? 'Product Order / Report' : 'Project Consultation'}: ${selectedItem} (${location.trim()})`;
 
-    const payload = {
-      submissionType: submissionMode,
+    return {
+      requestType: isReport ? 'Product Order / Report' : 'Project Consultation',
+      subject,
       name: name.trim(),
       company: company.trim(),
       phone: phone.trim(),
       email: email.trim(),
-      category: isReport ? 'Product Report' : category,
-      ...(isReport ? { productName, quantityOrArea: quantityOrArea.trim() } : {}),
+      productOrService: selectedItem,
+      quantity: isReport ? quantityOrArea.trim() : '',
       location: location.trim(),
-      message: message.trim(),
-      website: website.trim(),
+      details: message.trim(),
     };
-
-    const summaryText = [
-      `Type: ${isReport ? 'Product Request' : 'Project Consultation'}`,
-      `Name: ${payload.name}`,
-      payload.company ? `Company / Farm: ${payload.company}` : null,
-      `Phone: ${payload.phone}`,
-      `Email: ${payload.email}`,
-      isReport ? `Product Selected: ${productName}` : `Project Category: ${payload.category}`,
-      isReport && quantityOrArea.trim() ? `Site Area / Qty: ${quantityOrArea.trim()}` : null,
-      `Location: ${payload.location}`,
-      `Details: ${payload.message}`,
-    ]
-      .filter(Boolean)
-      .join('\n');
-
-    submittingRef.current = true;
-    setSubmitting(true);
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
-
-    try {
-      const response = await fetch('/api/send-request', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        signal: controller.signal,
-      });
-
-      const rawText = await response.text();
-      let data: Record<string, unknown> | null = null;
-      try {
-        data = rawText ? (JSON.parse(rawText) as Record<string, unknown>) : null;
-      } catch {
-        data = null;
-      }
-
-      if (!response.ok || !data?.ok || data?.emailDispatched !== true) {
-        const isClientFeedbackStatus =
-          response.status === 400 || response.status === 409 || response.status === 429;
-        const serverError =
-          isClientFeedbackStatus && typeof data?.error === 'string' && data.error.trim()
-            ? data.error
-            : FAILURE_MESSAGE;
-        setSubmitError(serverError);
-        return;
-      }
-
-      const refId = String(data.referenceId || (isReport ? 'EE-PR-SENT' : 'EE-SENT'));
-      const fullSummary = `Reference ID: ${refId}\n${summaryText}`;
-      const fallbackSubject = `[${refId}] ${
-        isReport ? 'Product Request' : 'Project Inquiry'
-      }: ${isReport ? productName : category} (${payload.location})`;
-      const yahooUrl =
-        typeof data.yahooComposeUrl === 'string' && data.yahooComposeUrl
-          ? data.yahooComposeUrl
-          : buildYahooComposeUrl(fallbackSubject, fullSummary);
-      const gmailUrl =
-        typeof data.gmailComposeUrl === 'string' && data.gmailComposeUrl
-          ? data.gmailComposeUrl
-          : buildGmailComposeUrl(fallbackSubject, fullSummary);
-
-      setSubmittedResult({
-        referenceId: refId,
-        submissionType: submissionMode,
-        message:
-          typeof data.message === 'string' && data.message.trim() ? data.message : SUCCESS_MESSAGE,
-        recipientEmail: String(data.recipientEmail || SITE_CONFIG.email),
-        secondaryEmail: String(data.secondaryEmail || SITE_CONFIG.secondaryEmail),
-        yahooComposeUrl: yahooUrl,
-        gmailComposeUrl: gmailUrl,
-        summaryText: fullSummary,
-      });
-      trackFormSubmission(submissionMode, isReport ? productName : category, refId);
-    } catch {
-      setSubmitError(FAILURE_MESSAGE);
-    } finally {
-      window.clearTimeout(timeoutId);
-      submittingRef.current = false;
-      setSubmitting(false);
-    }
   };
 
-  const handleCopy = () => {
-    if (!submittedResult?.summaryText) return;
-    navigator.clipboard?.writeText(submittedResult.summaryText).then(() => {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2500);
+  const acquireActionLock = (): boolean => {
+    if (actionLockRef.current) return false;
+    actionLockRef.current = true;
+    window.setTimeout(() => {
+      actionLockRef.current = false;
+    }, 500);
+    return true;
+  };
+
+  const handleWhatsAppSubmit = (e?: FormEvent) => {
+    e?.preventDefault();
+    const requestInput = validateAndBuildRequest();
+    if (!requestInput || !acquireActionLock()) return;
+
+    const whatsappUrl = buildWhatsAppRequestUrl(requestInput);
+    launchExternalUri(whatsappUrl, true);
+    setActionNotice({
+      method: 'whatsapp',
+      url: whatsappUrl,
     });
+    trackFormSubmission(submissionMode, requestInput.productOrService, 'whatsapp-direct');
   };
 
-  const whatsappPreparedHref = submittedResult
-    ? `https://wa.me/923004864923?text=${encodeURIComponent(
-        `Hello ENVIRO ENGINEERS,\n\n${submittedResult.summaryText}`
-      )}`
-    : SITE_CONFIG.whatsappUrl;
+  const handleEmailSubmit = () => {
+    const requestInput = validateAndBuildRequest();
+    if (!requestInput || !acquireActionLock()) return;
 
-  const emailPreparedHref = submittedResult
-    ? `mailto:${SITE_CONFIG.email},${SITE_CONFIG.secondaryEmail}?subject=${encodeURIComponent(
-        `[${submittedResult.referenceId}] ${
-          submittedResult.submissionType === 'product-report' ? 'Product Report' : 'Project Inquiry'
-        }: ${submittedResult.submissionType === 'product-report' ? productName : category} (${location})`
-      )}&body=${encodeURIComponent(submittedResult.summaryText)}`
-    : SITE_CONFIG.emailHref;
+    const mailtoUrl = buildMailtoRequestUrl(requestInput, emailRecipientChoice);
+    const bodyText = formatRequestText(requestInput);
+    launchExternalUri(mailtoUrl, false);
+    setActionNotice({
+      method: 'email',
+      url: mailtoUrl,
+      recipientLabel: getEmailRecipientLabel(emailRecipientChoice),
+      yahooUrl: buildYahooComposeUrl(requestInput.subject, bodyText),
+      gmailUrl: buildGmailComposeUrl(requestInput.subject, bodyText),
+    });
+    trackFormSubmission(submissionMode, requestInput.productOrService, 'mailto-direct');
+  };
 
   return (
     <>
@@ -766,7 +699,7 @@ export function ApplicationsProjectsAboutContact({
               </div>
             </div>
 
-            {/* Right Column: Validated Backend-Connected Inquiry & Product Report Form */}
+            {/* Right Column: Instant WhatsApp & Email Request Form */}
             <div className="lg:col-span-7">
               <div className="p-6 sm:p-8 lg:p-10 rounded-2xl bg-white border border-slate-200 shadow-xs">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
@@ -777,9 +710,10 @@ export function ApplicationsProjectsAboutContact({
                           : 'Project Consultation Form'}
                       </h3>
                       <p className="mt-1 text-xs sm:text-sm text-[#667784]">
-                        Send your project details directly to our engineering team at{' '}
-                        <strong className="text-[#102B3F]">{SITE_CONFIG.email}</strong> and{' '}
-                        <strong className="text-[#102B3F]">{SITE_CONFIG.secondaryEmail}</strong>.
+                        Fill out your requirements below and send directly via WhatsApp (
+                        <strong className="text-[#102B3F]">{SITE_CONFIG.whatsappDisplay}</strong>) or Email (
+                        <strong className="text-[#102B3F]">{SITE_CONFIG.email}</strong> /{' '}
+                        <strong className="text-[#102B3F]">{SITE_CONFIG.secondaryEmail}</strong>).
                       </p>
                     </div>
 
@@ -788,7 +722,7 @@ export function ApplicationsProjectsAboutContact({
                         type="button"
                         onClick={() => {
                           setSubmissionMode('consultation');
-                          setSubmittedResult(null);
+                          setActionNotice(null);
                         }}
                         className={`px-3.5 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                           submissionMode === 'consultation'
@@ -802,7 +736,7 @@ export function ApplicationsProjectsAboutContact({
                         type="button"
                         onClick={() => {
                           setSubmissionMode('product-report');
-                          setSubmittedResult(null);
+                          setActionNotice(null);
                         }}
                         className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                           submissionMode === 'product-report'
@@ -816,134 +750,7 @@ export function ApplicationsProjectsAboutContact({
                     </div>
                 </div>
 
-                {submittedResult ? (
-                  <div className="mt-6 space-y-5">
-                    <div className="p-5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950">
-                      <div className="flex items-start gap-3">
-                        <CheckCircle2
-                          className="w-5 h-5 text-[#236B50] shrink-0 mt-0.5"
-                          aria-hidden="true"
-                        />
-                        <div>
-                          <p className="font-mono-tech text-xs font-bold text-[#236B50]">
-                            Reference ID: {submittedResult.referenceId}
-                          </p>
-                          <h4 className="mt-1 font-display text-base font-bold">
-                            Request Submitted
-                          </h4>
-                          <p className="mt-1 text-sm text-emerald-900">
-                            {submittedResult.message}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <pre className="p-4 rounded-xl bg-[#F4F7F8] border border-slate-200 text-xs sm:text-sm text-[#102B3F] whitespace-pre-wrap font-sans leading-relaxed">
-                      {submittedResult.summaryText}
-                    </pre>
-
-                    <div className="flex flex-wrap items-center gap-3">
-                      <a
-                        href={submittedResult.yahooComposeUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-4 py-3 rounded-lg bg-[#6001D2] hover:bg-[#4c00a8] text-white text-xs sm:text-sm font-semibold transition-colors"
-                      >
-                        <Mail className="w-4 h-4" aria-hidden="true" />
-                        <span>Yahoo Mail ({submittedResult.recipientEmail})</span>
-                      </a>
-                      <a
-                        href={submittedResult.gmailComposeUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-4 py-3 rounded-lg bg-[#176B87] hover:bg-[#138A8A] text-white text-xs sm:text-sm font-semibold transition-colors"
-                      >
-                        <Mail className="w-4 h-4" aria-hidden="true" />
-                        <span>Gmail ({submittedResult.secondaryEmail})</span>
-                      </a>
-                      <a
-                        href={whatsappPreparedHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-4 py-3 rounded-lg bg-[#236B50] hover:bg-[#1b543f] text-white text-xs sm:text-sm font-semibold transition-colors"
-                      >
-                        <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                        <span>Send via WhatsApp</span>
-                      </a>
-                      <a
-                        href={emailPreparedHref}
-                        className="inline-flex items-center gap-2 px-4 py-3 rounded-lg bg-[#102B3F] hover:bg-[#176B87] text-white text-xs sm:text-sm font-semibold transition-colors"
-                      >
-                        <Mail className="w-4 h-4" aria-hidden="true" />
-                        <span>Email App</span>
-                      </a>
-                      <button
-                        type="button"
-                        onClick={handleCopy}
-                        className="inline-flex items-center gap-2 px-4 py-3 rounded-lg border border-slate-300 hover:bg-[#F4F7F8] text-[#102B3F] text-sm font-medium transition-colors cursor-pointer"
-                      >
-                        <Copy className="w-4 h-4" aria-hidden="true" />
-                        <span>{copied ? 'Copied' : 'Copy Text'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setSubmittedResult(null)}
-                        className="text-sm text-[#667784] hover:text-[#102B3F] underline ml-auto cursor-pointer"
-                      >
-                        Submit Another
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <form onSubmit={handleFormSubmit} noValidate className="mt-6 space-y-5 relative">
-                    <div
-                      className="absolute -left-[9999px] w-px h-px overflow-hidden opacity-0 pointer-events-none"
-                      aria-hidden="true"
-                    >
-                      <label htmlFor="contact-website">Website</label>
-                      <input
-                        id="contact-website"
-                        name="website"
-                        type="text"
-                        tabIndex={-1}
-                        autoComplete="off"
-                        value={website}
-                        onChange={(e) => setWebsite(e.target.value)}
-                      />
-                    </div>
-                    {submitError && (
-                      <div
-                        role="alert"
-                        className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-900 text-sm space-y-2"
-                      >
-                        <div className="flex items-start gap-2.5">
-                          <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
-                          <span>{submitError}</span>
-                        </div>
-                        <div className="pl-6.5 flex flex-wrap items-center gap-3 text-xs font-semibold">
-                          <a
-                            href={SITE_CONFIG.whatsappUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-[#236B50] underline hover:text-[#102B3F]"
-                          >
-                            WhatsApp ({SITE_CONFIG.whatsappDisplay})
-                          </a>
-                          <a
-                            href={SITE_CONFIG.emailHref}
-                            className="text-[#176B87] underline hover:text-[#102B3F]"
-                          >
-                            {SITE_CONFIG.email}
-                          </a>
-                          <a
-                            href={`mailto:${SITE_CONFIG.secondaryEmail}`}
-                            className="text-[#176B87] underline hover:text-[#102B3F]"
-                          >
-                            {SITE_CONFIG.secondaryEmail}
-                          </a>
-                        </div>
-                      </div>
-                    )}
+                <form onSubmit={handleWhatsAppSubmit} noValidate className="mt-6 space-y-5">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                       <div>
                         <label
@@ -1011,7 +818,7 @@ export function ApplicationsProjectsAboutContact({
                           htmlFor="contact-email"
                           className="block text-sm font-semibold text-[#102B3F] mb-1.5"
                         >
-                          Email <span className="text-red-600">*</span>
+                          Email <span className="text-[#667784] font-normal">(optional)</span>
                         </label>
                         <input
                           id="contact-email"
@@ -1144,29 +951,106 @@ export function ApplicationsProjectsAboutContact({
                       )}
                     </div>
 
-                    <button
-                      type="submit"
-                      disabled={submitting}
-                      className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-[#102B3F] hover:bg-[#176B87] disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors cursor-pointer"
-                    >
-                      {submitting ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                          <span>Sending Request...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Send className="w-4 h-4" aria-hidden="true" />
-                          <span>
-                            {submissionMode === 'product-report'
-                              ? 'Send Product Request'
-                              : 'Send Request'}
-                          </span>
-                        </>
+                    <div className="pt-1 space-y-3">
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="font-semibold text-[#102B3F]">Email Recipient:</span>
+                        <div
+                          className="inline-flex flex-wrap items-center p-1 rounded-lg bg-[#F4F7F8] border border-slate-200 gap-1"
+                          role="group"
+                          aria-label="Choose email recipient"
+                        >
+                          {(
+                            [
+                              { id: 'both', label: 'Both (Yahoo & Gmail)' },
+                              { id: 'yahoo', label: `Yahoo (${SITE_CONFIG.email})` },
+                              { id: 'gmail', label: `Gmail (${SITE_CONFIG.secondaryEmail})` },
+                            ] as const
+                          ).map((opt) => (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => setEmailRecipientChoice(opt.id)}
+                              className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                                emailRecipientChoice === opt.id
+                                  ? 'bg-[#102B3F] text-white font-semibold'
+                                  : 'text-[#667784] hover:text-[#102B3F]'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <p className="text-xs sm:text-sm text-[#667784]">
+                        Choose WhatsApp or Email to send your request directly to our business.
+                      </p>
+
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        <button
+                          type="submit"
+                          className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#236B50] hover:bg-[#1b543f] text-white text-sm font-semibold transition-colors cursor-pointer"
+                        >
+                          <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                          <span>Send Request via WhatsApp</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={handleEmailSubmit}
+                          className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#102B3F] hover:bg-[#176B87] text-white text-sm font-semibold transition-colors cursor-pointer"
+                        >
+                          <Mail className="w-4 h-4" aria-hidden="true" />
+                          <span>Submit via Email</span>
+                        </button>
+                      </div>
+
+                      {actionNotice && (
+                        <div className="p-3.5 rounded-xl bg-[#F4F7F8] border border-slate-200 text-xs sm:text-sm text-[#102B3F] space-y-2">
+                          <div className="flex items-start gap-2">
+                            <Info className="w-4 h-4 text-[#176B87] shrink-0 mt-0.5" aria-hidden="true" />
+                            <span>
+                              {actionNotice.method === 'whatsapp'
+                                ? 'WhatsApp opened with your prefilled request. Please review your details and press Send in WhatsApp—your information remains in this form.'
+                                : `Your email application opened for ${actionNotice.recipientLabel}. Please review and send your message—your information remains in this form.`}
+                            </span>
+                          </div>
+                          <div className="pl-6 flex flex-wrap items-center gap-3 text-xs font-semibold">
+                            <a
+                              href={actionNotice.url}
+                              target={actionNotice.method === 'whatsapp' ? '_blank' : undefined}
+                              rel={actionNotice.method === 'whatsapp' ? 'noopener noreferrer' : undefined}
+                              className="text-[#176B87] underline hover:text-[#102B3F]"
+                            >
+                              {actionNotice.method === 'whatsapp'
+                                ? 'Open WhatsApp again'
+                                : 'Open Email app again'}
+                            </a>
+                            {actionNotice.yahooUrl && (
+                              <a
+                                href={actionNotice.yahooUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-[#6001D2] underline hover:text-[#102B3F]"
+                              >
+                                Open Yahoo Webmail
+                              </a>
+                            )}
+                            {actionNotice.gmailUrl && (
+                              <a
+                                href={actionNotice.gmailUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-[#176B87] underline hover:text-[#102B3F]"
+                              >
+                                Open Gmail Webmail
+                              </a>
+                            )}
+                          </div>
+                        </div>
                       )}
-                    </button>
+                    </div>
                   </form>
-                )}
               </div>
             </div>
           </div>

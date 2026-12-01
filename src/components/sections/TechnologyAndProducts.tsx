@@ -1,17 +1,13 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  AlertCircle,
   ArrowRight,
   CheckCircle2,
   ChevronRight,
-  Copy,
   FileText,
   Info,
-  Loader2,
   Mail,
   MessageCircle,
-  Send,
   X,
 } from 'lucide-react';
 import { Reveal } from '../Reveal';
@@ -25,6 +21,15 @@ import {
 } from '../../data/engineeringData';
 import { MEDIA_REGISTRY, SITE_CONFIG, buildGmailComposeUrl, buildYahooComposeUrl } from '../../data/siteConfig';
 import { trackFormSubmission, trackProductView } from '../../utils/analytics';
+import {
+  buildMailtoRequestUrl,
+  buildWhatsAppRequestUrl,
+  EmailRecipientChoice,
+  formatRequestText,
+  getEmailRecipientLabel,
+  launchExternalUri,
+  RequestMessageInput,
+} from '../../utils/requestLinks';
 
 const STACK_LAYERS = [
   {
@@ -76,16 +81,6 @@ interface TechnologyAndProductsProps {
   onInquireTopic: (topic: string) => void;
 }
 
-interface ReportSubmissionResult {
-  referenceId: string;
-  message: string;
-  recipientEmail: string;
-  secondaryEmail: string;
-  yahooComposeUrl: string;
-  gmailComposeUrl: string;
-  summaryText: string;
-}
-
 export function TechnologyAndProducts({
   onNavigateSection,
   onInquireTopic,
@@ -95,7 +90,7 @@ export function TechnologyAndProducts({
   const [productFilter, setProductFilter] = useState<(typeof PRODUCT_FILTERS)[number]>('All');
   const [activeProduct, setActiveProduct] = useState<ProductItem | null>(null);
 
-  // Client Product Report Modal State
+  // Client Product Request Modal State
   const [reportModalOpen, setReportModalOpen] = useState(false);
   const [reportProductName, setReportProductName] = useState(PRODUCTS_DATA[0].name);
   const [reportName, setReportName] = useState('');
@@ -105,13 +100,16 @@ export function TechnologyAndProducts({
   const [reportQuantityOrArea, setReportQuantityOrArea] = useState('');
   const [reportLocation, setReportLocation] = useState('');
   const [reportMessage, setReportMessage] = useState('');
-  const [reportWebsite, setReportWebsite] = useState('');
+  const [reportEmailChoice, setReportEmailChoice] = useState<EmailRecipientChoice>('both');
   const [reportErrors, setReportErrors] = useState<Record<string, string>>({});
-  const [reportSubmitting, setReportSubmitting] = useState(false);
-  const reportSubmittingRef = useRef(false);
-  const [reportSubmitError, setReportSubmitError] = useState<string | null>(null);
-  const [reportResult, setReportResult] = useState<ReportSubmissionResult | null>(null);
-  const [reportCopied, setReportCopied] = useState(false);
+  const reportActionLockRef = useRef(false);
+  const [reportActionNotice, setReportActionNotice] = useState<{
+    method: 'whatsapp' | 'email';
+    url: string;
+    recipientLabel?: string;
+    yahooUrl?: string;
+    gmailUrl?: string;
+  } | null>(null);
 
   useEffect(() => {
     if (!activeProduct && !reportModalOpen) return;
@@ -128,16 +126,12 @@ export function TechnologyAndProducts({
   const openReportModalForProduct = (productName: string) => {
     setActiveProduct(null);
     setReportProductName(productName);
-    setReportResult(null);
-    setReportSubmitError(null);
+    setReportActionNotice(null);
     setReportErrors({});
     setReportModalOpen(true);
   };
 
-  const handleReportSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (reportSubmittingRef.current) return;
-
+  const validateAndBuildProductRequest = (): RequestMessageInput | null => {
     const nextErrors: Record<string, string> = {};
 
     if (!reportName.trim() || reportName.trim().length < 2) {
@@ -146,7 +140,7 @@ export function TechnologyAndProducts({
     if (reportPhone.replace(/[^\d+]/g, '').length < 7) {
       nextErrors.phone = 'Please enter a valid phone or WhatsApp number.';
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reportEmail.trim())) {
+    if (reportEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reportEmail.trim())) {
       nextErrors.email = 'Please enter a valid email address.';
     }
     if (!reportLocation.trim()) {
@@ -157,112 +151,63 @@ export function TechnologyAndProducts({
     }
 
     setReportErrors(nextErrors);
-    setReportSubmitError(null);
-    if (Object.keys(nextErrors).length > 0) return;
+    if (Object.keys(nextErrors).length > 0) {
+      setReportActionNotice(null);
+      return null;
+    }
 
-    const SUCCESS_MESSAGE =
-      'Thank you! Your request has been submitted successfully. We have received your details and will contact you as soon as possible.';
-    const FAILURE_MESSAGE =
-      'Your request could not be sent at this time. Your information is still available in this form. Please try again or contact us directly.';
-
-    const selectedProductObj = PRODUCTS_DATA.find((p) => p.name === reportProductName);
-    const payload = {
-      submissionType: 'product-report',
+    return {
+      requestType: 'Product Order / Report',
+      subject: `Product Request: ${reportProductName} (${reportLocation.trim()})`,
       name: reportName.trim(),
       company: reportCompany.trim(),
       phone: reportPhone.trim(),
       email: reportEmail.trim(),
-      category: selectedProductObj?.category || 'Product Report',
-      productName: reportProductName,
-      quantityOrArea: reportQuantityOrArea.trim(),
+      productOrService: reportProductName,
+      quantity: reportQuantityOrArea.trim(),
       location: reportLocation.trim(),
-      message: reportMessage.trim(),
-      website: reportWebsite.trim(),
+      details: reportMessage.trim(),
     };
-
-    const summaryLines = [
-      `Product Selected: ${payload.productName}`,
-      `Client Name: ${payload.name}`,
-      payload.company ? `Farm / Company: ${payload.company}` : null,
-      `Phone: ${payload.phone}`,
-      `Email: ${payload.email}`,
-      payload.quantityOrArea ? `Pond / Site Area or Qty: ${payload.quantityOrArea}` : null,
-      `Location: ${payload.location}`,
-      `Report Details: ${payload.message}`,
-    ]
-      .filter(Boolean)
-      .join('\n');
-
-    reportSubmittingRef.current = true;
-    setReportSubmitting(true);
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
-
-    try {
-      const response = await fetch('/api/send-request', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        signal: controller.signal,
-      });
-
-      const rawText = await response.text();
-      let data: Record<string, unknown> | null = null;
-      try {
-        data = rawText ? (JSON.parse(rawText) as Record<string, unknown>) : null;
-      } catch {
-        data = null;
-      }
-
-      if (!response.ok || !data?.ok || data?.emailDispatched !== true) {
-        const isClientFeedbackStatus =
-          response.status === 400 || response.status === 409 || response.status === 429;
-        const serverError =
-          isClientFeedbackStatus && typeof data?.error === 'string' && data.error.trim()
-            ? data.error
-            : FAILURE_MESSAGE;
-        setReportSubmitError(serverError);
-        return;
-      }
-
-      const refId = String(data.referenceId || 'EE-PR-SENT');
-      const fullSummary = `Reference ID: ${refId}\n${summaryLines}`;
-      const fallbackSubject = `[${refId}] Product Request: ${payload.productName} (${payload.location})`;
-      const yahooUrl =
-        typeof data.yahooComposeUrl === 'string' && data.yahooComposeUrl
-          ? data.yahooComposeUrl
-          : buildYahooComposeUrl(fallbackSubject, fullSummary);
-      const gmailUrl =
-        typeof data.gmailComposeUrl === 'string' && data.gmailComposeUrl
-          ? data.gmailComposeUrl
-          : buildGmailComposeUrl(fallbackSubject, fullSummary);
-
-      setReportResult({
-        referenceId: refId,
-        message:
-          typeof data.message === 'string' && data.message.trim() ? data.message : SUCCESS_MESSAGE,
-        recipientEmail: String(data.recipientEmail || SITE_CONFIG.email),
-        secondaryEmail: String(data.secondaryEmail || SITE_CONFIG.secondaryEmail),
-        yahooComposeUrl: yahooUrl,
-        gmailComposeUrl: gmailUrl,
-        summaryText: fullSummary,
-      });
-      trackFormSubmission('product-report', payload.productName, refId);
-    } catch {
-      setReportSubmitError(FAILURE_MESSAGE);
-    } finally {
-      window.clearTimeout(timeoutId);
-      reportSubmittingRef.current = false;
-      setReportSubmitting(false);
-    }
   };
 
-  const handleCopyReport = () => {
-    if (!reportResult?.summaryText) return;
-    navigator.clipboard?.writeText(reportResult.summaryText).then(() => {
-      setReportCopied(true);
-      window.setTimeout(() => setReportCopied(false), 2500);
+  const acquireReportActionLock = (): boolean => {
+    if (reportActionLockRef.current) return false;
+    reportActionLockRef.current = true;
+    window.setTimeout(() => {
+      reportActionLockRef.current = false;
+    }, 500);
+    return true;
+  };
+
+  const handleReportWhatsAppSubmit = (e?: FormEvent) => {
+    e?.preventDefault();
+    const requestInput = validateAndBuildProductRequest();
+    if (!requestInput || !acquireReportActionLock()) return;
+
+    const whatsappUrl = buildWhatsAppRequestUrl(requestInput);
+    launchExternalUri(whatsappUrl, true);
+    setReportActionNotice({
+      method: 'whatsapp',
+      url: whatsappUrl,
     });
+    trackFormSubmission('product-report', reportProductName, 'whatsapp-direct');
+  };
+
+  const handleReportEmailSubmit = () => {
+    const requestInput = validateAndBuildProductRequest();
+    if (!requestInput || !acquireReportActionLock()) return;
+
+    const mailtoUrl = buildMailtoRequestUrl(requestInput, reportEmailChoice);
+    const bodyText = formatRequestText(requestInput);
+    launchExternalUri(mailtoUrl, false);
+    setReportActionNotice({
+      method: 'email',
+      url: mailtoUrl,
+      recipientLabel: getEmailRecipientLabel(reportEmailChoice),
+      yahooUrl: buildYahooComposeUrl(requestInput.subject, bodyText),
+      gmailUrl: buildGmailComposeUrl(requestInput.subject, bodyText),
+    });
+    trackFormSubmission('product-report', reportProductName, 'mailto-direct');
   };
 
   const currentTab =
@@ -899,129 +844,13 @@ export function TechnologyAndProducts({
             </div>
 
             <div className="p-6 sm:p-7 overflow-y-auto">
-              {reportResult ? (
-                <div className="space-y-5">
-                  <div className="p-5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950">
-                    <div className="flex items-start gap-3">
-                      <CheckCircle2
-                        className="w-5 h-5 text-[#236B50] shrink-0 mt-0.5"
-                        aria-hidden="true"
-                      />
-                      <div>
-                        <p className="font-mono-tech text-xs font-bold text-[#236B50]">
-                          Reference ID: {reportResult.referenceId}
-                        </p>
-                        <h3 className="mt-1 font-display text-base font-bold">
-                          Request Submitted
-                        </h3>
-                        <p className="mt-1 text-sm text-emerald-900">
-                          {reportResult.message}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <pre className="p-4 rounded-xl bg-[#F4F7F8] border border-slate-200 text-xs sm:text-sm text-[#102B3F] whitespace-pre-wrap font-sans leading-relaxed">
-                    {reportResult.summaryText}
-                  </pre>
-
-                  <div className="flex flex-wrap items-center gap-3">
-                    <a
-                      href={reportResult.yahooComposeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-3 rounded-lg bg-[#6001D2] hover:bg-[#4c00a8] text-white text-xs sm:text-sm font-semibold transition-colors"
-                    >
-                      <Mail className="w-4 h-4" aria-hidden="true" />
-                      <span>Yahoo Mail ({reportResult.recipientEmail})</span>
-                    </a>
-                    <a
-                      href={reportResult.gmailComposeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-3 rounded-lg bg-[#102B3F] hover:bg-[#176B87] text-white text-xs sm:text-sm font-semibold transition-colors"
-                    >
-                      <Mail className="w-4 h-4" aria-hidden="true" />
-                      <span>Gmail ({reportResult.secondaryEmail})</span>
-                    </a>
-                    <a
-                      href={`https://wa.me/923004864923?text=${encodeURIComponent(
-                        `Hello ENVIRO ENGINEERS,\n\n${reportResult.summaryText}`
-                      )}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-3 rounded-lg bg-[#236B50] hover:bg-[#1b543f] text-white text-xs sm:text-sm font-semibold transition-colors"
-                    >
-                      <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                      <span>Send via WhatsApp</span>
-                    </a>
-                    <button
-                      type="button"
-                      onClick={handleCopyReport}
-                      className="inline-flex items-center gap-2 px-4 py-3 rounded-lg border border-slate-300 hover:bg-[#F4F7F8] text-[#102B3F] text-xs sm:text-sm font-medium transition-colors cursor-pointer"
-                    >
-                      <Copy className="w-4 h-4" aria-hidden="true" />
-                      <span>{reportCopied ? 'Copied' : 'Copy Report'}</span>
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <form onSubmit={handleReportSubmit} noValidate className="space-y-4 relative">
-                  <div
-                    className="absolute -left-[9999px] w-px h-px overflow-hidden opacity-0 pointer-events-none"
-                    aria-hidden="true"
-                  >
-                    <label htmlFor="report-website">Website</label>
-                    <input
-                      id="report-website"
-                      name="website"
-                      type="text"
-                      tabIndex={-1}
-                      autoComplete="off"
-                      value={reportWebsite}
-                      onChange={(e) => setReportWebsite(e.target.value)}
-                    />
-                  </div>
-
+                <form onSubmit={handleReportWhatsAppSubmit} noValidate className="space-y-4">
                   <p className="text-xs sm:text-sm text-[#667784]">
-                    Submit your pond, canal, or structural waterproofing inquiry directly to our engineering team at{' '}
-                    <strong className="text-[#102B3F]">{SITE_CONFIG.email}</strong> &amp;{' '}
-                    <strong className="text-[#102B3F]">{SITE_CONFIG.secondaryEmail}</strong>.
+                    Enter your pond, canal, or structural waterproofing requirements below and send directly via WhatsApp (
+                    <strong className="text-[#102B3F]">{SITE_CONFIG.whatsappDisplay}</strong>) or Email (
+                    <strong className="text-[#102B3F]">{SITE_CONFIG.email}</strong> /{' '}
+                    <strong className="text-[#102B3F]">{SITE_CONFIG.secondaryEmail}</strong>).
                   </p>
-
-                  {reportSubmitError && (
-                    <div
-                      role="alert"
-                      className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-900 text-sm space-y-2"
-                    >
-                      <div className="flex items-start gap-2.5">
-                        <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
-                        <span>{reportSubmitError}</span>
-                      </div>
-                      <div className="pl-6.5 flex flex-wrap items-center gap-3 text-xs font-semibold">
-                        <a
-                          href={SITE_CONFIG.whatsappUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-[#236B50] underline hover:text-[#102B3F]"
-                        >
-                          WhatsApp ({SITE_CONFIG.whatsappDisplay})
-                        </a>
-                        <a
-                          href={SITE_CONFIG.emailHref}
-                          className="text-[#176B87] underline hover:text-[#102B3F]"
-                        >
-                          {SITE_CONFIG.email}
-                        </a>
-                        <a
-                          href={`mailto:${SITE_CONFIG.secondaryEmail}`}
-                          className="text-[#176B87] underline hover:text-[#102B3F]"
-                        >
-                          {SITE_CONFIG.secondaryEmail}
-                        </a>
-                      </div>
-                    </div>
-                  )}
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
@@ -1132,7 +961,7 @@ export function TechnologyAndProducts({
                         htmlFor="report-email"
                         className="block text-xs font-semibold text-[#102B3F] mb-1.5"
                       >
-                        Your Email <span className="text-red-600">*</span>
+                        Your Email <span className="text-[#667784] font-normal">(optional)</span>
                       </label>
                       <input
                         id="report-email"
@@ -1194,35 +1023,116 @@ export function TechnologyAndProducts({
                     )}
                   </div>
 
-                  <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
-                    <button
-                      type="submit"
-                      disabled={reportSubmitting}
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#102B3F] hover:bg-[#176B87] disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors cursor-pointer"
-                    >
-                      {reportSubmitting ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                          <span>Sending Request...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Send className="w-4 h-4" aria-hidden="true" />
-                          <span>Send Product Request</span>
-                        </>
-                      )}
-                    </button>
+                  <div className="pt-2 space-y-3">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="font-semibold text-[#102B3F]">Email Recipient:</span>
+                      <div
+                        className="inline-flex flex-wrap items-center p-1 rounded-lg bg-[#F4F7F8] border border-slate-200 gap-1"
+                        role="group"
+                        aria-label="Choose email recipient"
+                      >
+                        {(
+                          [
+                            { id: 'both', label: 'Both (Yahoo & Gmail)' },
+                            { id: 'yahoo', label: `Yahoo (${SITE_CONFIG.email})` },
+                            { id: 'gmail', label: `Gmail (${SITE_CONFIG.secondaryEmail})` },
+                          ] as const
+                        ).map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => setReportEmailChoice(opt.id)}
+                            className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                              reportEmailChoice === opt.id
+                                ? 'bg-[#102B3F] text-white font-semibold'
+                                : 'text-[#667784] hover:text-[#102B3F]'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
 
-                    <button
-                      type="button"
-                      onClick={() => setReportModalOpen(false)}
-                      className="text-xs font-medium text-[#667784] hover:text-[#102B3F] cursor-pointer"
-                    >
-                      Cancel
-                    </button>
+                    <p className="text-xs sm:text-sm text-[#667784]">
+                      Choose WhatsApp or Email to send your request directly to our business.
+                    </p>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
+                        <button
+                          type="submit"
+                          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#236B50] hover:bg-[#1b543f] text-white text-sm font-semibold transition-colors cursor-pointer"
+                        >
+                          <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                          <span>Send Request via WhatsApp</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={handleReportEmailSubmit}
+                          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#102B3F] hover:bg-[#176B87] text-white text-sm font-semibold transition-colors cursor-pointer"
+                        >
+                          <Mail className="w-4 h-4" aria-hidden="true" />
+                          <span>Submit via Email</span>
+                        </button>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setReportModalOpen(false)}
+                        className="text-xs font-medium text-[#667784] hover:text-[#102B3F] cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+
+                    {reportActionNotice && (
+                      <div className="p-3.5 rounded-xl bg-[#F4F7F8] border border-slate-200 text-xs sm:text-sm text-[#102B3F] space-y-2">
+                        <div className="flex items-start gap-2">
+                          <Info className="w-4 h-4 text-[#176B87] shrink-0 mt-0.5" aria-hidden="true" />
+                          <span>
+                            {reportActionNotice.method === 'whatsapp'
+                              ? 'WhatsApp opened with your prefilled request. Please review your details and press Send in WhatsApp—your information remains in this form.'
+                              : `Your email application opened for ${reportActionNotice.recipientLabel}. Please review and send your message—your information remains in this form.`}
+                          </span>
+                        </div>
+                        <div className="pl-6 flex flex-wrap items-center gap-3 text-xs font-semibold">
+                          <a
+                            href={reportActionNotice.url}
+                            target={reportActionNotice.method === 'whatsapp' ? '_blank' : undefined}
+                            rel={reportActionNotice.method === 'whatsapp' ? 'noopener noreferrer' : undefined}
+                            className="text-[#176B87] underline hover:text-[#102B3F]"
+                          >
+                            {reportActionNotice.method === 'whatsapp'
+                              ? 'Open WhatsApp again'
+                              : 'Open Email app again'}
+                          </a>
+                          {reportActionNotice.yahooUrl && (
+                            <a
+                              href={reportActionNotice.yahooUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[#6001D2] underline hover:text-[#102B3F]"
+                            >
+                              Open Yahoo Webmail
+                            </a>
+                          )}
+                          {reportActionNotice.gmailUrl && (
+                            <a
+                              href={reportActionNotice.gmailUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[#176B87] underline hover:text-[#102B3F]"
+                            >
+                              Open Gmail Webmail
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </form>
-              )}
             </div>
           </div>
         </div>
