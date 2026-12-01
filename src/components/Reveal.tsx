@@ -1,6 +1,5 @@
 import { ReactNode } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
-import { isAutomatedCrawler } from '../data/siteConfig';
+import { motion } from 'motion/react';
 
 interface RevealProps {
   children: ReactNode;
@@ -9,15 +8,9 @@ interface RevealProps {
 }
 
 export function Reveal({ children, className = '', delayMs = 0 }: RevealProps) {
-  const prefersReducedMotion = useReducedMotion();
-
-  if (prefersReducedMotion || isAutomatedCrawler()) {
-    return <div className={className}>{children}</div>;
-  }
-
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
+      initial={{ opacity: 1, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '140px 0px' }}
       transition={{

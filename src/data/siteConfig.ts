@@ -123,14 +123,6 @@ export const SECTION_SEO_META: Record<string, SectionSeoMetadata> = {
   },
 };
 
-export function isAutomatedCrawler(): boolean {
-  if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
-  if (navigator.webdriver) return true;
-  return /googlebot|google-inspectiontool|storebot-google|googleother|google-extended|adsbot-google|apis-google|mediapartners-google|bingbot|yandex|baiduspider|duckduckbot|slurp|applebot|facebot|twitterbot|linkedinbot|slackbot|lighthouse|pagespeed|chrome-lighthouse|headlesschrome/i.test(
-    navigator.userAgent || ''
-  );
-}
-
 export const MEDIA_REGISTRY = {
   heroSlides: [
     {

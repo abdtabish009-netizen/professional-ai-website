@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
-import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react';
+import { motion, useScroll, useSpring } from 'motion/react';
 
 export function ScrollProgressBar() {
-  const prefersReducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const [showTopBtn, setShowTopBtn] = useState(false);
 
@@ -23,6 +22,9 @@ export function ScrollProgressBar() {
   }, []);
 
   const scrollToTop = () => {
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({
       top: 0,
       behavior: prefersReducedMotion ? 'auto' : 'smooth',
@@ -31,13 +33,11 @@ export function ScrollProgressBar() {
 
   return (
     <>
-      {!prefersReducedMotion && (
-        <motion.div
-          aria-hidden="true"
-          style={{ scaleX }}
-          className="fixed top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#38BDF8] via-[#138A8A] to-[#4ADE80] origin-left z-50 pointer-events-none"
-        />
-      )}
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX }}
+        className="fixed top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#38BDF8] via-[#138A8A] to-[#4ADE80] origin-left z-50 pointer-events-none"
+      />
 
       {showTopBtn && (
         <button

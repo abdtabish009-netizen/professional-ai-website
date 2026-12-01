@@ -1,5 +1,6 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { MotionConfig } from 'motion/react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -7,30 +8,12 @@ import { WhatsAppFloating } from './components/WhatsAppFloating';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { RouteSeoHead } from './components/RouteSeoHead';
 import { HeroAndServices } from './components/sections/HeroAndServices';
+import { TechnologyAndProducts } from './components/sections/TechnologyAndProducts';
+import { ApplicationsProjectsAboutContact } from './components/sections/ApplicationsProjectsAboutContact';
+import { SeoLandingRouteByPath } from './components/pages/SeoLandingPage';
+import { GuideArticleRouteBySlug, GuidesIndexPage } from './components/pages/GuidesPages';
 import { NAV_ITEMS, SECTION_SEO_META } from './data/siteConfig';
 import { initAnalytics, trackPageView, trackQuoteRequest } from './utils/analytics';
-
-const loadTechnologyAndProducts = () => import('./components/sections/TechnologyAndProducts');
-const loadApplicationsProjectsAboutContact = () =>
-  import('./components/sections/ApplicationsProjectsAboutContact');
-
-const TechnologyAndProducts = lazy(() =>
-  loadTechnologyAndProducts().then((m) => ({ default: m.TechnologyAndProducts }))
-);
-const ApplicationsProjectsAboutContact = lazy(() =>
-  loadApplicationsProjectsAboutContact().then((m) => ({
-    default: m.ApplicationsProjectsAboutContact,
-  }))
-);
-const SeoLandingRouteByPath = lazy(() =>
-  import('./components/pages/SeoLandingPage').then((m) => ({ default: m.SeoLandingRouteByPath }))
-);
-const GuidesIndexPage = lazy(() =>
-  import('./components/pages/GuidesPages').then((m) => ({ default: m.GuidesIndexPage }))
-);
-const GuideArticleRouteBySlug = lazy(() =>
-  import('./components/pages/GuidesPages').then((m) => ({ default: m.GuideArticleRouteBySlug }))
-);
 
 const FALLBACK_LANDING_LINKS = [
   {
@@ -87,40 +70,19 @@ interface HomePageProps {
 function HomePage({ selectedTopic, onNavigateSection, onInquireTopic }: HomePageProps) {
   const homeMeta = SECTION_SEO_META.home;
 
-  useEffect(() => {
-    const prefetchBelowFold = () => {
-      void loadTechnologyAndProducts();
-      void loadApplicationsProjectsAboutContact();
-    };
-
-    const win = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-
-    if (typeof win.requestIdleCallback === 'function') {
-      const idleId = win.requestIdleCallback(prefetchBelowFold, { timeout: 600 });
-      return () => win.cancelIdleCallback?.(idleId);
-    }
-    const timer = window.setTimeout(prefetchBelowFold, 150);
-    return () => window.clearTimeout(timer);
-  }, []);
-
   return (
     <>
       <RouteSeoHead title={homeMeta.title} description={homeMeta.description} path="/" />
       <HeroAndServices onNavigateSection={onNavigateSection} onInquireTopic={onInquireTopic} />
-      <Suspense fallback={<div className="min-h-[120vh] bg-[#102B3F]" aria-hidden="true" />}>
-        <TechnologyAndProducts
-          onNavigateSection={onNavigateSection}
-          onInquireTopic={onInquireTopic}
-        />
-        <ApplicationsProjectsAboutContact
-          selectedTopic={selectedTopic}
-          onNavigateSection={onNavigateSection}
-          onInquireTopic={onInquireTopic}
-        />
-      </Suspense>
+      <TechnologyAndProducts
+        onNavigateSection={onNavigateSection}
+        onInquireTopic={onInquireTopic}
+      />
+      <ApplicationsProjectsAboutContact
+        selectedTopic={selectedTopic}
+        onNavigateSection={onNavigateSection}
+        onInquireTopic={onInquireTopic}
+      />
     </>
   );
 }
@@ -199,21 +161,6 @@ export default function App() {
     trackPageView(`${location.pathname}${location.hash}`);
   }, [location.pathname, location.hash]);
 
-  const scrollWhenReady = useCallback((sectionId: string) => {
-    if (scrollElementIntoView(sectionId)) return;
-    void loadTechnologyAndProducts();
-    void loadApplicationsProjectsAboutContact();
-
-    let attempts = 0;
-    const maxAttempts = 25;
-    const poll = window.setInterval(() => {
-      attempts += 1;
-      if (scrollElementIntoView(sectionId) || attempts >= maxAttempts) {
-        window.clearInterval(poll);
-      }
-    }, 60);
-  }, []);
-
   const scrollToSection = useCallback(
     (sectionId: string) => {
       if (!isHomeRoute) {
@@ -243,13 +190,13 @@ export default function App() {
         return;
       }
 
-      scrollWhenReady(sectionId);
+      scrollElementIntoView(sectionId);
       if (window.history.replaceState) {
         window.history.replaceState(null, '', `/#${sectionId}`);
       }
       setActiveSection(sectionId);
     },
-    [isHomeRoute, navigate, scrollWhenReady]
+    [isHomeRoute, navigate]
   );
 
   const handleInquireTopic = useCallback(
@@ -261,7 +208,6 @@ export default function App() {
     [scrollToSection]
   );
 
-  // Scroll to top on subpage route changes, or complete pending home section scroll
   useEffect(() => {
     if (!isHomeRoute) {
       setActiveSection('');
@@ -272,17 +218,16 @@ export default function App() {
     const targetId = pendingSection || location.hash.replace('#', '');
     if (targetId && NAV_ITEMS.some((item) => item.id === targetId)) {
       const timer = window.setTimeout(() => {
-        scrollWhenReady(targetId);
+        scrollElementIntoView(targetId);
         setActiveSection(targetId);
         setPendingSection(null);
-      }, 60);
+      }, 40);
       return () => window.clearTimeout(timer);
     }
 
     setPendingSection(null);
-  }, [isHomeRoute, location.pathname, location.hash, pendingSection, scrollWhenReady]);
+  }, [isHomeRoute, location.pathname, location.hash, pendingSection]);
 
-  // Active section scroll spy only on homepage
   useEffect(() => {
     if (!isHomeRoute) return;
 
@@ -306,12 +251,12 @@ export default function App() {
   }, [isHomeRoute]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F7F8] text-[#102B3F] overflow-x-clip">
-      <ScrollProgressBar />
-      <Navbar activeSection={activeSection} onNavigateSection={scrollToSection} />
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen flex flex-col bg-[#F4F7F8] text-[#102B3F] overflow-x-clip">
+        <ScrollProgressBar />
+        <Navbar activeSection={activeSection} onNavigateSection={scrollToSection} />
 
-      <main className="flex-1">
-        <Suspense fallback={<div className="min-h-[60vh] bg-[#102B3F]" aria-hidden="true" />}>
+        <main className="flex-1">
           <Routes>
             <Route
               path="/"
@@ -391,7 +336,6 @@ export default function App() {
                 />
               }
             />
-            {/* Clean canonical alias redirects preventing 404s and keyword cannibalization */}
             <Route path="/products/hdpe-geomembrane" element={<Navigate to="/hdpe-geomembrane" replace />} />
             <Route path="/products/pvc-geomembrane" element={<Navigate to="/pvc-geomembrane" replace />} />
             <Route path="/products/pit-liner" element={<Navigate to="/pit-pond-liner" replace />} />
@@ -404,11 +348,11 @@ export default function App() {
             <Route path="/contact" element={<Navigate to="/#contact" replace />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
-        </Suspense>
-      </main>
+        </main>
 
-      <Footer onNavigateSection={scrollToSection} />
-      <WhatsAppFloating />
-    </div>
+        <Footer onNavigateSection={scrollToSection} />
+        <WhatsAppFloating />
+      </div>
+    </MotionConfig>
   );
 }

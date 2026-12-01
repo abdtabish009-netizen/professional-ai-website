@@ -1,14 +1,15 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { build as esbuildBuild } from 'esbuild';
 import fs from 'fs';
 import path from 'path';
+import { pathToFileURL } from 'url';
 import { defineConfig } from 'vite';
 import {
   ALL_INDEXABLE_ROUTES,
   CANONICAL_ORIGIN,
   GUIDE_ARTICLES,
   SEO_LANDING_PAGES,
-  SeoPageSection,
 } from './src/data/seoRoutes';
 
 function escapeHtml(value: string): string {
@@ -19,39 +20,6 @@ function escapeHtml(value: string): string {
     .replace(/>/g, '&gt;');
 }
 
-function renderFallbackSections(sections: SeoPageSection[]): string {
-  return sections
-    .map((sec) => {
-      const paragraphs = sec.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('');
-      const bullets =
-        sec.bullets && sec.bullets.length > 0
-          ? `<ul>${sec.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ul>`
-          : '';
-      return `<section><h2>${escapeHtml(sec.heading)}</h2>${paragraphs}${bullets}</section>`;
-    })
-    .join('');
-}
-
-function renderFallbackShell(mainHtml: string): string {
-  return `<header class="ee-seo-fallback">
-        <a href="/">ENVIRO ENGINEERS</a>
-        <nav aria-label="Primary Navigation">
-          <a href="/">Home</a>
-          <a href="/hdpe-geomembrane">HDPE Geomembrane</a>
-          <a href="/pvc-geomembrane">PVC Geomembrane</a>
-          <a href="/pit-pond-liner">Pit &amp; Pond Liners</a>
-          <a href="/geotextile">Geotextile</a>
-          <a href="/geomembrane-installation">Installation</a>
-          <a href="/guides">Guides</a>
-          <a href="/#contact">Contact</a>
-        </nav>
-      </header>
-      <main class="ee-seo-fallback">${mainHtml}</main>
-      <footer class="ee-seo-fallback">
-        <p>ENVIRO ENGINEERS — Office #MB 80, Zainab Tower, Model Town Link Road, Lahore, Pakistan · +92 300 4864923 · engramajeed@yahoo.com</p>
-      </footer>`;
-}
-
 interface PrerenderRouteConfig {
   path: string;
   title: string;
@@ -59,7 +27,6 @@ interface PrerenderRouteConfig {
   keywords: string;
   image: string;
   jsonLdGraph: Record<string, unknown>[];
-  mainHtml: string;
 }
 
 function buildPrerenderRoutes(): PrerenderRouteConfig[] {
@@ -120,20 +87,6 @@ function buildPrerenderRoutes(): PrerenderRouteConfig[] {
       });
     }
 
-    const regionsHtml = `<section><h2>Pakistan Dispatch &amp; Installation Coverage</h2><ul>${page.pakistanServiceRegions
-      .map((r) => `<li><strong>${escapeHtml(r.city)}</strong>: ${escapeHtml(r.context)}</li>`)
-      .join('')}</ul></section>`;
-    const faqsHtml =
-      page.faqs.length > 0
-        ? `<section><h2>Frequently Asked Questions</h2>${page.faqs
-            .map((f) => `<h3>${escapeHtml(f.question)}</h3><p>${escapeHtml(f.answer)}</p>`)
-            .join('')}</section>`
-        : '';
-
-    const mainHtml = `<section><h1>${escapeHtml(page.h1)}</h1><p>${escapeHtml(
-      page.heroSummary
-    )}</p></section>${renderFallbackSections(page.sections)}${regionsHtml}${faqsHtml}`;
-
     routes.push({
       path: page.path,
       title: page.title,
@@ -141,7 +94,6 @@ function buildPrerenderRoutes(): PrerenderRouteConfig[] {
       keywords: page.keywords,
       image: `${CANONICAL_ORIGIN}${page.heroImage}`,
       jsonLdGraph: graph,
-      mainHtml,
     });
   }
 
@@ -181,10 +133,6 @@ function buildPrerenderRoutes(): PrerenderRouteConfig[] {
         ],
       },
     ],
-    mainHtml: `<section><h1>Geomembrane, Pond Lining &amp; Geotextile Engineering Guides</h1><p>Technical resources authored for farms, civil contractors, and industrial engineers in Pakistan.</p><ul>${GUIDE_ARTICLES.map(
-      (g) =>
-        `<li><a href="${g.path}">${escapeHtml(g.h1)}</a> — ${escapeHtml(g.summary)}</li>`
-    ).join('')}</ul></section>`,
   });
 
   // Individual Guide Articles (/guides/:slug)
@@ -239,16 +187,6 @@ function buildPrerenderRoutes(): PrerenderRouteConfig[] {
       },
     ];
 
-    const takeawaysHtml = `<section><h2>Key Engineering Takeaways</h2><ul>${article.keyTakeaways
-      .map((t) => `<li>${escapeHtml(t)}</li>`)
-      .join('')}</ul><p><a href="${article.relatedServicePath}">${escapeHtml(
-      article.relatedServiceLabel
-    )}</a></p></section>`;
-
-    const mainHtml = `<section><h1>${escapeHtml(article.h1)}</h1><p>${escapeHtml(
-      article.summary
-    )}</p></section>${renderFallbackSections(article.sections)}${takeawaysHtml}`;
-
     routes.push({
       path: article.path,
       title: article.title,
@@ -256,14 +194,17 @@ function buildPrerenderRoutes(): PrerenderRouteConfig[] {
       keywords: `${article.category}, HDPE Geomembrane, Pond Liner, Geotextile, ENVIRO ENGINEERS Pakistan`,
       image: `${CANONICAL_ORIGIN}${article.heroImage}`,
       jsonLdGraph: graph,
-      mainHtml,
     });
   }
 
   return routes;
 }
 
-function renderRouteHtml(baseHtml: string, route: PrerenderRouteConfig): string {
+function renderRouteHtml(
+  baseHtml: string,
+  route: PrerenderRouteConfig,
+  renderedAppHtml: string
+): string {
   const canonicalUrl = `${CANONICAL_ORIGIN}${route.path}`;
   const safeTitle = escapeHtml(route.title);
   const safeDesc = escapeHtml(route.description);
@@ -274,50 +215,51 @@ function renderRouteHtml(baseHtml: string, route: PrerenderRouteConfig): string 
   let html = baseHtml
     .replace(
       /<link\s+rel="preload"\s+as="image"\s+href="[^"]*"\s+fetchpriority="high"\s*\/?>/i,
-      heroRelImage.endsWith('.webp')
-        ? `<link rel="preload" as="image" href="${escapeHtml(heroRelImage)}" fetchpriority="high" />`
-        : ''
+      () =>
+        heroRelImage.endsWith('.webp')
+          ? `<link rel="preload" as="image" href="${escapeHtml(heroRelImage)}" fetchpriority="high" />`
+          : ''
     )
-    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`)
+    .replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${safeTitle}</title>`)
     .replace(
       /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
-      `<link rel="canonical" href="${canonicalUrl}" />`
+      () => `<link rel="canonical" href="${canonicalUrl}" />`
     )
     .replace(
       /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
-      `<meta name="description" content="${safeDesc}" />`
+      () => `<meta name="description" content="${safeDesc}" />`
     )
     .replace(
       /<meta\s+name="keywords"\s+content="[^"]*"\s*\/?>/i,
-      `<meta name="keywords" content="${safeKeywords}" />`
+      () => `<meta name="keywords" content="${safeKeywords}" />`
     )
     .replace(
       /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i,
-      `<meta property="og:url" content="${canonicalUrl}" />`
+      () => `<meta property="og:url" content="${canonicalUrl}" />`
     )
     .replace(
       /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
-      `<meta property="og:title" content="${safeTitle}" />`
+      () => `<meta property="og:title" content="${safeTitle}" />`
     )
     .replace(
       /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
-      `<meta property="og:description" content="${safeDesc}" />`
+      () => `<meta property="og:description" content="${safeDesc}" />`
     )
     .replace(
       /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i,
-      `<meta property="og:image" content="${safeImage}" />`
+      () => `<meta property="og:image" content="${safeImage}" />`
     )
     .replace(
       /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i,
-      `<meta name="twitter:title" content="${safeTitle}" />`
+      () => `<meta name="twitter:title" content="${safeTitle}" />`
     )
     .replace(
       /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i,
-      `<meta name="twitter:description" content="${safeDesc}" />`
+      () => `<meta name="twitter:description" content="${safeDesc}" />`
     )
     .replace(
       /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i,
-      `<meta name="twitter:image" content="${safeImage}" />`
+      () => `<meta name="twitter:image" content="${safeImage}" />`
     );
 
   const routeJsonLd = `<script id="ee-route-jsonld" type="application/ld+json">${JSON.stringify({
@@ -327,13 +269,12 @@ function renderRouteHtml(baseHtml: string, route: PrerenderRouteConfig): string 
 
   html = html.replace(
     /<script\s+id="ee-home-faq-jsonld"\s+type="application\/ld\+json">[\s\S]*?<\/script>/i,
-    routeJsonLd
+    () => routeJsonLd
   );
 
-  const fallbackBlock = `<div id="root">${renderFallbackShell(route.mainHtml)}</div>`;
   html = html.replace(
-    /<div id="root">[\s\S]*?<footer class="ee-seo-fallback">[\s\S]*?<\/footer>\s*<\/div>/i,
-    fallbackBlock
+    /<div id="root"><\/div>/i,
+    () => `<div id="root">${renderedAppHtml}</div>`
   );
 
   return html;
@@ -357,11 +298,11 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ AND pre-renders clean SEO HTML + sitemap.xml
+      // Copies src/assets into dist/ AND SSR pre-renders styled React HTML + sitemap.xml
       {
         name: 'enviro-seo-prerender-and-assets',
         apply: 'build',
-        closeBundle(error?: Error): void {
+        async closeBundle(error?: Error): Promise<void> {
           if (error) {
             return;
           }
@@ -378,33 +319,70 @@ export default defineConfig(() => {
           }
 
           const baseHtml = fs.readFileSync(baseIndexFile, 'utf-8');
-          const prerenderRoutes = buildPrerenderRoutes();
+          const ssrBundlePath = path.join(distDir, '.ssr-prerender.mjs');
 
-          for (const route of prerenderRoutes) {
-            const cleanRel = route.path.replace(/^\/+/, '');
-            const outFile = path.join(distDir, `${cleanRel}.html`);
-            fs.mkdirSync(path.dirname(outFile), { recursive: true });
-            fs.writeFileSync(outFile, renderRouteHtml(baseHtml, route), 'utf-8');
-          }
+          try {
+            await esbuildBuild({
+              entryPoints: [path.resolve(__dirname, 'src/entry-prerender.tsx')],
+              bundle: true,
+              platform: 'node',
+              format: 'esm',
+              jsx: 'automatic',
+              packages: 'external',
+              define: {
+                'import.meta.env': JSON.stringify({
+                  VITE_GA_MEASUREMENT_ID: process.env.VITE_GA_MEASUREMENT_ID || '',
+                }),
+              },
+              outfile: ssrBundlePath,
+              logLevel: 'silent',
+            });
 
-          const notFoundHtml = baseHtml
-            .replace(/<title>[\s\S]*?<\/title>/i, '<title>Page Not Found (404) | ENVIRO ENGINEERS</title>')
-            .replace(
-              /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
-              '<meta name="robots" content="noindex, nofollow" />'
-            )
-            .replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i, '')
-            .replace(
-              /<script\s+id="ee-home-faq-jsonld"\s+type="application\/ld\+json">[\s\S]*?<\/script>/i,
-              ''
-            )
-            .replace(
-              /<div id="root">[\s\S]*?<footer class="ee-seo-fallback">[\s\S]*?<\/footer>\s*<\/div>/i,
-              `<div id="root">${renderFallbackShell(
-                '<section><h1>Page Not Found — ENVIRO ENGINEERS</h1><p>The requested URL was not found. Return to the <a href="/">ENVIRO ENGINEERS homepage</a> or explore our <a href="/guides">engineering guides</a>.</p></section>'
-              )}</div>`
+            const { renderRoute } = (await import(
+              `${pathToFileURL(ssrBundlePath).href}?t=${Date.now()}`
+            )) as { renderRoute: (urlPath: string) => string };
+
+            // Pre-render the real designed homepage HTML into dist/index.html
+            const homeAppHtml = renderRoute('/');
+            fs.writeFileSync(
+              baseIndexFile,
+              baseHtml.replace(/<div id="root"><\/div>/i, () => `<div id="root">${homeAppHtml}</div>`),
+              'utf-8'
             );
-          fs.writeFileSync(path.join(distDir, '404.html'), notFoundHtml, 'utf-8');
+
+            // Pre-render all SEO landing pages & guides with real styled React HTML
+            const prerenderRoutes = buildPrerenderRoutes();
+            for (const route of prerenderRoutes) {
+              const cleanRel = route.path.replace(/^\/+/, '');
+              const outFile = path.join(distDir, `${cleanRel}.html`);
+              fs.mkdirSync(path.dirname(outFile), { recursive: true });
+              const subAppHtml = renderRoute(route.path);
+              fs.writeFileSync(outFile, renderRouteHtml(baseHtml, route, subAppHtml), 'utf-8');
+            }
+
+            // Pre-render branded 404.html (noindex)
+            const notFoundAppHtml = renderRoute('/404');
+            const notFoundHtml = baseHtml
+              .replace(/<title>[\s\S]*?<\/title>/i, () => '<title>Page Not Found (404) | ENVIRO ENGINEERS</title>')
+              .replace(
+                /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
+                () => '<meta name="robots" content="noindex, nofollow" />'
+              )
+              .replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i, '')
+              .replace(
+                /<script\s+id="ee-home-faq-jsonld"\s+type="application\/ld\+json">[\s\S]*?<\/script>/i,
+                ''
+              )
+              .replace(
+                /<div id="root"><\/div>/i,
+                () => `<div id="root">${notFoundAppHtml}</div>`
+              );
+            fs.writeFileSync(path.join(distDir, '404.html'), notFoundHtml, 'utf-8');
+          } finally {
+            if (fs.existsSync(ssrBundlePath)) {
+              fs.unlinkSync(ssrBundlePath);
+            }
+          }
 
           const sitemapXml = buildSitemapXml();
           fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
