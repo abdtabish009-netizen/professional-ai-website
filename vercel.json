@@ -2,6 +2,18 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/products/hdpe-geomembrane", "destination": "/hdpe-geomembrane", "permanent": true },
+    { "source": "/products/pvc-geomembrane", "destination": "/pvc-geomembrane", "permanent": true },
+    { "source": "/products/pit-liner", "destination": "/pit-pond-liner", "permanent": true },
+    { "source": "/products/geotextile", "destination": "/geotextile", "permanent": true },
+    { "source": "/services/geomembrane-installation", "destination": "/geomembrane-installation", "permanent": true },
+    { "source": "/applications/pond-lining", "destination": "/pit-pond-liner", "permanent": true },
+    { "source": "/applications/water-reservoir-lining", "destination": "/geomembrane-installation", "permanent": true },
+    { "source": "/projects", "destination": "/#projects", "permanent": true },
+    { "source": "/about", "destination": "/#about", "permanent": true },
+    { "source": "/contact", "destination": "/#contact", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",

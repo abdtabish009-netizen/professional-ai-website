@@ -33,6 +33,7 @@ import {
   PRODUCTS_DATA,
 } from '../../data/engineeringData';
 import { MEDIA_REGISTRY, SITE_CONFIG, buildGmailComposeUrl, buildYahooComposeUrl } from '../../data/siteConfig';
+import { trackFormSubmission } from '../../utils/analytics';
 
 const PROJECT_CATEGORIES = [
   'All',
@@ -284,6 +285,7 @@ export function ApplicationsProjectsAboutContact({
         gmailComposeUrl: gmailUrl,
         summaryText: fullSummary,
       });
+      trackFormSubmission(submissionMode, isReport ? productName : category, refId);
     } catch (err) {
       const isTimeout = err instanceof DOMException && err.name === 'AbortError';
       setSubmitError(

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import {
   ArrowDown,
@@ -15,13 +16,11 @@ import {
   Pause,
   Phone,
   Play,
-  Volume2,
   X,
 } from 'lucide-react';
 import { Reveal } from '../Reveal';
 import { SectionContactStrip } from '../SectionContactStrip';
 import { CapabilitiesMarquee } from '../CapabilitiesMarquee';
-import { playWaterVoiceIntro } from '../WaterIntroSplash';
 import { MEDIA_REGISTRY, SITE_CONFIG, buildGmailComposeUrl, buildYahooComposeUrl } from '../../data/siteConfig';
 import {
   PAKISTAN_TERRAIN_CRITERIA,
@@ -30,11 +29,11 @@ import {
   ServiceItem,
   SERVICES_DATA,
 } from '../../data/engineeringData';
+import { trackServiceView } from '../../utils/analytics';
 
 interface HeroAndServicesProps {
   onNavigateSection: (sectionId: string) => void;
   onInquireTopic: (topic: string) => void;
-  onReplayIntro: () => void;
 }
 
 const UPLOADED_FIELD_GALLERY = [
@@ -75,7 +74,6 @@ const UPLOADED_FIELD_GALLERY = [
 export function HeroAndServices({
   onNavigateSection,
   onInquireTopic,
-  onReplayIntro,
 }: HeroAndServicesProps) {
   const [activeSlide, setActiveSlide] = useState(0);
   const [selectedService, setSelectedService] = useState<ServiceItem | null>(null);
@@ -162,6 +160,7 @@ export function HeroAndServices({
                   src={slide.src}
                   alt={slide.alt}
                   referrerPolicy="no-referrer"
+                  loading={index === 0 ? 'eager' : 'lazy'}
                   decoding="async"
                   fetchPriority={index === 0 ? 'high' : 'auto'}
                   className={`w-full h-full object-cover ${
@@ -183,27 +182,9 @@ export function HeroAndServices({
             transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
             className="max-w-4xl"
           >
-            <div className="flex flex-wrap items-center gap-3">
-              <p className="text-[11px] sm:text-xs font-semibold tracking-[0.2em] text-[#7DD3FC] uppercase">
-                Environmental Engineering · Water Management · Containment
-              </p>
-              <button
-                type="button"
-                onClick={() => playWaterVoiceIntro(false)}
-                aria-label="Play spoken ENVIRO ENGINEERS voice introduction"
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-[11px] font-semibold text-[#BAE6FD] transition-colors cursor-pointer"
-              >
-                <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Play Voice Intro</span>
-              </button>
-              <button
-                type="button"
-                onClick={onReplayIntro}
-                className="text-[11px] font-medium text-slate-300 hover:text-white underline underline-offset-4 cursor-pointer"
-              >
-                Water Splash
-              </button>
-            </div>
+            <p className="text-[11px] sm:text-xs font-semibold tracking-[0.2em] text-[#7DD3FC] uppercase">
+              Environmental Engineering · Water Management · Containment
+            </p>
 
             {/* Stylish Editorial Hero Headline */}
             <h1 className="mt-5 font-display text-4xl sm:text-5xl lg:text-[4rem] font-extrabold tracking-tight text-white leading-[1.06] text-balance">
@@ -484,6 +465,7 @@ export function HeroAndServices({
                             src={slideSrc}
                             alt={`${activeReel.title} — frame ${slideIdx + 1}`}
                             referrerPolicy="no-referrer"
+                            loading="lazy"
                             className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ${
                               isVisible
                                 ? 'opacity-100 scale-100 z-0'
@@ -732,18 +714,35 @@ export function HeroAndServices({
                   </a>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2 text-xs text-[#667784]">
-                  {PRODUCTS_DATA.map((prod) => (
-                    <div key={prod.id} className="flex items-start gap-2">
-                      <CheckCircle2
-                        className="w-3.5 h-3.5 text-[#236B50] shrink-0 mt-0.5"
-                        aria-hidden="true"
-                      />
-                      <span>
-                        <strong className="text-[#102B3F]">{prod.name}</strong> —{' '}
-                        {prod.category}
-                      </span>
-                    </div>
-                  ))}
+                  {PRODUCTS_DATA.map((prod) => {
+                    const specHref =
+                      prod.id === 'hdpe'
+                        ? '/hdpe-geomembrane'
+                        : prod.id === 'lldpe'
+                          ? '/pit-pond-liner'
+                          : prod.id === 'pvc'
+                            ? '/pvc-geomembrane'
+                            : prod.id === 'geotextile'
+                              ? '/geotextile'
+                              : '/geomembrane-installation';
+                    return (
+                      <div key={prod.id} className="flex items-start gap-2">
+                        <CheckCircle2
+                          className="w-3.5 h-3.5 text-[#236B50] shrink-0 mt-0.5"
+                          aria-hidden="true"
+                        />
+                        <span>
+                          <Link
+                            to={specHref}
+                            className="font-bold text-[#102B3F] hover:text-[#176B87] underline decoration-slate-300 underline-offset-2 transition-colors"
+                          >
+                            {prod.name}
+                          </Link>{' '}
+                          — {prod.category}
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -1177,7 +1176,14 @@ export function HeroAndServices({
                 className="font-semibold text-[#176B87] hover:text-[#102B3F] underline underline-offset-4"
               >
                 Compare HDPE, LLDPE, PVC, Geotextile &amp; Poly Lock materials →
-              </a>
+              </a>{' '}
+              <span className="text-slate-400" aria-hidden="true">·</span>{' '}
+              <Link
+                to="/guides"
+                className="font-semibold text-[#236B50] hover:text-[#102B3F] underline underline-offset-4"
+              >
+                Read Technical Guides →
+              </Link>
             </p>
           </div>
 
@@ -1212,7 +1218,10 @@ export function HeroAndServices({
                       <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
                         <button
                           type="button"
-                          onClick={() => setSelectedService(service)}
+                          onClick={() => {
+                            setSelectedService(service);
+                            trackServiceView(service.title, 'card_modal');
+                          }}
                           className="inline-flex items-center gap-1 text-xs font-semibold text-[#102B3F] hover:text-[#176B87] transition-colors cursor-pointer"
                         >
                           <span>Learn More</span>

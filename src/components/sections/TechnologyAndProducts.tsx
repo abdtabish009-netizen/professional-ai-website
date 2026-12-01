@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowRight,
@@ -23,6 +24,7 @@ import {
   TECHNOLOGY_PILLARS,
 } from '../../data/engineeringData';
 import { MEDIA_REGISTRY, SITE_CONFIG, buildGmailComposeUrl, buildYahooComposeUrl } from '../../data/siteConfig';
+import { trackFormSubmission, trackProductView } from '../../utils/analytics';
 
 const STACK_LAYERS = [
   {
@@ -60,6 +62,14 @@ const STACK_LAYERS = [
 ];
 
 const PRODUCT_FILTERS = ['All', 'Geomembranes', 'Geosynthetics', 'Anchoring Systems'] as const;
+
+const PRODUCT_SPEC_LINKS: Record<ProductItem['id'], { path: string; label: string }> = {
+  hdpe: { path: '/hdpe-geomembrane', label: 'HDPE Geomembrane Guide' },
+  lldpe: { path: '/pit-pond-liner', label: 'Pit & Pond Liner Page' },
+  pvc: { path: '/pvc-geomembrane', label: 'PVC Liner Specifications' },
+  geotextile: { path: '/geotextile', label: 'Nonwoven Geotextile Page' },
+  polylock: { path: '/geomembrane-installation', label: 'Installation & Embeds' },
+};
 
 interface TechnologyAndProductsProps {
   onNavigateSection: (sectionId: string) => void;
@@ -226,6 +236,7 @@ export function TechnologyAndProducts({
         gmailComposeUrl: gmailUrl,
         summaryText: fullSummary,
       });
+      trackFormSubmission('product-report', payload.productName, refId);
     } catch (err) {
       const isTimeout = err instanceof DOMException && err.name === 'AbortError';
       setReportSubmitError(
@@ -667,7 +678,10 @@ export function TechnologyAndProducts({
                           </button>
                           <button
                             type="button"
-                            onClick={() => setActiveProduct(product)}
+                            onClick={() => {
+                              setActiveProduct(product);
+                              trackProductView(product.name, 'card_modal');
+                            }}
                             className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-lg bg-[#102B3F] hover:bg-[#176B87] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
                           >
                             <span>Product Details</span>
@@ -691,6 +705,13 @@ export function TechnologyAndProducts({
                             <Mail className="w-4 h-4 text-[#176B87]" aria-hidden="true" />
                             <span>Yahoo Mail</span>
                           </a>
+                          <Link
+                            to={PRODUCT_SPEC_LINKS[product.id].path}
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#176B87] hover:text-[#102B3F] underline underline-offset-4 ml-auto"
+                          >
+                            <span>{PRODUCT_SPEC_LINKS[product.id].label}</span>
+                            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                          </Link>
                         </div>
                       </div>
                     </div>
@@ -814,6 +835,14 @@ export function TechnologyAndProducts({
                 >
                   Inquire via Contact Form
                 </button>
+                <Link
+                  to={PRODUCT_SPEC_LINKS[activeProduct.id].path}
+                  onClick={() => setActiveProduct(null)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-slate-300 hover:bg-white text-[#102B3F] text-xs font-semibold transition-colors"
+                >
+                  <span>Full Specification Page</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
               </div>
               <a
                 href={`https://wa.me/923004864923?text=${encodeURIComponent(

@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import type { Request, Response } from 'express';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {
@@ -51,21 +52,72 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
+
+    // Enforce trailingSlash: false consistently with vercel.json
+    app.use((req: Request, res: Response, next) => {
+      if (req.path.length > 1 && req.path.endsWith('/')) {
+        const query = req.url.slice(req.path.length);
+        const cleanTarget = req.path.replace(/\/+$/, '') || '/';
+        return res.redirect(301, `${cleanTarget}${query}`);
+      }
+      next();
+    });
+
+    const canonicalRedirects: Record<string, string> = {
+      '/products/hdpe-geomembrane': '/hdpe-geomembrane',
+      '/products/pvc-geomembrane': '/pvc-geomembrane',
+      '/products/pit-liner': '/pit-pond-liner',
+      '/products/geotextile': '/geotextile',
+      '/services/geomembrane-installation': '/geomembrane-installation',
+      '/applications/pond-lining': '/pit-pond-liner',
+      '/applications/water-reservoir-lining': '/geomembrane-installation',
+      '/projects': '/#projects',
+      '/about': '/#about',
+      '/contact': '/#contact',
+    };
+
+    app.use((req: Request, res: Response, next) => {
+      const target = canonicalRedirects[req.path];
+      if (target) {
+        return res.redirect(301, target);
+      }
+      next();
+    });
+
     app.get('/sitemap.xml', (_req: Request, res: Response) => {
       res.type('application/xml; charset=utf-8');
       res.sendFile(path.join(distDir, 'sitemap.xml'));
     });
+
     app.get('/robots.txt', (_req: Request, res: Response) => {
       res.type('text/plain; charset=utf-8');
       res.sendFile(path.join(distDir, 'robots.txt'));
     });
-    app.use(express.static(distDir));
+
+    // Serve clean-URL pre-rendered HTML pages before express.static
+    // so /guides resolves directly to dist/guides.html rather than directory dist/guides/
+    app.use((req: Request, res: Response, next) => {
+      if (req.method === 'GET' || req.method === 'HEAD') {
+        const cleanPath = req.path.replace(/^\/+|\/+$/g, '');
+        if (cleanPath && !cleanPath.includes('..') && !path.extname(cleanPath)) {
+          const directHtml = path.join(distDir, `${cleanPath}.html`);
+          if (fs.existsSync(directHtml) && fs.statSync(directHtml).isFile()) {
+            return res.status(200).sendFile(directHtml);
+          }
+        }
+      }
+      next();
+    });
+
+    app.use(express.static(distDir, { extensions: ['html'], redirect: false }));
+
     app.get(['/', '/index.html'], (_req: Request, res: Response) => {
       res.sendFile(path.join(distDir, 'index.html'));
     });
+
     app.use((_req: Request, res: Response) => {
-      res.setHeader('X-Robots-Tag', 'noindex');
-      res.status(404).send('Not Found');
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+      return res.status(404).send('Not Found');
     });
   }
 

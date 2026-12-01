@@ -82,9 +82,9 @@ export interface SectionSeoMetadata {
 
 export const SECTION_SEO_META: Record<string, SectionSeoMetadata> = {
   home: {
-    title: 'ENVIRO ENGINEERS',
+    title: 'ENVIRO ENGINEERS | HDPE & PVC Geomembrane Suppliers Pakistan',
     description:
-      'ENVIRO ENGINEERS: HDPE, LLDPE & PVC geomembrane supplier in Pakistan for pond & canal lining, water conservation, fresh water storage & waterproofing.',
+      'ENVIRO ENGINEERS supplies and installs HDPE, PVC, LLDPE geomembranes, pond liners, pit liners, and nonwoven geotextiles across Pakistan.',
   },
   services: {
     title: 'Water Containment & Geomembrane Installation Services | ENVIRO ENGINEERS',

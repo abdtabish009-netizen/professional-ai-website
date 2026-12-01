@@ -1,9 +1,18 @@
 import { MouseEvent, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowUp, ArrowUpRight, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { PrivacyModal } from './PrivacyModal';
 import { NAV_ITEMS, SITE_CONFIG } from '../data/siteConfig';
 import { APPLICATIONS_DATA, PRODUCTS_DATA, SERVICES_DATA } from '../data/engineeringData';
+
+const PRODUCT_ROUTE_MAP: Record<string, string> = {
+  hdpe: '/hdpe-geomembrane',
+  lldpe: '/pit-pond-liner',
+  pvc: '/pvc-geomembrane',
+  geotextile: '/geotextile',
+  polylock: '/geomembrane-installation',
+};
 
 interface FooterProps {
   onNavigateSection: (sectionId: string) => void;
@@ -72,7 +81,7 @@ export function Footer({ onNavigateSection }: FooterProps) {
                 {NAV_ITEMS.map((item) => (
                   <li key={item.id}>
                     <a
-                      href={item.href}
+                      href={item.id === 'home' ? '/' : `/#${item.id}`}
                       onClick={(e) => handleAnchor(e, item.id)}
                       className="text-slate-300 hover:text-[#7DD3FC] transition-colors"
                     >
@@ -80,6 +89,14 @@ export function Footer({ onNavigateSection }: FooterProps) {
                     </a>
                   </li>
                 ))}
+                <li>
+                  <Link
+                    to="/guides"
+                    className="text-slate-300 hover:text-[#7DD3FC] transition-colors"
+                  >
+                    Engineering Guides
+                  </Link>
+                </li>
               </ul>
             </div>
 
@@ -117,20 +134,38 @@ export function Footer({ onNavigateSection }: FooterProps) {
 
               <div>
                 <h2 className="font-display text-sm font-semibold text-white tracking-wide mb-3">
-                  Materials &amp; Products
+                  Materials &amp; Specification Pages
                 </h2>
                 <ul className="space-y-2 text-sm">
-                  {PRODUCTS_DATA.map((product) => (
-                    <li key={product.id}>
-                      <a
-                        href="#products"
-                        onClick={(e) => handleAnchor(e, 'products')}
-                        className="text-slate-300 hover:text-[#7DD3FC] transition-colors"
-                      >
-                        {product.name}
-                      </a>
-                    </li>
-                  ))}
+                  {PRODUCTS_DATA.map((product) => {
+                    const targetRoute = PRODUCT_ROUTE_MAP[product.id] ?? '/';
+                    return (
+                      <li key={product.id}>
+                        <Link
+                          to={targetRoute}
+                          className="text-slate-300 hover:text-[#7DD3FC] transition-colors"
+                        >
+                          {product.name}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                  <li>
+                    <Link
+                      to="/pit-pond-liner"
+                      className="text-slate-300 hover:text-[#7DD3FC] transition-colors"
+                    >
+                      Pit &amp; Pond Liners Pakistan
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      to="/geomembrane-installation"
+                      className="text-slate-300 hover:text-[#7DD3FC] transition-colors"
+                    >
+                      Geomembrane Installation
+                    </Link>
+                  </li>
                 </ul>
               </div>
             </div>
@@ -195,16 +230,19 @@ export function Footer({ onNavigateSection }: FooterProps) {
             <p>
               &copy; {new Date().getFullYear()} {SITE_CONFIG.companyName}. All rights reserved.
             </p>
-            <div className="flex items-center gap-6">
+            <div className="flex flex-wrap items-center gap-5 sm:gap-6">
+              <Link to="/guides" className="hover:text-slate-200 transition-colors">
+                Guides
+              </Link>
               <a
-                href="#projects"
+                href="/#projects"
                 onClick={(e) => handleAnchor(e, 'projects')}
                 className="hover:text-slate-200 transition-colors"
               >
                 Projects
               </a>
               <a
-                href="#contact"
+                href="/#contact"
                 onClick={(e) => handleAnchor(e, 'contact')}
                 className="hover:text-slate-200 transition-colors"
               >

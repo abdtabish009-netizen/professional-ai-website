@@ -79,7 +79,7 @@ export function Navbar({ activeSection, onNavigateSection }: NavbarProps) {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 lg:h-20 flex items-center justify-between gap-4 xl:gap-8">
           <a
-            href="#home"
+            href="/"
             onClick={(e) => handleLinkClick(e, 'home')}
             aria-label="ENVIRO ENGINEERS Home"
             className="shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#176B87] rounded-md"
@@ -96,7 +96,7 @@ export function Navbar({ activeSection, onNavigateSection }: NavbarProps) {
               return (
                 <a
                   key={item.id}
-                  href={item.href}
+                  href={item.id === 'home' ? '/' : `/#${item.id}`}
                   onClick={(e) => handleLinkClick(e, item.id)}
                   aria-current={isActive ? 'location' : undefined}
                   className={`relative py-2 text-[13px] xl:text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-200 group ${
@@ -174,7 +174,7 @@ export function Navbar({ activeSection, onNavigateSection }: NavbarProps) {
             return (
               <a
                 key={item.id}
-                href={item.href}
+                href={item.id === 'home' ? '/' : `/#${item.id}`}
                 onClick={(e) => handleLinkClick(e, item.id)}
                 aria-current={isActive ? 'location' : undefined}
                 className={`px-4 py-3.5 rounded-lg text-base font-medium transition-colors ${
