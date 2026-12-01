@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -7,21 +7,58 @@ import { WhatsAppFloating } from './components/WhatsAppFloating';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { RouteSeoHead } from './components/RouteSeoHead';
 import { HeroAndServices } from './components/sections/HeroAndServices';
-import { TechnologyAndProducts } from './components/sections/TechnologyAndProducts';
-import { ApplicationsProjectsAboutContact } from './components/sections/ApplicationsProjectsAboutContact';
 import { NAV_ITEMS, SECTION_SEO_META } from './data/siteConfig';
-import { GUIDE_ARTICLES, SEO_LANDING_PAGES } from './data/seoRoutes';
 import { initAnalytics, trackPageView, trackQuoteRequest } from './utils/analytics';
 
-const SeoLandingPage = lazy(() =>
-  import('./components/pages/SeoLandingPage').then((m) => ({ default: m.SeoLandingPage }))
+const loadTechnologyAndProducts = () => import('./components/sections/TechnologyAndProducts');
+const loadApplicationsProjectsAboutContact = () =>
+  import('./components/sections/ApplicationsProjectsAboutContact');
+
+const TechnologyAndProducts = lazy(() =>
+  loadTechnologyAndProducts().then((m) => ({ default: m.TechnologyAndProducts }))
+);
+const ApplicationsProjectsAboutContact = lazy(() =>
+  loadApplicationsProjectsAboutContact().then((m) => ({
+    default: m.ApplicationsProjectsAboutContact,
+  }))
+);
+const SeoLandingRouteByPath = lazy(() =>
+  import('./components/pages/SeoLandingPage').then((m) => ({ default: m.SeoLandingRouteByPath }))
 );
 const GuidesIndexPage = lazy(() =>
   import('./components/pages/GuidesPages').then((m) => ({ default: m.GuidesIndexPage }))
 );
-const GuideArticlePage = lazy(() =>
-  import('./components/pages/GuidesPages').then((m) => ({ default: m.GuideArticlePage }))
+const GuideArticleRouteBySlug = lazy(() =>
+  import('./components/pages/GuidesPages').then((m) => ({ default: m.GuideArticleRouteBySlug }))
 );
+
+const FALLBACK_LANDING_LINKS = [
+  {
+    path: '/hdpe-geomembrane',
+    navLabel: 'HDPE Geomembrane',
+    description: 'High-density polyethylene liners for reservoirs, canals & containment.',
+  },
+  {
+    path: '/pvc-geomembrane',
+    navLabel: 'PVC Geomembrane',
+    description: 'Pliable structural waterproofing membranes for tanks & basements.',
+  },
+  {
+    path: '/pit-pond-liner',
+    navLabel: 'Pit & Pond Liners',
+    description: 'Seepage-proof agricultural, orchard & farm pond containment liners.',
+  },
+  {
+    path: '/geotextile',
+    navLabel: 'Geotextile',
+    description: 'Needle-punched non-woven cushioning, filtration & separation fabric.',
+  },
+  {
+    path: '/geomembrane-installation',
+    navLabel: 'Geomembrane Installation',
+    description: 'Hot-wedge thermal welding, extrusion sealing & QA seam testing.',
+  },
+] as const;
 
 function scrollElementIntoView(sectionId: string): boolean {
   const el = document.getElementById(sectionId);
@@ -42,40 +79,48 @@ function scrollElementIntoView(sectionId: string): boolean {
 }
 
 interface HomePageProps {
-  activeSection: string;
   selectedTopic: string;
   onNavigateSection: (sectionId: string) => void;
   onInquireTopic: (topic: string) => void;
 }
 
-function HomePage({
-  activeSection,
-  selectedTopic,
-  onNavigateSection,
-  onInquireTopic,
-}: HomePageProps) {
-  const activeMeta = SECTION_SEO_META[activeSection] ?? SECTION_SEO_META.home;
+function HomePage({ selectedTopic, onNavigateSection, onInquireTopic }: HomePageProps) {
+  const homeMeta = SECTION_SEO_META.home;
+
+  useEffect(() => {
+    const prefetchBelowFold = () => {
+      void loadTechnologyAndProducts();
+      void loadApplicationsProjectsAboutContact();
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      const idleId = win.requestIdleCallback(prefetchBelowFold, { timeout: 600 });
+      return () => win.cancelIdleCallback?.(idleId);
+    }
+    const timer = window.setTimeout(prefetchBelowFold, 150);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   return (
     <>
-      <RouteSeoHead
-        title={activeMeta.title}
-        description={activeMeta.description}
-        path="/"
-      />
-      <HeroAndServices
-        onNavigateSection={onNavigateSection}
-        onInquireTopic={onInquireTopic}
-      />
-      <TechnologyAndProducts
-        onNavigateSection={onNavigateSection}
-        onInquireTopic={onInquireTopic}
-      />
-      <ApplicationsProjectsAboutContact
-        selectedTopic={selectedTopic}
-        onNavigateSection={onNavigateSection}
-        onInquireTopic={onInquireTopic}
-      />
+      <RouteSeoHead title={homeMeta.title} description={homeMeta.description} path="/" />
+      <HeroAndServices onNavigateSection={onNavigateSection} onInquireTopic={onInquireTopic} />
+      <Suspense fallback={<div className="min-h-[120vh] bg-[#102B3F]" aria-hidden="true" />}>
+        <TechnologyAndProducts
+          onNavigateSection={onNavigateSection}
+          onInquireTopic={onInquireTopic}
+        />
+        <ApplicationsProjectsAboutContact
+          selectedTopic={selectedTopic}
+          onNavigateSection={onNavigateSection}
+          onInquireTopic={onInquireTopic}
+        />
+      </Suspense>
     </>
   );
 }
@@ -121,7 +166,7 @@ function NotFoundPage() {
       </section>
       <section className="py-14 bg-[#F4F7F8]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {SEO_LANDING_PAGES.map((page) => (
+          {FALLBACK_LANDING_LINKS.map((page) => (
             <Link
               key={page.path}
               to={page.path}
@@ -135,15 +180,6 @@ function NotFoundPage() {
       </section>
     </>
   );
-}
-
-function GuideArticleRoute({ onInquireTopic }: { onInquireTopic: (topic: string) => void }) {
-  const { slug } = useParams<{ slug: string }>();
-  const article = GUIDE_ARTICLES.find((item) => item.slug === slug);
-  if (!article) {
-    return <NotFoundPage />;
-  }
-  return <GuideArticlePage article={article} onInquireTopic={onInquireTopic} />;
 }
 
 export default function App() {
@@ -162,6 +198,21 @@ export default function App() {
   useEffect(() => {
     trackPageView(`${location.pathname}${location.hash}`);
   }, [location.pathname, location.hash]);
+
+  const scrollWhenReady = useCallback((sectionId: string) => {
+    if (scrollElementIntoView(sectionId)) return;
+    void loadTechnologyAndProducts();
+    void loadApplicationsProjectsAboutContact();
+
+    let attempts = 0;
+    const maxAttempts = 25;
+    const poll = window.setInterval(() => {
+      attempts += 1;
+      if (scrollElementIntoView(sectionId) || attempts >= maxAttempts) {
+        window.clearInterval(poll);
+      }
+    }, 60);
+  }, []);
 
   const scrollToSection = useCallback(
     (sectionId: string) => {
@@ -192,13 +243,13 @@ export default function App() {
         return;
       }
 
-      scrollElementIntoView(sectionId);
+      scrollWhenReady(sectionId);
       if (window.history.replaceState) {
         window.history.replaceState(null, '', `/#${sectionId}`);
       }
       setActiveSection(sectionId);
     },
-    [isHomeRoute, navigate]
+    [isHomeRoute, navigate, scrollWhenReady]
   );
 
   const handleInquireTopic = useCallback(
@@ -221,15 +272,15 @@ export default function App() {
     const targetId = pendingSection || location.hash.replace('#', '');
     if (targetId && NAV_ITEMS.some((item) => item.id === targetId)) {
       const timer = window.setTimeout(() => {
-        scrollElementIntoView(targetId);
+        scrollWhenReady(targetId);
         setActiveSection(targetId);
         setPendingSection(null);
-      }, 80);
+      }, 60);
       return () => window.clearTimeout(timer);
     }
 
     setPendingSection(null);
-  }, [isHomeRoute, location.pathname, location.hash, pendingSection]);
+  }, [isHomeRoute, location.pathname, location.hash, pendingSection, scrollWhenReady]);
 
   // Active section scroll spy only on homepage
   useEffect(() => {
@@ -260,13 +311,12 @@ export default function App() {
       <Navbar activeSection={activeSection} onNavigateSection={scrollToSection} />
 
       <main className="flex-1">
-        <Suspense fallback={<div className="min-h-[60vh] bg-[#102B3F]" />}>
+        <Suspense fallback={<div className="min-h-[60vh] bg-[#102B3F]" aria-hidden="true" />}>
           <Routes>
             <Route
               path="/"
               element={
                 <HomePage
-                  activeSection={activeSection || 'home'}
                   selectedTopic={selectedTopic}
                   onNavigateSection={scrollToSection}
                   onInquireTopic={handleInquireTopic}
@@ -277,27 +327,69 @@ export default function App() {
               path="/index.html"
               element={
                 <HomePage
-                  activeSection={activeSection || 'home'}
                   selectedTopic={selectedTopic}
                   onNavigateSection={scrollToSection}
                   onInquireTopic={handleInquireTopic}
                 />
               }
             />
-            {SEO_LANDING_PAGES.map((page) => (
-              <Route
-                key={page.path}
-                path={page.path}
-                element={<SeoLandingPage page={page} onInquireTopic={handleInquireTopic} />}
-              />
-            ))}
+            <Route
+              path="/hdpe-geomembrane"
+              element={
+                <SeoLandingRouteByPath
+                  routePath="/hdpe-geomembrane"
+                  onInquireTopic={handleInquireTopic}
+                />
+              }
+            />
+            <Route
+              path="/pvc-geomembrane"
+              element={
+                <SeoLandingRouteByPath
+                  routePath="/pvc-geomembrane"
+                  onInquireTopic={handleInquireTopic}
+                />
+              }
+            />
+            <Route
+              path="/pit-pond-liner"
+              element={
+                <SeoLandingRouteByPath
+                  routePath="/pit-pond-liner"
+                  onInquireTopic={handleInquireTopic}
+                />
+              }
+            />
+            <Route
+              path="/geotextile"
+              element={
+                <SeoLandingRouteByPath
+                  routePath="/geotextile"
+                  onInquireTopic={handleInquireTopic}
+                />
+              }
+            />
+            <Route
+              path="/geomembrane-installation"
+              element={
+                <SeoLandingRouteByPath
+                  routePath="/geomembrane-installation"
+                  onInquireTopic={handleInquireTopic}
+                />
+              }
+            />
             <Route
               path="/guides"
               element={<GuidesIndexPage onInquireTopic={handleInquireTopic} />}
             />
             <Route
               path="/guides/:slug"
-              element={<GuideArticleRoute onInquireTopic={handleInquireTopic} />}
+              element={
+                <GuideArticleRouteBySlug
+                  onInquireTopic={handleInquireTopic}
+                  notFound={<NotFoundPage />}
+                />
+              }
             />
             {/* Clean canonical alias redirects preventing 404s and keyword cannibalization */}
             <Route path="/products/hdpe-geomembrane" element={<Navigate to="/hdpe-geomembrane" replace />} />

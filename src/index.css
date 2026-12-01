@@ -21,6 +21,10 @@
     background-color: var(--brand-mist);
   }
 
+  section[id] {
+    scroll-margin-top: 4.5rem;
+  }
+
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
   }
@@ -67,6 +71,7 @@
 
 .hero-kenburns {
   animation: subtleZoom 8.5s ease-out forwards;
+  will-change: transform;
 }
 
 @keyframes marqueeLeft {
@@ -89,10 +94,12 @@
 
 .animate-marquee-left {
   animation: marqueeLeft 42s linear infinite;
+  will-change: transform;
 }
 
 .animate-marquee-right {
   animation: marqueeRight 46s linear infinite;
+  will-change: transform;
 }
 
 .marquee-group:hover .animate-marquee-left,

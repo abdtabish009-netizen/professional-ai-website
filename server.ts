@@ -117,6 +117,10 @@ async function startServer() {
 
     app.use((_req: Request, res: Response) => {
       res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+      const notFoundPage = path.join(distDir, '404.html');
+      if (fs.existsSync(notFoundPage)) {
+        return res.status(404).sendFile(notFoundPage);
+      }
       return res.status(404).send('Not Found');
     });
   }

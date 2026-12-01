@@ -44,9 +44,11 @@ export function Footer({ onNavigateSection }: FooterProps) {
                 <BrandLogo variant="light" />
               </a>
               <p className="text-sm text-slate-300 leading-relaxed max-w-sm">
-                ENVIRO ENGINEERS delivers dependable environmental engineering, geomembrane lining,
-                waterproofing, water conservation, wastewater containment, and fresh water storage
-                solutions across Pakistan.
+                Official website of ENVIRO ENGINEERS — industrial equipment and environmental
+                engineering solutions supplier in Lahore, Pakistan providing HDPE, LLDPE &amp; PVC
+                geomembranes, geotextiles, Poly Lock systems, geomembrane installation, water
+                conservation, wastewater containment, structural waterproofing &amp; fresh water
+                storage.
               </p>
               <p className="text-xs font-medium tracking-wide text-[#7DD3FC]">
                 Protecting Water · Preventing Leakage · Preserving Our Future
@@ -228,7 +230,8 @@ export function Footer({ onNavigateSection }: FooterProps) {
 
           <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
             <p>
-              &copy; {new Date().getFullYear()} {SITE_CONFIG.companyName}. All rights reserved.
+              &copy; {new Date().getFullYear()} {SITE_CONFIG.companyName} — Official Website ·
+              Lahore, Pakistan. All rights reserved.
             </p>
             <div className="flex flex-wrap items-center gap-5 sm:gap-6">
               <Link to="/guides" className="hover:text-slate-200 transition-colors">

@@ -70,14 +70,19 @@ function buildPrerenderRoutes(): PrerenderRouteConfig[] {
     const graph: Record<string, unknown>[] = [
       {
         '@type': 'WebPage',
+        '@id': `${canonicalUrl}#webpage`,
         name: page.title,
         url: canonicalUrl,
         description: page.description,
         inLanguage: 'en-PK',
         isPartOf: {
+          '@id': `${CANONICAL_ORIGIN}/#website`,
           '@type': 'WebSite',
           name: 'ENVIRO ENGINEERS',
           url: `${CANONICAL_ORIGIN}/`,
+        },
+        about: {
+          '@id': `${CANONICAL_ORIGIN}/#organization`,
         },
       },
       {
@@ -86,6 +91,7 @@ function buildPrerenderRoutes(): PrerenderRouteConfig[] {
         serviceType: page.serviceType,
         description: page.description,
         provider: {
+          '@id': `${CANONICAL_ORIGIN}/#organization`,
           '@type': 'Organization',
           name: 'ENVIRO ENGINEERS',
           url: `${CANONICAL_ORIGIN}/`,
@@ -151,15 +157,20 @@ function buildPrerenderRoutes(): PrerenderRouteConfig[] {
     jsonLdGraph: [
       {
         '@type': 'WebPage',
+        '@id': `${CANONICAL_ORIGIN}/guides#webpage`,
         name: 'Geomembrane & Pond Lining Guides | ENVIRO ENGINEERS',
         url: `${CANONICAL_ORIGIN}/guides`,
         description:
           'Engineering guides from ENVIRO ENGINEERS covering HDPE vs PVC geomembranes, pond liner selection, nonwoven geotextiles, installation QA, and wastewater lagoons.',
         inLanguage: 'en-PK',
         isPartOf: {
+          '@id': `${CANONICAL_ORIGIN}/#website`,
           '@type': 'WebSite',
           name: 'ENVIRO ENGINEERS',
           url: `${CANONICAL_ORIGIN}/`,
+        },
+        about: {
+          '@id': `${CANONICAL_ORIGIN}/#organization`,
         },
       },
       {
@@ -182,14 +193,19 @@ function buildPrerenderRoutes(): PrerenderRouteConfig[] {
     const graph: Record<string, unknown>[] = [
       {
         '@type': 'WebPage',
+        '@id': `${canonicalUrl}#webpage`,
         name: article.title,
         url: canonicalUrl,
         description: article.description,
         inLanguage: 'en-PK',
         isPartOf: {
+          '@id': `${CANONICAL_ORIGIN}/#website`,
           '@type': 'WebSite',
           name: 'ENVIRO ENGINEERS',
           url: `${CANONICAL_ORIGIN}/`,
+        },
+        about: {
+          '@id': `${CANONICAL_ORIGIN}/#organization`,
         },
       },
       {
@@ -198,8 +214,14 @@ function buildPrerenderRoutes(): PrerenderRouteConfig[] {
         description: article.description,
         dateModified: article.dateModified,
         image: `${CANONICAL_ORIGIN}${article.heroImage}`,
-        author: { '@type': 'Organization', name: 'ENVIRO ENGINEERS', url: `${CANONICAL_ORIGIN}/` },
+        author: {
+          '@id': `${CANONICAL_ORIGIN}/#organization`,
+          '@type': 'Organization',
+          name: 'ENVIRO ENGINEERS',
+          url: `${CANONICAL_ORIGIN}/`,
+        },
         publisher: {
+          '@id': `${CANONICAL_ORIGIN}/#organization`,
           '@type': 'Organization',
           name: 'ENVIRO ENGINEERS',
           url: `${CANONICAL_ORIGIN}/`,
@@ -248,10 +270,13 @@ function renderRouteHtml(baseHtml: string, route: PrerenderRouteConfig): string 
   const safeKeywords = escapeHtml(route.keywords);
   const safeImage = escapeHtml(route.image);
 
+  const heroRelImage = route.image.replace(CANONICAL_ORIGIN, '');
   let html = baseHtml
     .replace(
       /<link\s+rel="preload"\s+as="image"\s+href="[^"]*"\s+fetchpriority="high"\s*\/?>/i,
-      `<link rel="preload" as="image" href="${escapeHtml(route.image.replace(CANONICAL_ORIGIN, ''))}" fetchpriority="high" />`
+      heroRelImage.endsWith('.webp')
+        ? `<link rel="preload" as="image" href="${escapeHtml(heroRelImage)}" fetchpriority="high" />`
+        : ''
     )
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`)
     .replace(
@@ -362,6 +387,25 @@ export default defineConfig(() => {
             fs.writeFileSync(outFile, renderRouteHtml(baseHtml, route), 'utf-8');
           }
 
+          const notFoundHtml = baseHtml
+            .replace(/<title>[\s\S]*?<\/title>/i, '<title>Page Not Found (404) | ENVIRO ENGINEERS</title>')
+            .replace(
+              /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
+              '<meta name="robots" content="noindex, nofollow" />'
+            )
+            .replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i, '')
+            .replace(
+              /<script\s+id="ee-home-faq-jsonld"\s+type="application\/ld\+json">[\s\S]*?<\/script>/i,
+              ''
+            )
+            .replace(
+              /<div id="root">[\s\S]*?<footer class="ee-seo-fallback">[\s\S]*?<\/footer>\s*<\/div>/i,
+              `<div id="root">${renderFallbackShell(
+                '<section><h1>Page Not Found — ENVIRO ENGINEERS</h1><p>The requested URL was not found. Return to the <a href="/">ENVIRO ENGINEERS homepage</a> or explore our <a href="/guides">engineering guides</a>.</p></section>'
+              )}</div>`
+            );
+          fs.writeFileSync(path.join(distDir, '404.html'), notFoundHtml, 'utf-8');
+
           const sitemapXml = buildSitemapXml();
           fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
           fs.writeFileSync(path.resolve(__dirname, 'public/sitemap.xml'), sitemapXml, 'utf-8');
@@ -371,6 +415,28 @@ export default defineConfig(() => {
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
+      },
+    },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id: string) {
+            if (
+              id.includes('node_modules/react/') ||
+              id.includes('node_modules/react-dom/') ||
+              id.includes('node_modules/react-router') ||
+              id.includes('node_modules/scheduler/')
+            ) {
+              return 'vendor-react';
+            }
+            if (id.includes('node_modules/motion') || id.includes('node_modules/framer-motion')) {
+              return 'vendor-motion';
+            }
+            if (id.includes('node_modules/lucide-react')) {
+              return 'vendor-icons';
+            }
+          },
+        },
       },
     },
     server: {

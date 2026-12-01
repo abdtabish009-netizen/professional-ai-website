@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion } from 'motion/react';
 import {
   ArrowDown,
   ArrowLeft,
@@ -77,7 +76,6 @@ export function HeroAndServices({
 }: HeroAndServicesProps) {
   const [activeSlide, setActiveSlide] = useState(0);
   const [selectedService, setSelectedService] = useState<ServiceItem | null>(null);
-  const prefersReducedMotion = useReducedMotion();
   const slides = MEDIA_REGISTRY.heroSlides;
 
   // Multi-video showcase moved early into Homepage Flow (#video right after #home)
@@ -176,18 +174,16 @@ export function HeroAndServices({
         </div>
 
         <div className="relative z-20 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 pb-20 lg:pt-32 lg:pb-24">
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-            className="max-w-4xl"
-          >
+          <div className="max-w-4xl">
             <p className="text-[11px] sm:text-xs font-semibold tracking-[0.2em] text-[#7DD3FC] uppercase">
-              Environmental Engineering · Water Management · Containment
+              ENVIRO ENGINEERS · Official Website · Lahore, Pakistan
             </p>
 
             {/* Stylish Editorial Hero Headline */}
             <h1 className="mt-5 font-display text-4xl sm:text-5xl lg:text-[4rem] font-extrabold tracking-tight text-white leading-[1.06] text-balance">
+              <span className="block text-sm sm:text-base font-bold tracking-[0.14em] text-[#BAE6FD] uppercase mb-3">
+                ENVIRO ENGINEERS — Industrial &amp; Environmental Engineering Supplier
+              </span>
               Protecting{' '}
               <span className="relative inline-block italic font-bold text-[#7DD3FC]">
                 Water
@@ -218,9 +214,11 @@ export function HeroAndServices({
             </h1>
 
             <p className="mt-7 text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl">
-              ENVIRO ENGINEERS builds simple, dependable water containment across Pakistani villages,
-              orchards, irrigation canals, and industrial plants—using HDPE, LLDPE, PVC
-              geomembranes, geotextiles, and Poly Lock systems to stop soil seepage permanently.
+              ENVIRO ENGINEERS (Enviro Engineers Pakistan) is an industrial equipment supplier and
+              environmental engineering solutions provider based on Model Town Link Road,
+              Lahore—delivering HDPE, LLDPE, and PVC geomembranes, geotextiles, Poly Lock systems,
+              geomembrane installation, water conservation, wastewater containment, structural
+              waterproofing, and fresh water storage nationwide.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3 sm:gap-3.5">
@@ -320,7 +318,42 @@ export function HeroAndServices({
                 <span>{SITE_CONFIG.secondaryEmail}</span>
               </a>
             </div>
-          </motion.div>
+            {/* Business Classification & Operational Standards Strip */}
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="rounded-xl border border-white/15 bg-[#081725]/65 backdrop-blur-xs px-4 py-3">
+                <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[#7DD3FC]">
+                  01 · Material Supply
+                </p>
+                <p className="mt-1 text-xs sm:text-sm font-medium text-white">
+                  HDPE · LLDPE · PVC · Geotextile · Poly Lock
+                </p>
+              </div>
+              <div className="rounded-xl border border-white/15 bg-[#081725]/65 backdrop-blur-xs px-4 py-3">
+                <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[#4FD1C5]">
+                  02 · Field Installation
+                </p>
+                <p className="mt-1 text-xs sm:text-sm font-medium text-white">
+                  Hot-Wedge &amp; Extrusion Seam Welding
+                </p>
+              </div>
+              <div className="rounded-xl border border-white/15 bg-[#081725]/65 backdrop-blur-xs px-4 py-3">
+                <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[#86EFAC]">
+                  03 · Seam Inspection QA
+                </p>
+                <p className="mt-1 text-xs sm:text-sm font-medium text-white">
+                  Air-Channel Pressure &amp; Vacuum-Box Tests
+                </p>
+              </div>
+              <div className="rounded-xl border border-white/15 bg-[#081725]/65 backdrop-blur-xs px-4 py-3">
+                <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[#BAE6FD]">
+                  04 · Maintenance Care
+                </p>
+                <p className="mt-1 text-xs sm:text-sm font-medium text-white">
+                  Seam Repair, Pipe Boots &amp; Liner Servicing
+                </p>
+              </div>
+            </div>
+          </div>
 
           {/* Slideshow Navigation Bar */}
           <div className="mt-12 pt-6 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -1243,6 +1276,99 @@ export function HeroAndServices({
                 </Reveal>
               );
             })}
+          </div>
+
+          {/* A-to-Z Service Classification & Maintenance Lifecycle */}
+          <div className="mt-14 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 lg:p-10 shadow-xs">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-slate-100">
+              <div className="max-w-3xl">
+                <p className="text-xs font-semibold tracking-wider text-[#176B87] uppercase">
+                  A-to-Z Project Execution &amp; Maintenance Lifecycle
+                </p>
+                <h3 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold text-[#102B3F] text-balance">
+                  Structured From Site Classification to Long-Term Containment Care
+                </h3>
+                <p className="mt-2 text-sm text-[#667784] leading-relaxed">
+                  Every project follows a clear five-stage engineering rhythm across material
+                  classification, subgrade preparation, thermal installation, seam QA, and ongoing
+                  liner maintenance.
+                </p>
+              </div>
+              <Link
+                to="/geomembrane-installation"
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#176B87] hover:text-[#102B3F] whitespace-nowrap shrink-0"
+              >
+                <span>Full Installation &amp; QA Workflow</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              {[
+                {
+                  step: 'STEP 01',
+                  title: 'Site Classification',
+                  detail:
+                    'Evaluate soil angularity, groundwater pressure, slope grade, UV exposure, and stored liquid chemistry.',
+                  href: '/pit-pond-liner',
+                  linkLabel: 'Pond & Pit Liners',
+                },
+                {
+                  step: 'STEP 02',
+                  title: 'Material Selection',
+                  detail:
+                    'Specify HDPE, LLDPE, or PVC geomembrane sheets paired with nonwoven geotextile cushion & Poly Lock.',
+                  href: '/hdpe-geomembrane',
+                  linkLabel: 'Compare Polymers',
+                },
+                {
+                  step: 'STEP 03',
+                  title: 'Subgrade & Anchoring',
+                  detail:
+                    'Compact stone-free earthwork, install geotextile protection, and excavate perimeter crest trenches.',
+                  href: '/geotextile',
+                  linkLabel: 'Geotextile Cushion',
+                },
+                {
+                  step: 'STEP 04',
+                  title: 'Welding & Seam QA',
+                  detail:
+                    'Execute dual-track hot-wedge fusion, extrusion pipe-boot seals, air-channel & vacuum-box checks.',
+                  href: '/geomembrane-installation',
+                  linkLabel: 'Seam Testing QA',
+                },
+                {
+                  step: 'STEP 05',
+                  title: 'Maintenance & Repair',
+                  detail:
+                    'Support periodic berm & anchor inspection, headwall re-sealing, patch repairs, and clean desilting.',
+                  href: '/guides',
+                  linkLabel: 'Technical Guides',
+                },
+              ].map((stage) => (
+                <div
+                  key={stage.step}
+                  className="flex flex-col justify-between p-4 rounded-xl bg-[#F4F7F8] border border-slate-200/80"
+                >
+                  <div>
+                    <p className="font-mono-tech text-[11px] font-bold text-[#176B87]">
+                      {stage.step}
+                    </p>
+                    <h4 className="mt-1.5 font-display text-base font-bold text-[#102B3F]">
+                      {stage.title}
+                    </h4>
+                    <p className="mt-2 text-xs text-[#667784] leading-relaxed">{stage.detail}</p>
+                  </div>
+                  <Link
+                    to={stage.href}
+                    className="mt-4 pt-3 border-t border-slate-200/70 inline-flex items-center gap-1 text-xs font-semibold text-[#102B3F] hover:text-[#176B87] transition-colors"
+                  >
+                    <span>{stage.linkLabel}</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              ))}
+            </div>
           </div>
 
           <SectionContactStrip

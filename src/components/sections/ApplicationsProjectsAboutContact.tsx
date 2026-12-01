@@ -534,13 +534,15 @@ export function ApplicationsProjectsAboutContact({
                 About ENVIRO ENGINEERS
               </p>
               <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#102B3F] text-balance">
-                Our Purpose Is to Protect What Matters.
+                ENVIRO ENGINEERS — Protecting Water &amp; Infrastructure Across Pakistan
               </h2>
               <p className="mt-4 text-base text-[#667784] leading-relaxed">
-                ENVIRO ENGINEERS is an environmental engineering and water management company based
-                in Lahore, Pakistan. Our work centers on dependable geomembrane containment,
-                structural waterproofing, fresh water storage, wastewater isolation, and
-                water-saving infrastructure designed around practical site conditions.{' '}
+                ENVIRO ENGINEERS — often sought as Enviro Engineers Lahore and Enviro Engineering
+                Pakistan — is an industrial equipment supplier and environmental engineering solutions
+                provider headquartered at Office #MB 80, Zainab Tower, Model Town Link Road, Lahore,
+                Pakistan. Our work centers on HDPE, LLDPE, and PVC geomembranes, geotextiles,
+                Poly Lock systems, geomembrane installation, water conservation, wastewater
+                containment, structural waterproofing, and fresh water storage.{' '}
                 <a
                   href="#contact"
                   onClick={(e) => {

@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { ReactNode, useMemo } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -166,11 +166,13 @@ export function GuideArticlePage({ article, onInquireTopic }: GuideArticlePagePr
         dateModified: article.dateModified,
         image: `${CANONICAL_ORIGIN}${article.heroImage}`,
         author: {
+          '@id': `${CANONICAL_ORIGIN}/#organization`,
           '@type': 'Organization',
           name: SITE_CONFIG.companyName,
           url: `${CANONICAL_ORIGIN}/`,
         },
         publisher: {
+          '@id': `${CANONICAL_ORIGIN}/#organization`,
           '@type': 'Organization',
           name: SITE_CONFIG.companyName,
           url: `${CANONICAL_ORIGIN}/`,
@@ -353,4 +355,19 @@ export function GuideArticlePage({ article, onInquireTopic }: GuideArticlePagePr
       </section>
     </>
   );
+}
+
+export function GuideArticleRouteBySlug({
+  onInquireTopic,
+  notFound,
+}: {
+  onInquireTopic: (topic: string) => void;
+  notFound: ReactNode;
+}) {
+  const { slug } = useParams<{ slug: string }>();
+  const article = GUIDE_ARTICLES.find((item) => item.slug === slug);
+  if (!article) {
+    return <>{notFound}</>;
+  }
+  return <GuideArticlePage article={article} onInquireTopic={onInquireTopic} />;
 }

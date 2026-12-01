@@ -91,14 +91,19 @@ export function RouteSeoHead({
     const graph: Record<string, unknown>[] = [
       {
         '@type': 'WebPage',
+        '@id': `${canonicalUrl}#webpage`,
         name: title,
         url: canonicalUrl,
         description,
         inLanguage: 'en-PK',
         isPartOf: {
+          '@id': `${CANONICAL_ORIGIN}/#website`,
           '@type': 'WebSite',
           name: 'ENVIRO ENGINEERS',
           url: `${CANONICAL_ORIGIN}/`,
+        },
+        about: {
+          '@id': `${CANONICAL_ORIGIN}/#organization`,
         },
       },
       ...schemaEntities,

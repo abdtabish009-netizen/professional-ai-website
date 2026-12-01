@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { RouteSeoHead } from '../RouteSeoHead';
 import {
+  CANONICAL_ORIGIN,
   GUIDE_ARTICLES,
   SEO_LANDING_PAGES,
   SeoLandingPageData,
@@ -22,6 +23,17 @@ import { trackProductView, trackServiceView } from '../../utils/analytics';
 interface SeoLandingPageProps {
   page: SeoLandingPageData;
   onInquireTopic: (topic: string) => void;
+}
+
+export function SeoLandingRouteByPath({
+  routePath,
+  onInquireTopic,
+}: {
+  routePath: string;
+  onInquireTopic: (topic: string) => void;
+}) {
+  const page = SEO_LANDING_PAGES.find((p) => p.path === routePath) ?? SEO_LANDING_PAGES[0];
+  return <SeoLandingPage page={page} onInquireTopic={onInquireTopic} />;
 }
 
 export function SeoLandingPage({ page, onInquireTopic }: SeoLandingPageProps) {
@@ -49,9 +61,10 @@ export function SeoLandingPage({ page, onInquireTopic }: SeoLandingPageProps) {
         serviceType: page.serviceType,
         description: page.description,
         provider: {
+          '@id': `${CANONICAL_ORIGIN}/#organization`,
           '@type': 'Organization',
           name: SITE_CONFIG.companyName,
-          url: 'https://enviro-eng.vercel.app/',
+          url: `${CANONICAL_ORIGIN}/`,
           telephone: ['+92-300-4864923', '+92-347-4572062'],
           email: [SITE_CONFIG.email, SITE_CONFIG.secondaryEmail],
         },
