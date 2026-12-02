@@ -763,7 +763,11 @@ export function ApplicationsProjectsAboutContact({
                           id="contact-name"
                           type="text"
                           value={name}
-                          onChange={(e) => setName(e.target.value)}
+                          onChange={(e) => {
+                            setName(e.target.value);
+                            if (errors.name) setErrors((prev) => ({ ...prev, name: '' }));
+                          }}
+                          aria-invalid={Boolean(errors.name)}
                           placeholder="Your full name"
                           className={`w-full px-4 py-2.5 rounded-lg border text-sm focus:outline-none focus:ring-2 focus:ring-[#176B87] ${
                             errors.name ? 'border-red-500 bg-red-50/40' : 'border-slate-300'
@@ -802,7 +806,11 @@ export function ApplicationsProjectsAboutContact({
                           id="contact-phone"
                           type="tel"
                           value={phone}
-                          onChange={(e) => setPhone(e.target.value)}
+                          onChange={(e) => {
+                            setPhone(e.target.value);
+                            if (errors.phone) setErrors((prev) => ({ ...prev, phone: '' }));
+                          }}
+                          aria-invalid={Boolean(errors.phone)}
                           placeholder="0300 0000000"
                           className={`w-full px-4 py-2.5 rounded-lg border text-sm focus:outline-none focus:ring-2 focus:ring-[#176B87] ${
                             errors.phone ? 'border-red-500 bg-red-50/40' : 'border-slate-300'
@@ -824,7 +832,11 @@ export function ApplicationsProjectsAboutContact({
                           id="contact-email"
                           type="email"
                           value={email}
-                          onChange={(e) => setEmail(e.target.value)}
+                          onChange={(e) => {
+                            setEmail(e.target.value);
+                            if (errors.email) setErrors((prev) => ({ ...prev, email: '' }));
+                          }}
+                          aria-invalid={Boolean(errors.email)}
                           placeholder="name@yahoo.com"
                           className={`w-full px-4 py-2.5 rounded-lg border text-sm focus:outline-none focus:ring-2 focus:ring-[#176B87] ${
                             errors.email ? 'border-red-500 bg-red-50/40' : 'border-slate-300'
@@ -892,7 +904,11 @@ export function ApplicationsProjectsAboutContact({
                           id="contact-location"
                           type="text"
                           value={location}
-                          onChange={(e) => setLocation(e.target.value)}
+                          onChange={(e) => {
+                            setLocation(e.target.value);
+                            if (errors.location) setErrors((prev) => ({ ...prev, location: '' }));
+                          }}
+                          aria-invalid={Boolean(errors.location)}
                           placeholder="e.g. Lahore, Multan, Sargodha, Chakwal"
                           className={`w-full px-4 py-2.5 rounded-lg border text-sm focus:outline-none focus:ring-2 focus:ring-[#176B87] ${
                             errors.location ? 'border-red-500 bg-red-50/40' : 'border-slate-300'
@@ -936,7 +952,11 @@ export function ApplicationsProjectsAboutContact({
                         id="contact-message"
                         rows={4}
                         value={message}
-                        onChange={(e) => setMessage(e.target.value)}
+                        onChange={(e) => {
+                          setMessage(e.target.value);
+                          if (errors.message) setErrors((prev) => ({ ...prev, message: '' }));
+                        }}
+                        aria-invalid={Boolean(errors.message)}
                         placeholder={
                           submissionMode === 'product-report'
                             ? 'Share soil condition, pond depth, preferred thickness (e.g. 0.75mm - 1.5mm), and whether installation is required...'
@@ -1011,8 +1031,8 @@ export function ApplicationsProjectsAboutContact({
                             <Info className="w-4 h-4 text-[#176B87] shrink-0 mt-0.5" aria-hidden="true" />
                             <span>
                               {actionNotice.method === 'whatsapp'
-                                ? 'WhatsApp opened with your prefilled request. Please review your details and press Send in WhatsApp—your information remains in this form.'
-                                : `Your email application opened for ${actionNotice.recipientLabel}. Please review and send your message—your information remains in this form.`}
+                                ? 'Your WhatsApp message is ready—please review the prefilled details in WhatsApp and press Send. Your form details remain preserved here.'
+                                : `Your email draft is ready for ${actionNotice.recipientLabel}—please review and press Send in your email app. Your form details remain preserved here.`}
                             </span>
                           </div>
                           <div className="pl-6 flex flex-wrap items-center gap-3 text-xs font-semibold">
@@ -1023,8 +1043,8 @@ export function ApplicationsProjectsAboutContact({
                               className="text-[#176B87] underline hover:text-[#102B3F]"
                             >
                               {actionNotice.method === 'whatsapp'
-                                ? 'Open WhatsApp again'
-                                : 'Open Email app again'}
+                                ? 'Open WhatsApp'
+                                : 'Open Email App'}
                             </a>
                             {actionNotice.yahooUrl && (
                               <a

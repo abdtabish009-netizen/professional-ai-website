@@ -904,7 +904,11 @@ export function TechnologyAndProducts({
                         id="report-name"
                         type="text"
                         value={reportName}
-                        onChange={(e) => setReportName(e.target.value)}
+                        onChange={(e) => {
+                          setReportName(e.target.value);
+                          if (reportErrors.name) setReportErrors((prev) => ({ ...prev, name: '' }));
+                        }}
+                        aria-invalid={Boolean(reportErrors.name)}
                         placeholder="Your full name"
                         className={`w-full px-3.5 py-2.5 rounded-lg border text-sm focus:outline-none focus:ring-2 focus:ring-[#176B87] ${
                           reportErrors.name ? 'border-red-500 bg-red-50/40' : 'border-slate-300'
@@ -945,7 +949,11 @@ export function TechnologyAndProducts({
                         id="report-phone"
                         type="tel"
                         value={reportPhone}
-                        onChange={(e) => setReportPhone(e.target.value)}
+                        onChange={(e) => {
+                          setReportPhone(e.target.value);
+                          if (reportErrors.phone) setReportErrors((prev) => ({ ...prev, phone: '' }));
+                        }}
+                        aria-invalid={Boolean(reportErrors.phone)}
                         placeholder="0300 0000000"
                         className={`w-full px-3.5 py-2.5 rounded-lg border text-sm focus:outline-none focus:ring-2 focus:ring-[#176B87] ${
                           reportErrors.phone ? 'border-red-500 bg-red-50/40' : 'border-slate-300'
@@ -967,7 +975,11 @@ export function TechnologyAndProducts({
                         id="report-email"
                         type="email"
                         value={reportEmail}
-                        onChange={(e) => setReportEmail(e.target.value)}
+                        onChange={(e) => {
+                          setReportEmail(e.target.value);
+                          if (reportErrors.email) setReportErrors((prev) => ({ ...prev, email: '' }));
+                        }}
+                        aria-invalid={Boolean(reportErrors.email)}
                         placeholder="name@yahoo.com"
                         className={`w-full px-3.5 py-2.5 rounded-lg border text-sm focus:outline-none focus:ring-2 focus:ring-[#176B87] ${
                           reportErrors.email ? 'border-red-500 bg-red-50/40' : 'border-slate-300'
@@ -990,7 +1002,11 @@ export function TechnologyAndProducts({
                       id="report-location"
                       type="text"
                       value={reportLocation}
-                      onChange={(e) => setReportLocation(e.target.value)}
+                      onChange={(e) => {
+                        setReportLocation(e.target.value);
+                        if (reportErrors.location) setReportErrors((prev) => ({ ...prev, location: '' }));
+                      }}
+                      aria-invalid={Boolean(reportErrors.location)}
                       placeholder="e.g. Sargodha, Multan, Chakwal, Bahawalpur"
                       className={`w-full px-3.5 py-2.5 rounded-lg border text-sm focus:outline-none focus:ring-2 focus:ring-[#176B87] ${
                         reportErrors.location ? 'border-red-500 bg-red-50/40' : 'border-slate-300'
@@ -1012,7 +1028,11 @@ export function TechnologyAndProducts({
                       id="report-message"
                       rows={3}
                       value={reportMessage}
-                      onChange={(e) => setReportMessage(e.target.value)}
+                      onChange={(e) => {
+                        setReportMessage(e.target.value);
+                        if (reportErrors.message) setReportErrors((prev) => ({ ...prev, message: '' }));
+                      }}
+                      aria-invalid={Boolean(reportErrors.message)}
                       placeholder="Describe soil type (sandy/rocky/clay), desired liner thickness, or installation help needed..."
                       className={`w-full px-3.5 py-2.5 rounded-lg border text-sm focus:outline-none focus:ring-2 focus:ring-[#176B87] ${
                         reportErrors.message ? 'border-red-500 bg-red-50/40' : 'border-slate-300'
@@ -1093,8 +1113,8 @@ export function TechnologyAndProducts({
                           <Info className="w-4 h-4 text-[#176B87] shrink-0 mt-0.5" aria-hidden="true" />
                           <span>
                             {reportActionNotice.method === 'whatsapp'
-                              ? 'WhatsApp opened with your prefilled request. Please review your details and press Send in WhatsApp—your information remains in this form.'
-                              : `Your email application opened for ${reportActionNotice.recipientLabel}. Please review and send your message—your information remains in this form.`}
+                              ? 'Your WhatsApp message is ready—please review the prefilled details in WhatsApp and press Send. Your form details remain preserved here.'
+                              : `Your email draft is ready for ${reportActionNotice.recipientLabel}—please review and press Send in your email app. Your form details remain preserved here.`}
                           </span>
                         </div>
                         <div className="pl-6 flex flex-wrap items-center gap-3 text-xs font-semibold">
@@ -1105,8 +1125,8 @@ export function TechnologyAndProducts({
                             className="text-[#176B87] underline hover:text-[#102B3F]"
                           >
                             {reportActionNotice.method === 'whatsapp'
-                              ? 'Open WhatsApp again'
-                              : 'Open Email app again'}
+                              ? 'Open WhatsApp'
+                              : 'Open Email App'}
                           </a>
                           {reportActionNotice.yahooUrl && (
                             <a
