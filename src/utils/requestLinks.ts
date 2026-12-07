@@ -1,10 +1,17 @@
-import { SITE_CONFIG } from '../data/siteConfig';
+import { QUICK_CONTACT_CONFIG, SITE_CONFIG } from '../data/siteConfig';
 
-export const WHATSAPP_BUSINESS_NUMBER = '923004864923';
-export const BUSINESS_YAHOO_EMAIL = SITE_CONFIG.email;
-export const BUSINESS_GMAIL_EMAIL = SITE_CONFIG.secondaryEmail;
+export const WHATSAPP_BUSINESS_NUMBER = QUICK_CONTACT_CONFIG.whatsappNumber;
+export const BUSINESS_YAHOO_EMAIL = QUICK_CONTACT_CONFIG.emailTo;
+export const BUSINESS_GMAIL_EMAIL = QUICK_CONTACT_CONFIG.emailCc;
 
 export type EmailRecipientChoice = 'both' | 'yahoo' | 'gmail';
+
+export function isValidPakistaniPhone(raw: string): boolean {
+  const cleaned = raw.replace(/[\s\-().]/g, '');
+  const isPakMobile = /^(?:(?:\+|00)92|0)?3\d{9}$/.test(cleaned);
+  const isPakLandline = /^(?:(?:\+|00)92|0)[2-9]\d{7,9}$/.test(cleaned);
+  return isPakMobile || isPakLandline;
+}
 
 export interface RequestMessageInput {
   requestType: 'Project Consultation' | 'Product Order / Report';

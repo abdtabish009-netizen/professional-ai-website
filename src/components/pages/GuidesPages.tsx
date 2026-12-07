@@ -78,8 +78,11 @@ export function GuidesIndexPage({ onInquireTopic }: GuidesIndexPageProps) {
                   <img
                     src={article.heroImage}
                     alt={article.heroImageAlt}
+                    width={1376}
+                    height={768}
                     referrerPolicy="no-referrer"
                     loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -245,7 +248,10 @@ export function GuideArticlePage({ article, onInquireTopic }: GuideArticlePagePr
             <img
               src={article.heroImage}
               alt={article.heroImageAlt}
+              width={1376}
+              height={768}
               referrerPolicy="no-referrer"
+              loading="eager"
               decoding="async"
               fetchPriority="high"
               className="w-full h-full object-cover"

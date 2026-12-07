@@ -113,6 +113,8 @@ async function startServer() {
       next();
     });
 
+    app.use('/assets', express.static(path.join(distDir, 'assets'), { maxAge: '1y', immutable: true }));
+    app.use('/src/assets', express.static(path.join(distDir, 'src/assets'), { maxAge: '1y', immutable: true }));
     app.use(express.static(distDir, { extensions: ['html'], redirect: false }));
 
     app.get(['/', '/index.html'], (_req: Request, res: Response) => {

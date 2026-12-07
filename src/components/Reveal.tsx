@@ -1,5 +1,4 @@
-import { ReactNode } from 'react';
-import { motion } from 'motion/react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 
 interface RevealProps {
   children: ReactNode;
@@ -8,19 +7,42 @@ interface RevealProps {
 }
 
 export function Reveal({ children, className = '', delayMs = 0 }: RevealProps) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof window === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const rect = el.getBoundingClientRect();
+    // Only animate elements that start below the current viewport to avoid delaying above-the-fold paint
+    if (rect.top <= window.innerHeight + 80) return;
+
+    setVisible(false);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '140px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const delayClass = delayMs >= 30 ? 'delay-75' : '';
+
   return (
-    <motion.div
-      initial={{ opacity: 1, y: 10 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '140px 0px' }}
-      transition={{
-        duration: 0.24,
-        delay: Math.min(delayMs, 80) / 1000,
-        ease: [0.16, 1, 0.3, 1],
-      }}
-      className={className}
+    <div
+      ref={ref}
+      className={`transition-transform duration-250 ease-out ${delayClass} ${
+        visible ? 'translate-y-0' : 'translate-y-2.5'
+      } ${className}`}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }

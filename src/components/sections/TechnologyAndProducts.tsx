@@ -27,6 +27,7 @@ import {
   EmailRecipientChoice,
   formatRequestText,
   getEmailRecipientLabel,
+  isValidPakistaniPhone,
   launchExternalUri,
   RequestMessageInput,
 } from '../../utils/requestLinks';
@@ -137,8 +138,9 @@ export function TechnologyAndProducts({
     if (!reportName.trim() || reportName.trim().length < 2) {
       nextErrors.name = 'Please enter your full name.';
     }
-    if (reportPhone.replace(/[^\d+]/g, '').length < 7) {
-      nextErrors.phone = 'Please enter a valid phone or WhatsApp number.';
+    if (!isValidPakistaniPhone(reportPhone)) {
+      nextErrors.phone =
+        'Please enter a valid Pakistani mobile or landline number (e.g. 0300 4864923 or +92 300 4864923).';
     }
     if (reportEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reportEmail.trim())) {
       nextErrors.email = 'Please enter a valid email address.';
@@ -286,8 +288,11 @@ export function TechnologyAndProducts({
                     <img
                       src={MEDIA_REGISTRY.images.leakageTestingQa}
                       alt="Quality control technician testing dual-track HDPE geomembrane seam with air pressure gauge"
+                      width={1200}
+                      height={900}
                       referrerPolicy="no-referrer"
                       loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -300,8 +305,11 @@ export function TechnologyAndProducts({
                     <img
                       src={MEDIA_REGISTRY.images.extrusionWeldingDetail}
                       alt="Extrusion fillet welding around HDPE pipe penetration boot and Poly Lock junction"
+                      width={1200}
+                      height={900}
                       referrerPolicy="no-referrer"
                       loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                   </div>

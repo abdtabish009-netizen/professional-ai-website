@@ -228,7 +228,12 @@ export function Footer({ onNavigateSection }: FooterProps) {
             </div>
           </div>
 
-          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+          <p className="pt-6 text-xs text-slate-400 text-center sm:text-left leading-relaxed border-b border-white/10 pb-5">
+            Talab ki lining · Khala aur nehar seepage control · Pani ka tank waterproofing · Fish
+            farm pond liner · HDPE geomembrane Lahore &amp; Pakistan
+          </p>
+
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
             <p>
               &copy; {new Date().getFullYear()} {SITE_CONFIG.companyName} — Official Website ·
               Lahore, Pakistan. All rights reserved.

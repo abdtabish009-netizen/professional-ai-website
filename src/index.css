@@ -11,6 +11,7 @@
     --font-display: 'Manrope', system-ui, -apple-system, sans-serif;
     --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --font-urdu: 'Noto Naskh Arabic', 'Noto Nastaliq Urdu', 'Segoe UI', Tahoma, Arial, sans-serif;
   }
 
   html {
@@ -32,6 +33,10 @@
   .font-mono-tech {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
+  }
+
+  .font-urdu {
+    font-family: var(--font-urdu);
   }
 }
 

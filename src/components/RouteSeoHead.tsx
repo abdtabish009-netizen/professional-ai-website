@@ -47,7 +47,7 @@ export function RouteSeoHead({
   path,
   keywords,
   image,
-  robots = 'index, follow, max-image-preview:large',
+  robots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
   breadcrumbs,
   schemaEntities = [],
 }: RouteSeoHeadProps) {
@@ -59,6 +59,7 @@ export function RouteSeoHead({
         ? image
         : `${CANONICAL_ORIGIN}${image}`
       : `${CANONICAL_ORIGIN}/src/assets/images/hero_aerial_reservoir_1795864004692.jpg`;
+    const imageAlt = `${title} — ENVIRO ENGINEERS Pakistan`;
 
     if (document.title !== title) {
       document.title = title;
@@ -67,6 +68,7 @@ export function RouteSeoHead({
     upsertCanonical(canonicalUrl);
     upsertMeta('name', 'description', description);
     upsertMeta('name', 'robots', robots);
+    upsertMeta('name', 'googlebot', robots);
     if (keywords) {
       upsertMeta('name', 'keywords', keywords);
     }
@@ -75,10 +77,12 @@ export function RouteSeoHead({
     upsertMeta('property', 'og:description', description);
     upsertMeta('property', 'og:url', canonicalUrl);
     upsertMeta('property', 'og:image', absoluteImage);
+    upsertMeta('property', 'og:image:alt', imageAlt);
 
     upsertMeta('name', 'twitter:title', title);
     upsertMeta('name', 'twitter:description', description);
     upsertMeta('name', 'twitter:image', absoluteImage);
+    upsertMeta('name', 'twitter:image:alt', imageAlt);
 
     const dynamicScriptId = 'ee-route-jsonld';
     const existingScript = document.getElementById(dynamicScriptId);

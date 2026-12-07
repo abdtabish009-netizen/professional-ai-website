@@ -21,7 +21,10 @@ import {
   X,
 } from 'lucide-react';
 import { Reveal } from '../Reveal';
+import { ContactQrCard } from '../ContactQrCard';
+import { LazyGoogleMap } from '../LazyGoogleMap';
 import { SectionContactStrip } from '../SectionContactStrip';
+import { UrduAndFaqSections } from './UrduAndFaqSections';
 import {
   APPLICATIONS_DATA,
   IllustrativeProject,
@@ -36,6 +39,7 @@ import {
   EmailRecipientChoice,
   formatRequestText,
   getEmailRecipientLabel,
+  isValidPakistaniPhone,
   launchExternalUri,
   RequestMessageInput,
 } from '../../utils/requestLinks';
@@ -179,9 +183,9 @@ export function ApplicationsProjectsAboutContact({
     if (!name.trim() || name.trim().length < 2) {
       nextErrors.name = 'Please enter your full name.';
     }
-    const phoneDigits = phone.replace(/[^\d+]/g, '');
-    if (phoneDigits.length < 7) {
-      nextErrors.phone = 'Please enter a valid phone or WhatsApp number.';
+    if (!isValidPakistaniPhone(phone)) {
+      nextErrors.phone =
+        'Please enter a valid Pakistani mobile or landline number (e.g. 0300 4864923 or +92 300 4864923).';
     }
     if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       nextErrors.email = 'Please enter a valid email address.';
@@ -284,8 +288,11 @@ export function ApplicationsProjectsAboutContact({
                     <img
                       src={sector.image}
                       alt={sector.imageAlt}
+                      width={1376}
+                      height={860}
                       referrerPolicy="no-referrer"
                       loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#102B3F]/85 via-transparent to-transparent" />
@@ -400,8 +407,11 @@ export function ApplicationsProjectsAboutContact({
                     <img
                       src={project.image}
                       alt={project.imageAlt}
+                      width={1376}
+                      height={860}
                       referrerPolicy="no-referrer"
                       loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
@@ -457,8 +467,11 @@ export function ApplicationsProjectsAboutContact({
                 <img
                   src={MEDIA_REGISTRY.images.aboutEngineersSite}
                   alt="Environmental civil engineers reviewing technical site plans beside a lined water reservoir"
+                  width={1376}
+                  height={768}
                   referrerPolicy="no-referrer"
                   loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -583,6 +596,8 @@ export function ApplicationsProjectsAboutContact({
         </div>
       </section>
 
+      <UrduAndFaqSections />
+
       {/* 11. CONTACT & GOOGLE MAPS SECTION */}
       <section id="contact" className="py-20 lg:py-28 bg-[#F4F7F8]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
@@ -697,6 +712,21 @@ export function ApplicationsProjectsAboutContact({
                   </a>
                 </div>
               </div>
+
+              <ContactQrCard
+                draft={{
+                  submissionMode,
+                  name,
+                  company,
+                  phone,
+                  email,
+                  productOrService: submissionMode === 'product-report' ? productName : category,
+                  quantityOrArea,
+                  location,
+                  message,
+                  emailRecipientChoice,
+                }}
+              />
             </div>
 
             {/* Right Column: Instant WhatsApp & Email Request Form */}
@@ -1026,7 +1056,11 @@ export function ApplicationsProjectsAboutContact({
                       </div>
 
                       {actionNotice && (
-                        <div className="p-3.5 rounded-xl bg-[#F4F7F8] border border-slate-200 text-xs sm:text-sm text-[#102B3F] space-y-2">
+                        <div
+                          role="status"
+                          aria-live="polite"
+                          className="p-3.5 rounded-xl bg-[#F4F7F8] border border-slate-200 text-xs sm:text-sm text-[#102B3F] space-y-2"
+                        >
                           <div className="flex items-start gap-2">
                             <Info className="w-4 h-4 text-[#176B87] shrink-0 mt-0.5" aria-hidden="true" />
                             <span>
@@ -1098,16 +1132,7 @@ export function ApplicationsProjectsAboutContact({
               </a>
             </div>
 
-            <div className="rounded-xl overflow-hidden border border-slate-200 bg-slate-100 h-[340px] sm:h-[400px]">
-              <iframe
-                title="ENVIRO ENGINEERS Office Location Map — Zainab Tower, Model Town Link Road, Lahore"
-                src={SITE_CONFIG.mapEmbedUrl}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="w-full h-full border-0"
-                allowFullScreen
-              />
-            </div>
+            <LazyGoogleMap />
           </div>
         </div>
       </section>
@@ -1129,7 +1154,11 @@ export function ApplicationsProjectsAboutContact({
               <img
                 src={activeProject.image}
                 alt={activeProject.imageAlt}
+                width={1376}
+                height={768}
                 referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#102B3F] via-[#102B3F]/40 to-transparent" />

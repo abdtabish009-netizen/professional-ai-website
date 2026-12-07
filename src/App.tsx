@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { MotionConfig } from 'motion/react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -251,7 +250,6 @@ export default function App() {
   }, [isHomeRoute]);
 
   return (
-    <MotionConfig reducedMotion="user">
       <div className="min-h-screen flex flex-col bg-[#F4F7F8] text-[#102B3F] overflow-x-clip">
         <ScrollProgressBar />
         <Navbar activeSection={activeSection} onNavigateSection={scrollToSection} />
@@ -353,6 +351,5 @@ export default function App() {
         <Footer onNavigateSection={scrollToSection} />
         <WhatsAppFloating />
       </div>
-    </MotionConfig>
   );
 }

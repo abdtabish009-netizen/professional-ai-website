@@ -15,6 +15,35 @@ export interface VideoReelItem {
   reelSlides: string[];
 }
 
+const WHATSAPP_NUMBER_DIGITS = '923004864923';
+const WHATSAPP_DEFAULT_MESSAGE =
+  'Hello ENVIRO ENGINEERS, I would like to know more about your geomembrane and water protection solutions.';
+const QUICK_EMAIL_TO = 'engramajeed@yahoo.com';
+const QUICK_EMAIL_CC = 'majeedasho@gmail.com';
+const QUICK_EMAIL_SUBJECT = 'Website Inquiry - ENVIRO ENGINEERS';
+const QUICK_EMAIL_BODY = [
+  'Hello ENVIRO ENGINEERS,',
+  '',
+  'Please share details regarding your geomembrane / waterproofing solutions.',
+  '',
+  'Name:',
+  'Village / City:',
+  'Pond or canal size:',
+  'Phone number:',
+].join('\n');
+
+export const QUICK_CONTACT_CONFIG = {
+  whatsappNumber: WHATSAPP_NUMBER_DIGITS,
+  whatsappDisplay: '+92 300 4864923',
+  whatsappMessage: WHATSAPP_DEFAULT_MESSAGE,
+  whatsappUrl: `https://wa.me/${WHATSAPP_NUMBER_DIGITS}?text=${encodeURIComponent(WHATSAPP_DEFAULT_MESSAGE)}`,
+  emailTo: QUICK_EMAIL_TO,
+  emailCc: QUICK_EMAIL_CC,
+  emailSubject: QUICK_EMAIL_SUBJECT,
+  emailBody: QUICK_EMAIL_BODY,
+  mailtoUrl: `mailto:${QUICK_EMAIL_TO}?cc=${encodeURIComponent(QUICK_EMAIL_CC)}&subject=${encodeURIComponent(QUICK_EMAIL_SUBJECT)}&body=${encodeURIComponent(QUICK_EMAIL_BODY)}`,
+} as const;
+
 export const SITE_CONFIG = {
   companyName: 'ENVIRO ENGINEERS',
   tagline: 'Protecting Water. Preventing Leakage. Preserving Our Future.',
@@ -24,17 +53,16 @@ export const SITE_CONFIG = {
     { display: '0300 4864923', href: 'tel:+923004864923' },
     { display: '0347 4572062', href: 'tel:+923474572062' },
   ],
-  email: 'engramajeed@yahoo.com',
-  emailHref: 'mailto:engramajeed@yahoo.com',
-  secondaryEmail: 'majeedasho@gmail.com',
-  secondaryEmailHref: 'mailto:majeedasho@gmail.com',
+  email: QUICK_CONTACT_CONFIG.emailTo,
+  emailHref: `mailto:${QUICK_CONTACT_CONFIG.emailTo}`,
+  secondaryEmail: QUICK_CONTACT_CONFIG.emailCc,
+  secondaryEmailHref: `mailto:${QUICK_CONTACT_CONFIG.emailCc}`,
   emails: [
-    { display: 'engramajeed@yahoo.com', href: 'mailto:engramajeed@yahoo.com', provider: 'Yahoo' },
-    { display: 'majeedasho@gmail.com', href: 'mailto:majeedasho@gmail.com', provider: 'Gmail' },
+    { display: QUICK_CONTACT_CONFIG.emailTo, href: `mailto:${QUICK_CONTACT_CONFIG.emailTo}`, provider: 'Yahoo' },
+    { display: QUICK_CONTACT_CONFIG.emailCc, href: `mailto:${QUICK_CONTACT_CONFIG.emailCc}`, provider: 'Gmail' },
   ],
-  whatsappDisplay: '+92 300 4864923',
-  whatsappUrl:
-    'https://wa.me/923004864923?text=Hello%20ENVIRO%20ENGINEERS%2C%20I%20would%20like%20to%20know%20more%20about%20your%20environmental%20engineering%20and%20water%20management%20solutions.',
+  whatsappDisplay: QUICK_CONTACT_CONFIG.whatsappDisplay,
+  whatsappUrl: QUICK_CONTACT_CONFIG.whatsappUrl,
   mapEmbedUrl:
     'https://maps.google.com/maps?q=Zainab%20Tower%2C%20Model%20Town%20Link%20Road%2C%20Lahore%2C%20Pakistan&t=&z=15&ie=UTF8&iwloc=&output=embed',
   mapDirectionsUrl:
@@ -82,9 +110,9 @@ export interface SectionSeoMetadata {
 
 export const SECTION_SEO_META: Record<string, SectionSeoMetadata> = {
   home: {
-    title: 'ENVIRO ENGINEERS — Official Website | Geomembrane Pakistan',
+    title: 'Enviro Engineers Lahore | HDPE Geomembrane & Pond Liner Supplier Pakistan',
     description:
-      'Official website of ENVIRO ENGINEERS in Lahore, Pakistan—suppliers of HDPE, LLDPE, PVC geomembranes, geotextiles, Poly Lock, waterproofing & pond liners.',
+      'ENVIRO ENGINEERS in Lahore supplies and installs HDPE, LLDPE & PVC geomembranes, pond liners, geotextiles, Poly Lock & waterproofing across Pakistan.',
   },
   services: {
     title: 'ENVIRO ENGINEERS Services | Geomembrane & Waterproofing',

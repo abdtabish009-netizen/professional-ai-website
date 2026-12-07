@@ -20,6 +20,37 @@ import {
 import { SITE_CONFIG, buildGmailComposeUrl, buildYahooComposeUrl } from '../../data/siteConfig';
 import { trackProductView, trackServiceView } from '../../utils/analytics';
 
+const MATERIAL_PRODUCT_META: Record<
+  string,
+  { name: string; category: string; material: string }
+> = {
+  '/hdpe-geomembrane': {
+    name: 'HDPE Geomembrane Liner Sheet',
+    category: 'Geosynthetics / Waterproof Geomembrane',
+    material: 'High-Density Polyethylene (HDPE)',
+  },
+  '/pvc-geomembrane': {
+    name: 'PVC Geomembrane Waterproofing Sheet',
+    category: 'Structural Waterproofing / Geomembrane',
+    material: 'Polyvinyl Chloride (PVC)',
+  },
+  '/pit-pond-liner': {
+    name: 'HDPE & LLDPE Pit and Pond Liner',
+    category: 'Agricultural Pond & Reservoir Containment Liners',
+    material: 'HDPE / Linear Low-Density Polyethylene (LLDPE)',
+  },
+  '/geotextile': {
+    name: 'Nonwoven Needle-Punched Geotextile Fabric',
+    category: 'Geosynthetics / Filtration & Cushioning Fabric',
+    material: 'Polypropylene / Polyester Nonwoven Fiber',
+  },
+  '/geomembrane-installation': {
+    name: 'HDPE Poly Lock Concrete Embed Profile',
+    category: 'Geosynthetics / Concrete Anchor & Embed Systems',
+    material: 'High-Density Polyethylene (HDPE)',
+  },
+};
+
 interface SeoLandingPageProps {
   page: SeoLandingPageData;
   onInquireTopic: (topic: string) => void;
@@ -74,6 +105,23 @@ export function SeoLandingPage({ page, onInquireTopic }: SeoLandingPageProps) {
         },
       },
     ];
+
+    const productMeta = MATERIAL_PRODUCT_META[page.path];
+    if (productMeta) {
+      entities.push({
+        '@type': 'Product',
+        name: productMeta.name,
+        description: page.description,
+        image: `${CANONICAL_ORIGIN}${page.heroImage}`,
+        category: productMeta.category,
+        material: productMeta.material,
+        brand: {
+          '@type': 'Brand',
+          name: SITE_CONFIG.companyName,
+        },
+        url: `${CANONICAL_ORIGIN}${page.path}`,
+      });
+    }
 
     if (page.faqs.length > 0) {
       entities.push({
@@ -178,7 +226,10 @@ export function SeoLandingPage({ page, onInquireTopic }: SeoLandingPageProps) {
                 <img
                   src={page.heroImage}
                   alt={page.heroImageAlt}
+                  width={1376}
+                  height={768}
                   referrerPolicy="no-referrer"
+                  loading="eager"
                   decoding="async"
                   fetchPriority="high"
                   className="w-full h-full object-cover"

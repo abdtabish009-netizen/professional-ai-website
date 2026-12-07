@@ -10,7 +10,42 @@ import {
   CANONICAL_ORIGIN,
   GUIDE_ARTICLES,
   SEO_LANDING_PAGES,
+  SOCIAL_SAME_AS,
 } from './src/data/seoRoutes';
+import { HOME_FAQS } from './src/data/homeFaqs';
+
+const DEFAULT_HTML_ORIGIN = 'https://enviro-eng.vercel.app';
+
+const MATERIAL_PRODUCT_META: Record<
+  string,
+  { name: string; category: string; material: string }
+> = {
+  '/hdpe-geomembrane': {
+    name: 'HDPE Geomembrane Liner Sheet',
+    category: 'Geosynthetics / Waterproof Geomembrane',
+    material: 'High-Density Polyethylene (HDPE)',
+  },
+  '/pvc-geomembrane': {
+    name: 'PVC Geomembrane Waterproofing Sheet',
+    category: 'Structural Waterproofing / Geomembrane',
+    material: 'Polyvinyl Chloride (PVC)',
+  },
+  '/pit-pond-liner': {
+    name: 'HDPE & LLDPE Pit and Pond Liner',
+    category: 'Agricultural Pond & Reservoir Containment Liners',
+    material: 'HDPE / Linear Low-Density Polyethylene (LLDPE)',
+  },
+  '/geotextile': {
+    name: 'Nonwoven Needle-Punched Geotextile Fabric',
+    category: 'Geosynthetics / Filtration & Cushioning Fabric',
+    material: 'Polypropylene / Polyester Nonwoven Fiber',
+  },
+  '/geomembrane-installation': {
+    name: 'HDPE Poly Lock Concrete Embed Profile',
+    category: 'Geosynthetics / Concrete Anchor & Embed Systems',
+    material: 'High-Density Polyethylene (HDPE)',
+  },
+};
 
 function escapeHtml(value: string): string {
   return value
@@ -67,6 +102,23 @@ function buildPrerenderRoutes(): PrerenderRouteConfig[] {
         },
         areaServed: { '@type': 'Country', name: 'Pakistan' },
       },
+      ...(MATERIAL_PRODUCT_META[page.path]
+        ? [
+            {
+              '@type': 'Product',
+              name: MATERIAL_PRODUCT_META[page.path].name,
+              description: page.description,
+              image: `${CANONICAL_ORIGIN}${page.heroImage}`,
+              category: MATERIAL_PRODUCT_META[page.path].category,
+              material: MATERIAL_PRODUCT_META[page.path].material,
+              brand: {
+                '@type': 'Brand',
+                name: 'ENVIRO ENGINEERS',
+              },
+              url: canonicalUrl,
+            },
+          ]
+        : []),
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
@@ -226,6 +278,14 @@ function renderRouteHtml(
       () => `<link rel="canonical" href="${canonicalUrl}" />`
     )
     .replace(
+      /<link\s+rel="alternate"\s+hreflang="en-pk"\s+href="[^"]*"\s*\/?>/i,
+      () => `<link rel="alternate" hreflang="en-pk" href="${canonicalUrl}" />`
+    )
+    .replace(
+      /<link\s+rel="alternate"\s+hreflang="x-default"\s+href="[^"]*"\s*\/?>/i,
+      () => `<link rel="alternate" hreflang="x-default" href="${canonicalUrl}" />`
+    )
+    .replace(
       /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
       () => `<meta name="description" content="${safeDesc}" />`
     )
@@ -250,6 +310,10 @@ function renderRouteHtml(
       () => `<meta property="og:image" content="${safeImage}" />`
     )
     .replace(
+      /<meta\s+property="og:image:alt"\s+content="[^"]*"\s*\/?>/i,
+      () => `<meta property="og:image:alt" content="${safeTitle} — ENVIRO ENGINEERS Pakistan" />`
+    )
+    .replace(
       /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i,
       () => `<meta name="twitter:title" content="${safeTitle}" />`
     )
@@ -260,6 +324,10 @@ function renderRouteHtml(
     .replace(
       /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i,
       () => `<meta name="twitter:image" content="${safeImage}" />`
+    )
+    .replace(
+      /<meta\s+name="twitter:image:alt"\s+content="[^"]*"\s*\/?>/i,
+      () => `<meta name="twitter:image:alt" content="${safeTitle} — ENVIRO ENGINEERS Pakistan" />`
     );
 
   const routeJsonLd = `<script id="ee-route-jsonld" type="application/ld+json">${JSON.stringify({
@@ -293,12 +361,72 @@ function buildSitemapXml(): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
 }
 
+function buildRobotsTxt(): string {
+  return `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${CANONICAL_ORIGIN}/sitemap.xml\n`;
+}
+
+function applyOriginAndFaqSchema(html: string): string {
+  let out = html;
+  if (CANONICAL_ORIGIN !== DEFAULT_HTML_ORIGIN) {
+    out = out.split(DEFAULT_HTML_ORIGIN).join(CANONICAL_ORIGIN);
+  }
+
+  if (SOCIAL_SAME_AS.length > 0) {
+    out = out.replace(
+      /(<script\s+id="ee-brand-graph"\s+type="application\/ld\+json">)([\s\S]*?)(<\/script>)/i,
+      (_match, open: string, body: string, close: string) => {
+        try {
+          const parsed = JSON.parse(body) as { '@graph'?: Record<string, unknown>[] };
+          if (Array.isArray(parsed['@graph'])) {
+            for (const node of parsed['@graph']) {
+              const t = node['@type'];
+              if (t === 'Organization' || (Array.isArray(t) && t.includes('LocalBusiness'))) {
+                node.sameAs = SOCIAL_SAME_AS;
+              }
+            }
+          }
+          return `${open}${JSON.stringify(parsed)}${close}`;
+        } catch {
+          return `${open}${body}${close}`;
+        }
+      }
+    );
+  }
+
+  const faqJsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: HOME_FAQS.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  });
+
+  out = out.replace(
+    /<script\s+id="ee-home-faq-jsonld"\s+type="application\/ld\+json">[\s\S]*?<\/script>/i,
+    () => `<script id="ee-home-faq-jsonld" type="application/ld+json">${faqJsonLd}</script>`
+  );
+
+  return out;
+}
+
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ AND SSR pre-renders styled React HTML + sitemap.xml
+      // Keeps index.html base URL, optional sameAs links, and FAQPage JSON-LD synced from single source
+      {
+        name: 'enviro-seo-html-sync',
+        transformIndexHtml(html: string): string {
+          return applyOriginAndFaqSchema(html);
+        },
+      },
+      // Copies src/assets into dist/ AND SSR pre-renders styled React HTML + sitemap.xml + robots.txt
       {
         name: 'enviro-seo-prerender-and-assets',
         apply: 'build',
@@ -368,7 +496,12 @@ export default defineConfig(() => {
                 /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
                 () => '<meta name="robots" content="noindex, nofollow" />'
               )
+              .replace(
+                /<meta\s+name="googlebot"\s+content="[^"]*"\s*\/?>/i,
+                () => '<meta name="googlebot" content="noindex, nofollow" />'
+              )
               .replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i, '')
+              .replace(/<link\s+rel="alternate"\s+hreflang="[^"]*"\s+href="[^"]*"\s*\/?>/gi, '')
               .replace(
                 /<script\s+id="ee-home-faq-jsonld"\s+type="application\/ld\+json">[\s\S]*?<\/script>/i,
                 ''
@@ -387,6 +520,10 @@ export default defineConfig(() => {
           const sitemapXml = buildSitemapXml();
           fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
           fs.writeFileSync(path.resolve(__dirname, 'public/sitemap.xml'), sitemapXml, 'utf-8');
+
+          const robotsTxt = buildRobotsTxt();
+          fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsTxt, 'utf-8');
+          fs.writeFileSync(path.resolve(__dirname, 'public/robots.txt'), robotsTxt, 'utf-8');
         },
       },
     ],
@@ -396,6 +533,8 @@ export default defineConfig(() => {
       },
     },
     build: {
+      target: 'es2020',
+      cssMinify: true,
       rollupOptions: {
         output: {
           manualChunks(id: string) {
@@ -407,11 +546,11 @@ export default defineConfig(() => {
             ) {
               return 'vendor-react';
             }
-            if (id.includes('node_modules/motion') || id.includes('node_modules/framer-motion')) {
-              return 'vendor-motion';
-            }
             if (id.includes('node_modules/lucide-react')) {
               return 'vendor-icons';
+            }
+            if (id.includes('node_modules/qrcode.react')) {
+              return 'vendor-qr';
             }
           },
         },

@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { Reveal } from '../Reveal';
+import { LazyGoogleMap } from '../LazyGoogleMap';
 import { SectionContactStrip } from '../SectionContactStrip';
 import { CapabilitiesMarquee } from '../CapabilitiesMarquee';
 import { MEDIA_REGISTRY, SITE_CONFIG, buildGmailComposeUrl, buildYahooComposeUrl } from '../../data/siteConfig';
@@ -157,6 +158,8 @@ export function HeroAndServices({
                 <img
                   src={slide.src}
                   alt={slide.alt}
+                  width={1376}
+                  height={768}
                   referrerPolicy="no-referrer"
                   loading={index === 0 ? 'eager' : 'lazy'}
                   decoding="async"
@@ -453,8 +456,11 @@ export function HeroAndServices({
                         <img
                           src={activeReel.posterSrc}
                           alt={activeReel.title}
+                          width={1376}
+                          height={768}
                           referrerPolicy="no-referrer"
                           loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover object-top scale-105 opacity-85"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#0B1E2E]/92 via-[#0B1E2E]/40 to-transparent flex flex-col items-center justify-center p-6 text-center">
@@ -497,8 +503,11 @@ export function HeroAndServices({
                             key={slideSrc}
                             src={slideSrc}
                             alt={`${activeReel.title} — frame ${slideIdx + 1}`}
+                            width={1376}
+                            height={768}
                             referrerPolicy="no-referrer"
                             loading="lazy"
+                            decoding="async"
                             className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ${
                               isVisible
                                 ? 'opacity-100 scale-100 z-0'
@@ -633,8 +642,11 @@ export function HeroAndServices({
                         <img
                           src={reel.posterSrc}
                           alt={reel.title}
+                          width={640}
+                          height={360}
                           referrerPolicy="no-referrer"
                           loading="lazy"
+                          decoding="async"
                           className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${
                             idx === 0 ? 'object-top scale-110' : ''
                           }`}
@@ -685,8 +697,11 @@ export function HeroAndServices({
                 <img
                   src={MEDIA_REGISTRY.images.thermalWeldingCrew}
                   alt="ENVIRO ENGINEERS field team welding HDPE geomembrane panels for water containment in Pakistan"
+                  width={1376}
+                  height={768}
                   referrerPolicy="no-referrer"
                   loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-[#102B3F]/95 via-[#102B3F]/60 to-transparent text-white">
@@ -827,8 +842,11 @@ export function HeroAndServices({
                       <img
                         src={item.src}
                         alt={item.alt}
+                        width={640}
+                        height={400}
                         referrerPolicy="no-referrer"
                         loading="lazy"
+                        decoding="async"
                         className={`w-full h-full object-cover ${
                           item.cropTop ? 'object-top scale-105' : 'object-center'
                         }`}
@@ -885,8 +903,11 @@ export function HeroAndServices({
                           <img
                             src={point.image}
                             alt={point.imageAlt}
+                            width={1376}
+                            height={768}
                             referrerPolicy="no-referrer"
                             loading="lazy"
+                            decoding="async"
                             className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 ${
                               point.cropTop ? 'object-top scale-105' : 'object-center'
                             }`}
@@ -1009,8 +1030,11 @@ export function HeroAndServices({
                         <img
                           src={item.image}
                           alt={item.imageAlt || item.title}
+                          width={1376}
+                          height={768}
                           referrerPolicy="no-referrer"
                           loading="lazy"
+                          decoding="async"
                           className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 ${
                             item.cropTop ? 'object-top scale-105' : 'object-center'
                           }`}
@@ -1162,15 +1186,8 @@ export function HeroAndServices({
                     </div>
                   </div>
 
-                  <div className="lg:col-span-7 min-h-[340px] sm:min-h-[400px] bg-slate-200">
-                    <iframe
-                      title="ENVIRO ENGINEERS Lahore Office Map — Zainab Tower, Model Town Link Road"
-                      src={SITE_CONFIG.mapEmbedUrl}
-                      loading="lazy"
-                      referrerPolicy="no-referrer-when-downgrade"
-                      className="w-full h-full border-0 min-h-[340px] sm:min-h-[400px]"
-                      allowFullScreen
-                    />
+                  <div className="lg:col-span-7 min-h-[340px] sm:min-h-[400px] bg-[#F4F7F8]">
+                    <LazyGoogleMap className="w-full h-full min-h-[340px] sm:min-h-[400px] bg-[#F4F7F8]" />
                   </div>
                 </div>
               </div>
@@ -1233,8 +1250,11 @@ export function HeroAndServices({
                       <img
                         src={service.image}
                         alt={service.imageAlt}
+                        width={1376}
+                        height={860}
                         referrerPolicy="no-referrer"
                         loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     </div>
@@ -1395,7 +1415,11 @@ export function HeroAndServices({
               <img
                 src={selectedService.image}
                 alt={selectedService.imageAlt}
+                width={1376}
+                height={768}
                 referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#102B3F] via-[#102B3F]/45 to-transparent" />

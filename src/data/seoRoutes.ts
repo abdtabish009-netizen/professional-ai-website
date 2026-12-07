@@ -1,6 +1,17 @@
 import { MEDIA_REGISTRY } from './siteConfig';
 
+// SINGLE SOURCE OF TRUTH for your domain URL.
+// When moving to a custom domain (e.g. 'https://enviroengineers.com.pk'), edit ONLY this line and rebuild.
 export const CANONICAL_ORIGIN = 'https://enviro-eng.vercel.app';
+
+// Add verified profile URLs here later (omitted from JSON-LD automatically while empty):
+export const SOCIAL_SAME_AS: string[] = [
+  // 'https://www.facebook.com/your-page',
+  // 'https://www.linkedin.com/company/your-company',
+  // 'https://www.youtube.com/@your-channel',
+  // 'https://www.instagram.com/your-handle',
+  // 'https://maps.google.com/?cid=your-google-business-profile-cid',
+];
 
 export interface SeoPageSection {
   heading: string;
@@ -57,7 +68,7 @@ export const SEO_LANDING_PAGES: SeoLandingPageData[] = [
   {
     path: '/hdpe-geomembrane',
     navLabel: 'HDPE Geomembrane',
-    title: 'HDPE Geomembrane Suppliers Pakistan | ENVIRO ENGINEERS',
+    title: 'HDPE Geomembrane Price & Supplier in Pakistan | Enviro Engineers',
     description:
       'ENVIRO ENGINEERS supplies and installs UV-stabilized HDPE geomembrane sheets and waterproof liners across Pakistan for reservoirs, ponds, canals, and lagoons.',
     keywords:
@@ -159,7 +170,7 @@ export const SEO_LANDING_PAGES: SeoLandingPageData[] = [
   {
     path: '/pvc-geomembrane',
     navLabel: 'PVC Geomembrane',
-    title: 'PVC Geomembrane & Waterproofing Pakistan | ENVIRO ENGINEERS',
+    title: 'PVC Geomembrane & Waterproofing Sheet Pakistan | Enviro Engineers',
     description:
       'Pliable PVC geomembrane and waterproofing liners supplied across Pakistan by ENVIRO ENGINEERS for concrete tanks, basements, tunnels, and covered reservoirs.',
     keywords:
@@ -238,7 +249,7 @@ export const SEO_LANDING_PAGES: SeoLandingPageData[] = [
   {
     path: '/pit-pond-liner',
     navLabel: 'Pit Liner & Pond Liner',
-    title: 'Pit Liner & Pond Liner Pakistan | ENVIRO ENGINEERS',
+    title: 'Pond Liner & LLDPE Pit Liner Supplier Pakistan | Enviro Engineers',
     description:
       'Durable pit liners and pond liners in Pakistan from ENVIRO ENGINEERS for agricultural farm ponds, fish farming, rainwater dams, and industrial water pits.',
     keywords:
@@ -323,7 +334,7 @@ export const SEO_LANDING_PAGES: SeoLandingPageData[] = [
   {
     path: '/geotextile',
     navLabel: 'Geotextile',
-    title: 'Nonwoven Geotextile Suppliers Pakistan | ENVIRO ENGINEERS',
+    title: 'Nonwoven Geotextile Fabric Supplier Pakistan | Enviro Engineers',
     description:
       'ENVIRO ENGINEERS supplies needle-punched nonwoven and woven geotextile fabrics in Pakistan for liner cushioning, filtration, drainage, and soil separation.',
     keywords:
@@ -403,7 +414,7 @@ export const SEO_LANDING_PAGES: SeoLandingPageData[] = [
   {
     path: '/geomembrane-installation',
     navLabel: 'Geomembrane Installation',
-    title: 'Geomembrane Installation Pakistan | ENVIRO ENGINEERS',
+    title: 'Geomembrane Installation & Poly Lock Pakistan | Enviro Engineers',
     description:
       'Professional geomembrane installation, hot-wedge thermal welding, extrusion sealing, and seam pressure testing across Pakistan by ENVIRO ENGINEERS.',
     keywords:
@@ -526,7 +537,7 @@ export const GUIDE_ARTICLES: GuideArticleData[] = [
     path: '/guides/hdpe-vs-pvc-geomembrane',
     title: 'HDPE vs PVC Geomembrane Differences | ENVIRO ENGINEERS',
     description:
-      'Compare HDPE vs PVC geomembrane flexibility, UV stability, welding methods, and best-fit civil or pond lining applications in Pakistan.',
+      'Compare HDPE vs PVC geomembrane flexibility, UV stability, welding methods, and best-fit civil, tank, or farm pond lining applications in Pakistan.',
     h1: 'HDPE vs PVC Geomembrane: Applications and Engineering Differences',
     category: 'Material Selection',
     readTime: '5 min read',
@@ -712,7 +723,7 @@ export const GUIDE_ARTICLES: GuideArticleData[] = [
     path: '/guides/geotextile-drainage-filtration-separation',
     title: 'Geotextile Drainage & Soil Separation | ENVIRO ENGINEERS',
     description:
-      'How permeable geotextile fabrics prevent soil clogging in French drains, retaining walls, canal bank revetments, and road sub-bases.',
+      'Learn how permeable nonwoven geotextile fabrics prevent soil clogging in French drains, retaining walls, canal bank revetments, and road sub-bases.',
     h1: 'Geotextile Uses in Drainage, Filtration and Soil Separation',
     category: 'Geosynthetics',
     readTime: '4 min read',
@@ -784,7 +795,7 @@ export const GUIDE_ARTICLES: GuideArticleData[] = [
     path: '/guides/geomembrane-wastewater-containment',
     title: 'Wastewater Containment Geomembranes | ENVIRO ENGINEERS',
     description:
-      'How HDPE geomembranes, geotextile cushions, and Poly Lock concrete embeds isolate industrial effluent and sewage lagoons from groundwater.',
+      'Learn how HDPE geomembranes, geotextile cushions, and Poly Lock concrete embeds isolate industrial effluent and sewage lagoons from groundwater.',
     h1: 'Geomembrane Solutions for Wastewater Containment',
     category: 'Environmental Containment',
     readTime: '5 min read',
@@ -854,14 +865,14 @@ export const GUIDE_ARTICLES: GuideArticleData[] = [
 ];
 
 export const ALL_INDEXABLE_ROUTES = [
-  { path: '/', lastmod: '2026-11-30', changefreq: 'weekly', priority: '1.0' },
+  { path: '/', lastmod: '2026-12-07', changefreq: 'weekly', priority: '1.0' },
   ...SEO_LANDING_PAGES.map((p) => ({
     path: p.path,
-    lastmod: '2026-11-30',
+    lastmod: '2026-12-07',
     changefreq: 'weekly',
     priority: '0.9',
   })),
-  { path: '/guides', lastmod: '2026-11-30', changefreq: 'weekly', priority: '0.8' },
+  { path: '/guides', lastmod: '2026-12-07', changefreq: 'weekly', priority: '0.8' },
   ...GUIDE_ARTICLES.map((g) => ({
     path: g.path,
     lastmod: g.dateModified,
