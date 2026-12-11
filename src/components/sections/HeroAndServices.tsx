@@ -767,7 +767,7 @@ export function HeroAndServices({
                       prod.id === 'hdpe'
                         ? '/products/hdpe-geomembrane'
                         : prod.id === 'lldpe'
-                          ? '/products/pit-liner'
+                          ? '/products/lldpe-geomembrane'
                           : prod.id === 'pvc'
                             ? '/products/pvc-geomembrane'
                             : prod.id === 'geotextile'

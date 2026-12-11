@@ -110,7 +110,7 @@ export interface SectionSeoMetadata {
 
 export const SECTION_SEO_META: Record<string, SectionSeoMetadata> = {
   home: {
-    title: 'Enviro Engineers Lahore | HDPE Geomembrane & Pond Liner Supplier Pakistan',
+    title: 'Enviro Engineers | HDPE Geomembrane & Pond Liner Pakistan',
     description:
       'ENVIRO ENGINEERS in Lahore supplies and installs HDPE, LLDPE & PVC geomembranes, pond liners, geotextiles, Poly Lock & waterproofing across Pakistan.',
   },
@@ -155,14 +155,14 @@ export const MEDIA_REGISTRY = {
   heroSlides: [
     {
       id: 'orchard-pond-real',
-      src: '/assets/aistudio/WhatsApp_Image_2026-11-22_at_12.07.45_PM_ec2571c3_eae96d2f.webp',
+      src: '/assets/opt/pakistan-farm-pond-liner.webp',
       alt: 'ENVIRO ENGINEERS agricultural water reservoir in Pakistan lined with black HDPE geomembrane surrounded by citrus trees',
       caption: 'Village & Citrus Orchard Water Storage Pond (Field View)',
       cropTop: true,
     },
     {
       id: 'aerial-reservoir',
-      src: '/assets/opt/hero_aerial_reservoir_1795864004692.webp',
+      src: '/assets/opt/hdpe-water-reservoir-pakistan.webp',
       alt: 'Aerial view of an HDPE geomembrane-lined fresh water reservoir supplied by ENVIRO ENGINEERS',
       caption: 'Aerial Geomembrane-Lined Water Reservoir',
       cropTop: false,
@@ -176,29 +176,29 @@ export const MEDIA_REGISTRY = {
     },
     {
       id: 'wastewater-infrastructure',
-      src: '/assets/opt/hero_wastewater_containment_1795864006085.webp',
+      src: '/assets/opt/wastewater-containment-lagoon-pakistan.webp',
       alt: 'Industrial wastewater containment lagoon lined with HDPE geomembrane by ENVIRO ENGINEERS',
       caption: 'Wastewater Containment Infrastructure',
       cropTop: false,
     },
   ],
   images: {
-    aerialReservoir: '/assets/opt/hero_aerial_reservoir_1795864004692.webp',
-    wastewaterFacility: '/assets/opt/hero_wastewater_containment_1795864006085.webp',
-    freshwaterSolarPond: '/assets/opt/hero_freshwater_storage_1795864005344.webp',
-    thermalWeldingCrew: '/assets/opt/hero_geomembrane_installation_1795864007181.webp',
-    geotextileLayering: '/assets/opt/service_geotextile_lining_1795864007174.webp',
-    waterproofingNew: '/assets/opt/waterproofing_concrete_tank_new_1795884516694.webp',
-    canalConservation: '/assets/opt/enviro_canal_water_conservation_1795864703737.webp',
-    leakageTestingQa: '/assets/opt/enviro_leakage_testing_qa_1795864703762.webp',
+    aerialReservoir: '/assets/opt/hdpe-water-reservoir-pakistan.webp',
+    wastewaterFacility: '/assets/opt/wastewater-containment-lagoon-pakistan.webp',
+    freshwaterSolarPond: '/assets/opt/freshwater-storage-pond-pakistan.webp',
+    thermalWeldingCrew: '/assets/opt/geomembrane-installation-services.webp',
+    geotextileLayering: '/assets/opt/geotextile-liner-protection-pakistan.webp',
+    waterproofingNew: '/assets/opt/pvc-concrete-tank-waterproofing.webp',
+    canalConservation: '/assets/opt/irrigation-canal-seepage-lining-pakistan.webp',
+    leakageTestingQa: '/assets/opt/geomembrane-seam-pressure-testing.webp',
     evaporationPonds: '/assets/opt/enviro_mining_evaporation_pond_1795864705183.webp',
     aboutEngineersSite: '/assets/opt/enviro_about_engineers_site_1795864704921.webp',
-    pakistanVillagePond: '/assets/opt/pakistan_village_pond_lining_1795866385413.webp',
+    pakistanVillagePond: '/assets/opt/hdpe-pit-liner-installation.webp',
     pakistanCanalLining: '/assets/opt/pakistan_canal_seepage_lining_1795866385635.webp',
-    geomembraneRollsYard: '/assets/opt/geomembrane_rolls_warehouse_1795866385134.webp',
+    geomembraneRollsYard: '/assets/opt/hdpe-geomembrane-suppliers-pakistan.webp',
     extrusionWeldingDetail: '/assets/opt/extrusion_welding_detail_1795866386364.webp',
     fieldIndustrialPond: '/assets/aistudio/0_cad251a0_0513766b.webp',
-    fieldOrchardPond: '/assets/aistudio/WhatsApp_Image_2026-11-22_at_12.07.45_PM_ec2571c3_eae96d2f.webp',
+    fieldOrchardPond: '/assets/opt/pakistan-farm-pond-liner.webp',
     fieldVillagePondWelder: '/assets/aistudio/7_357961aa_c9fe0fad.webp',
     fieldTrapezoidalChannelSmall: '/assets/aistudio/9_c0f61899_d49b75fc.webp',
     pkTrapezoidalCanal: '/assets/opt/pk_trapezoidal_canal_lining_1795867071663.webp',
@@ -219,8 +219,8 @@ export const MEDIA_REGISTRY = {
       description:
         'Real-world field view of an excavated agricultural water storage pond in Pakistan lined with impermeable HDPE geomembrane and integrated with solar pumping.',
       videoSrc: '/assets/aistudio/WhatsApp_Video_2026-11-23_at_3.46.47_PM_ca87f127_ca87f127.mp4',
-      posterSrc: '/assets/aistudio/WhatsApp_Image_2026-11-22_at_12.07.45_PM_ec2571c3_eae96d2f.webp',
-      reelSlides: ['/assets/aistudio/WhatsApp_Image_2026-11-22_at_12.07.45_PM_ec2571c3_eae96d2f.webp'],
+      posterSrc: '/assets/opt/pakistan-farm-pond-liner.webp',
+      reelSlides: ['/assets/opt/pakistan-farm-pond-liner.webp'],
     },
     {
       id: 'canal-seepage-reel',
@@ -249,9 +249,9 @@ export const MEDIA_REGISTRY = {
       posterSrc: '/assets/opt/pk_anchor_trench_subgrade_1795867071862.webp',
       reelSlides: [
         '/assets/opt/pk_anchor_trench_subgrade_1795867071862.webp',
-        '/assets/opt/hero_geomembrane_installation_1795864007181.webp',
+        '/assets/opt/geomembrane-installation-services.webp',
         '/assets/opt/pk_concrete_headwall_inlet_1795867073940.webp',
-        '/assets/opt/enviro_leakage_testing_qa_1795864703762.webp',
+        '/assets/opt/geomembrane-seam-pressure-testing.webp',
       ],
     },
     {
@@ -266,17 +266,17 @@ export const MEDIA_REGISTRY = {
       reelSlides: [
         '/assets/opt/pk_dairy_biogas_lagoon_1795867073216.webp',
         '/assets/aistudio/0_cad251a0_0513766b.webp',
-        '/assets/opt/hero_wastewater_containment_1795864006085.webp',
+        '/assets/opt/wastewater-containment-lagoon-pakistan.webp',
         '/assets/opt/enviro_mining_evaporation_pond_1795864705183.webp',
       ],
     },
   ] as VideoReelItem[],
   // Product photographs (easily swappable with client studio shots anytime)
   productPhotos: {
-    hdpe: '/assets/opt/hdpe_geomembrane_roll_1795866844413.webp',
-    lldpe: '/assets/opt/lldpe_geomembrane_roll_1795866844702.webp',
-    pvc: '/assets/opt/pvc_waterproofing_sheet_1795866844929.webp',
-    geotextile: '/assets/opt/nonwoven_geotextile_roll_1795866845878.webp',
-    polylock: '/assets/opt/polylock_concrete_embed_1795866846410.webp',
+    hdpe: '/assets/opt/hdpe-geomembrane-pakistan.webp',
+    lldpe: '/assets/opt/lldpe-geomembrane-pakistan.webp',
+    pvc: '/assets/opt/pvc-geomembrane-waterproofing.webp',
+    geotextile: '/assets/opt/nonwoven-geotextile-pakistan.webp',
+    polylock: '/assets/opt/polylock-concrete-embed-pakistan.webp',
   },
 };

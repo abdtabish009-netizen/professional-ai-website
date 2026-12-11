@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Navbar } from './components/Navbar';
@@ -16,11 +16,18 @@ import { initAnalytics, trackPageView, trackQuoteRequest } from './utils/analyti
 
 import { SEO_LANDING_PAGES } from './data/seoRoutes';
 
+const SeoIntelligencePage = lazy(() => import('./components/pages/SeoIntelligencePage'));
+
 const FALLBACK_LANDING_LINKS = [
   {
     path: '/products/hdpe-geomembrane',
     navLabel: 'HDPE Geomembrane',
     description: 'High-density polyethylene liners for reservoirs, canals & containment.',
+  },
+  {
+    path: '/products/lldpe-geomembrane',
+    navLabel: 'LLDPE Geomembrane',
+    description: 'Flexible high-elongation liners for uneven soils & landfill caps.',
   },
   {
     path: '/products/pvc-geomembrane',
@@ -308,7 +315,22 @@ export default function App() {
                 />
               }
             />
+            <Route
+              path="/seo-intelligence"
+              element={
+                <Suspense
+                  fallback={
+                    <div className="min-h-screen pt-32 pb-20 text-center text-sm text-[#516270]">
+                      Loading ENVIRO ENGINEERS SEO Ranking Intelligence System...
+                    </div>
+                  }
+                >
+                  <SeoIntelligencePage />
+                </Suspense>
+              }
+            />
             <Route path="/hdpe-geomembrane" element={<Navigate to="/products/hdpe-geomembrane" replace />} />
+            <Route path="/lldpe-geomembrane" element={<Navigate to="/products/lldpe-geomembrane" replace />} />
             <Route path="/pvc-geomembrane" element={<Navigate to="/products/pvc-geomembrane" replace />} />
             <Route path="/pit-pond-liner" element={<Navigate to="/products/pit-liner" replace />} />
             <Route path="/geotextile" element={<Navigate to="/products/geotextile" replace />} />

@@ -8,6 +8,11 @@ import {
   handleHealthRequest,
   handleInquiryRequest,
 } from './api/_lib/inquiryService.js';
+import {
+  handleAnalyzeCompetitorRequest,
+  handleAuditSiteRequest,
+  handleGscRequest,
+} from './api/_lib/seoService.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -47,6 +52,18 @@ async function startServer() {
     return handleInquiryRequest(req, res, 'product-report');
   });
 
+  app.all('/api/seo/gsc', (req: Request, res: Response) => {
+    return handleGscRequest(req, res);
+  });
+
+  app.all('/api/seo/analyze-competitor', (req: Request, res: Response) => {
+    return handleAnalyzeCompetitorRequest(req, res);
+  });
+
+  app.all('/api/seo/audit-site', (req: Request, res: Response) => {
+    return handleAuditSiteRequest(req, res);
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
@@ -69,6 +86,7 @@ async function startServer() {
 
     const canonicalRedirects: Record<string, string> = {
       '/hdpe-geomembrane': '/products/hdpe-geomembrane',
+      '/lldpe-geomembrane': '/products/lldpe-geomembrane',
       '/pvc-geomembrane': '/products/pvc-geomembrane',
       '/pit-pond-liner': '/products/pit-liner',
       '/geotextile': '/products/geotextile',

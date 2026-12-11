@@ -58,31 +58,26 @@ function buildPrerenderRoutes(): PrerenderRouteConfig[] {
       },
       {
         '@type': 'Service',
-        name: page.serviceType,
+        name: page.productSchemaMeta ? page.productSchemaMeta.name : page.serviceType,
         serviceType: page.serviceType,
         description: page.description,
+        url: canonicalUrl,
+        image: `${CANONICAL_ORIGIN}${page.heroImage}`,
+        ...(page.productSchemaMeta
+          ? {
+              category: page.productSchemaMeta.category,
+              serviceOutput: {
+                '@type': 'Thing',
+                name: page.productSchemaMeta.name,
+                description: page.productSchemaMeta.material,
+              },
+            }
+          : {}),
         provider: {
           '@id': `${CANONICAL_ORIGIN}/#organization`,
         },
         areaServed: { '@type': 'Country', name: 'Pakistan' },
       },
-      ...(page.productSchemaMeta
-        ? [
-            {
-              '@type': 'Product',
-              name: page.productSchemaMeta.name,
-              description: page.description,
-              image: `${CANONICAL_ORIGIN}${page.heroImage}`,
-              category: page.productSchemaMeta.category,
-              material: page.productSchemaMeta.material,
-              brand: {
-                '@type': 'Brand',
-                name: 'ENVIRO ENGINEERS',
-              },
-              url: canonicalUrl,
-            },
-          ]
-        : []),
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
@@ -121,7 +116,7 @@ function buildPrerenderRoutes(): PrerenderRouteConfig[] {
       'Engineering guides from ENVIRO ENGINEERS covering HDPE vs PVC geomembranes, pond liner selection, nonwoven geotextiles, installation QA, and wastewater lagoons.',
     keywords:
       'HDPE Geomembrane Guide, HDPE vs PVC Geomembrane, How to Select a Pond Liner, Nonwoven Geotextile Civil Engineering, Geomembrane Installation Guide Pakistan',
-    image: `${CANONICAL_ORIGIN}/assets/opt/hero_aerial_reservoir_1795864004692.webp`,
+    image: `${CANONICAL_ORIGIN}/assets/opt/hdpe-water-reservoir-pakistan.webp`,
     jsonLdGraph: [
       {
         '@type': 'WebPage',
@@ -528,6 +523,9 @@ export default defineConfig(() => {
             }
             if (id.includes('node_modules/qrcode.react')) {
               return 'vendor-qr';
+            }
+            if (id.includes('node_modules/firebase') || id.includes('node_modules/@firebase')) {
+              return 'vendor-firebase';
             }
           },
         },

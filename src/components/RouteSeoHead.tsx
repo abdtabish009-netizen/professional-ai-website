@@ -73,7 +73,7 @@ export function RouteSeoHead({
       ? image.startsWith('http')
         ? image
         : `${CANONICAL_ORIGIN}${image}`
-      : `${CANONICAL_ORIGIN}/assets/opt/hero_aerial_reservoir_1795864004692.webp`;
+      : `${CANONICAL_ORIGIN}/assets/opt/hdpe-water-reservoir-pakistan.webp`;
     const imageAlt = `${title} — ENVIRO ENGINEERS Pakistan`;
 
     if (document.title !== title) {

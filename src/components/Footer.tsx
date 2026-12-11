@@ -8,7 +8,7 @@ import { APPLICATIONS_DATA, PRODUCTS_DATA, SERVICES_DATA } from '../data/enginee
 
 const PRODUCT_ROUTE_MAP: Record<string, string> = {
   hdpe: '/products/hdpe-geomembrane',
-  lldpe: '/products/pit-liner',
+  lldpe: '/products/lldpe-geomembrane',
   pvc: '/products/pvc-geomembrane',
   geotextile: '/products/geotextile',
   polylock: '/services/geomembrane-installation',
@@ -154,6 +154,14 @@ export function Footer({ onNavigateSection }: FooterProps) {
                   })}
                   <li>
                     <Link
+                      to="/products/pit-liner"
+                      className="text-slate-300 hover:text-[#7DD3FC] transition-colors"
+                    >
+                      Pit Liner &amp; Pond Liner
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
                       to="/products/nonwoven-geotextile"
                       className="text-slate-300 hover:text-[#7DD3FC] transition-colors"
                     >
@@ -280,6 +288,9 @@ export function Footer({ onNavigateSection }: FooterProps) {
               >
                 Contact
               </a>
+              <Link to="/seo-intelligence" className="hover:text-slate-200 transition-colors">
+                SEO Intelligence
+              </Link>
               <button
                 type="button"
                 onClick={() => setPrivacyOpen(true)}

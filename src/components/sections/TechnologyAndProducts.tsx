@@ -71,7 +71,7 @@ const PRODUCT_FILTERS = ['All', 'Geomembranes', 'Geosynthetics', 'Anchoring Syst
 
 const PRODUCT_SPEC_LINKS: Record<ProductItem['id'], { path: string; label: string }> = {
   hdpe: { path: '/products/hdpe-geomembrane', label: 'HDPE Geomembrane Guide' },
-  lldpe: { path: '/products/pit-liner', label: 'Pit & Pond Liner Page' },
+  lldpe: { path: '/products/lldpe-geomembrane', label: 'LLDPE Geomembrane Specs' },
   pvc: { path: '/products/pvc-geomembrane', label: 'PVC Liner Specifications' },
   geotextile: { path: '/products/nonwoven-geotextile', label: 'Nonwoven Geotextile Page' },
   polylock: { path: '/services/geomembrane-installation', label: 'Installation & Embeds' },

@@ -1,0 +1,324 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 4.1: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Boot connection health ping only (no PII, no list, no write)
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Read-only admin lookup collection (managed out-of-band only)
+    match /admins/{adminId} {
+      allow get: if isVerifiedUser() && request.auth.uid == adminId;
+      allow list, write: if false;
+    }
+
+    // Global Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(ownerId) {
+      return isVerifiedUser() && request.auth.uid == ownerId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'abdtabish009@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidOwnerAndTimestampsCreate(data) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function isImmutableOwnerAndCreatedAtUpdate() {
+      return incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt is timestamp
+        && incoming().updatedAt == request.time;
+    }
+
+    function isBoundedMapList(listVal, maxLen) {
+      return listVal is list
+        && listVal.size() <= maxLen
+        && (listVal.size() == 0 || listVal[0] is map);
+    }
+
+    // 1. Tracked Keywords
+    function isValidTrackedKeyword(data) {
+      return data.keys().hasAll([
+          'keyword', 'category', 'targetPage', 'country', 'priority',
+          'notes', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'keyword', 'category', 'targetPage', 'country', 'priority',
+          'notes', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.keyword is string && data.keyword.size() >= 2 && data.keyword.size() <= 120
+        && data.category is string && data.category in ['primary', 'secondary', 'custom']
+        && data.targetPage is string && data.targetPage.size() >= 1 && data.targetPage.size() <= 200
+        && data.targetPage.matches('^(\\/|https:\\/\\/).+$')
+        && data.country is string && data.country.size() >= 2 && data.country.size() <= 10
+        && data.country.matches('^[A-Z]{2,3}$')
+        && data.priority is string && data.priority in ['high', 'medium', 'low']
+        && data.notes is string && data.notes.size() <= 500
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /trackedKeywords/{keywordId} {
+      allow get: if isVerifiedUser() && isValidId(keywordId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isVerifiedUser() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(keywordId)
+        && isValidTrackedKeyword(incoming())
+        && isValidOwnerAndTimestampsCreate(incoming());
+      allow update: if isVerifiedUser()
+        && isValidId(keywordId)
+        && isValidTrackedKeyword(incoming())
+        && isImmutableOwnerAndCreatedAtUpdate()
+        && (isOwner(existing().ownerId) || isAdmin())
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['keyword', 'category', 'targetPage', 'country', 'priority', 'notes', 'updatedAt'])
+        );
+      allow delete: if isVerifiedUser() && isValidId(keywordId) && (isOwner(existing().ownerId) || isAdmin());
+    }
+
+    // 2. Competitor Audits
+    function isValidCompetitorAudit(data) {
+      return data.keys().hasAll([
+          'url', 'domain', 'companyName', 'title', 'metaDescription', 'h1Summary',
+          'headingsCount', 'internalLinkCount', 'wordCountEstimate', 'hasViewport',
+          'hasSchema', 'contentGaps', 'fetchStatus', 'notes', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'url', 'domain', 'companyName', 'title', 'metaDescription', 'h1Summary',
+          'headingsCount', 'internalLinkCount', 'wordCountEstimate', 'hasViewport',
+          'hasSchema', 'contentGaps', 'fetchStatus', 'notes', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.url is string && data.url.size() >= 8 && data.url.size() <= 300
+        && data.url.matches('^https?:\\/\\/.+$')
+        && data.domain is string && data.domain.size() >= 3 && data.domain.size() <= 150
+        && data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 120
+        && data.title is string && data.title.size() <= 250
+        && data.metaDescription is string && data.metaDescription.size() <= 400
+        && data.h1Summary is string && data.h1Summary.size() <= 500
+        && data.headingsCount is int && data.headingsCount >= 0 && data.headingsCount <= 5000
+        && data.internalLinkCount is int && data.internalLinkCount >= 0 && data.internalLinkCount <= 10000
+        && data.wordCountEstimate is int && data.wordCountEstimate >= 0 && data.wordCountEstimate <= 500000
+        && data.hasViewport is bool
+        && data.hasSchema is bool
+        && data.contentGaps is string && data.contentGaps.size() <= 1000
+        && data.fetchStatus is string && data.fetchStatus in ['ok', 'blocked', 'error', 'manual']
+        && data.notes is string && data.notes.size() <= 1000
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /competitorAudits/{auditId} {
+      allow get: if isVerifiedUser() && isValidId(auditId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isVerifiedUser() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(auditId)
+        && isValidCompetitorAudit(incoming())
+        && isValidOwnerAndTimestampsCreate(incoming());
+      allow update: if isVerifiedUser()
+        && isValidId(auditId)
+        && isValidCompetitorAudit(incoming())
+        && isImmutableOwnerAndCreatedAtUpdate()
+        && (isOwner(existing().ownerId) || isAdmin())
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'companyName', 'title', 'metaDescription', 'h1Summary', 'headingsCount',
+            'internalLinkCount', 'wordCountEstimate', 'hasViewport', 'hasSchema',
+            'contentGaps', 'fetchStatus', 'notes', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && isValidId(auditId) && (isOwner(existing().ownerId) || isAdmin());
+    }
+
+    // 3. Weekly SEO Tasks
+    function isValidSeoTask(data) {
+      return data.keys().hasAll([
+          'problem', 'recommendedFix', 'relevantPage', 'priority',
+          'expectedBenefit', 'status', 'weekLabel', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'problem', 'recommendedFix', 'relevantPage', 'priority',
+          'expectedBenefit', 'status', 'weekLabel', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.problem is string && data.problem.size() >= 3 && data.problem.size() <= 240
+        && data.recommendedFix is string && data.recommendedFix.size() >= 3 && data.recommendedFix.size() <= 600
+        && data.relevantPage is string && data.relevantPage.size() >= 1 && data.relevantPage.size() <= 200
+        && data.priority is string && data.priority in ['high', 'medium', 'low']
+        && data.expectedBenefit is string && data.expectedBenefit.size() >= 3 && data.expectedBenefit.size() <= 300
+        && data.status is string && data.status in ['pending', 'in_progress', 'done']
+        && data.weekLabel is string && data.weekLabel.size() >= 2 && data.weekLabel.size() <= 60
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /seoTasks/{taskId} {
+      allow get: if isVerifiedUser() && isValidId(taskId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isVerifiedUser() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(taskId)
+        && isValidSeoTask(incoming())
+        && isValidOwnerAndTimestampsCreate(incoming());
+      allow update: if isVerifiedUser()
+        && isValidId(taskId)
+        && isValidSeoTask(incoming())
+        && isImmutableOwnerAndCreatedAtUpdate()
+        && (isOwner(existing().ownerId) || isAdmin())
+        && (
+          // Action: Update status while task is not locked in terminal 'done' state
+          (
+            existing().status != 'done' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          ) ||
+          // Action: Edit task details while not locked in terminal 'done' state
+          (
+            existing().status != 'done' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'problem', 'recommendedFix', 'relevantPage', 'priority',
+              'expectedBenefit', 'status', 'weekLabel', 'updatedAt'
+            ])
+          ) ||
+          // Action: Admin override (can reopen or correct completed tasks)
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'problem', 'recommendedFix', 'relevantPage', 'priority',
+              'expectedBenefit', 'status', 'weekLabel', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(taskId) && (isOwner(existing().ownerId) || isAdmin());
+    }
+
+    // 4. Backlinks
+    function isValidBacklink(data) {
+      return data.keys().hasAll([
+          'referringSite', 'sourceUrl', 'destinationUrl', 'linkType',
+          'dateDiscovered', 'verificationStatus', 'notes', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'referringSite', 'sourceUrl', 'destinationUrl', 'linkType',
+          'dateDiscovered', 'verificationStatus', 'notes', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.referringSite is string && data.referringSite.size() >= 2 && data.referringSite.size() <= 150
+        && data.sourceUrl is string && data.sourceUrl.size() >= 8 && data.sourceUrl.size() <= 350
+        && data.sourceUrl.matches('^https?:\\/\\/.+$')
+        && data.destinationUrl is string && data.destinationUrl.size() >= 1 && data.destinationUrl.size() <= 250
+        && data.linkType is string && data.linkType in ['directory', 'partner', 'editorial', 'association', 'citation', 'other']
+        && data.dateDiscovered is string && data.dateDiscovered.size() >= 4 && data.dateDiscovered.size() <= 30
+        && data.verificationStatus is string && data.verificationStatus in ['verified_live', 'pending_check', 'not_found', 'nofollow']
+        && data.notes is string && data.notes.size() <= 500
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /backlinks/{backlinkId} {
+      allow get: if isVerifiedUser() && isValidId(backlinkId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isVerifiedUser() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(backlinkId)
+        && isValidBacklink(incoming())
+        && isValidOwnerAndTimestampsCreate(incoming());
+      allow update: if isVerifiedUser()
+        && isValidId(backlinkId)
+        && isValidBacklink(incoming())
+        && isImmutableOwnerAndCreatedAtUpdate()
+        && (isOwner(existing().ownerId) || isAdmin())
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'referringSite', 'sourceUrl', 'destinationUrl', 'linkType',
+            'dateDiscovered', 'verificationStatus', 'notes', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && isValidId(backlinkId) && (isOwner(existing().ownerId) || isAdmin());
+    }
+
+    // 5. GSC Snapshots (Real API/CSV historical periods)
+    function isValidGscSnapshot(data) {
+      return data.keys().hasAll([
+          'label', 'source', 'propertyUrl', 'country', 'dateStart', 'dateEnd',
+          'clicks', 'impressions', 'ctr', 'position', 'rowCount',
+          'queryRows', 'pageRows', 'dailyRows', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'label', 'source', 'propertyUrl', 'country', 'dateStart', 'dateEnd',
+          'clicks', 'impressions', 'ctr', 'position', 'rowCount',
+          'queryRows', 'pageRows', 'dailyRows', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.label is string && data.label.size() >= 2 && data.label.size() <= 120
+        && data.source is string && data.source in ['api', 'csv']
+        && data.propertyUrl is string && data.propertyUrl.size() >= 1 && data.propertyUrl.size() <= 200
+        && data.country is string && data.country.size() >= 2 && data.country.size() <= 16
+        && data.dateStart is string && data.dateStart.size() >= 8 && data.dateStart.size() <= 30
+        && data.dateEnd is string && data.dateEnd.size() >= 8 && data.dateEnd.size() <= 30
+        && data.clicks is number && data.clicks >= 0
+        && data.impressions is number && data.impressions >= 0
+        && data.ctr is number && data.ctr >= 0 && data.ctr <= 100
+        && data.position is number && data.position >= 0
+        && data.rowCount is int && data.rowCount >= 0 && data.rowCount <= 50000
+        && isBoundedMapList(data.queryRows, 150)
+        && isBoundedMapList(data.pageRows, 50)
+        && isBoundedMapList(data.dailyRows, 190)
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /gscSnapshots/{snapshotId} {
+      allow get: if isVerifiedUser() && isValidId(snapshotId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isVerifiedUser() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(snapshotId)
+        && isValidGscSnapshot(incoming())
+        && isValidOwnerAndTimestampsCreate(incoming());
+      allow update: if isVerifiedUser()
+        && isValidId(snapshotId)
+        && isValidGscSnapshot(incoming())
+        && isImmutableOwnerAndCreatedAtUpdate()
+        && (isOwner(existing().ownerId) || isAdmin())
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['label', 'updatedAt'])
+        );
+      allow delete: if isVerifiedUser() && isValidId(snapshotId) && (isOwner(existing().ownerId) || isAdmin());
+    }
+  }
+}

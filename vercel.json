@@ -4,6 +4,7 @@
   "trailingSlash": false,
   "redirects": [
     { "source": "/hdpe-geomembrane", "destination": "/products/hdpe-geomembrane", "permanent": true },
+    { "source": "/lldpe-geomembrane", "destination": "/products/lldpe-geomembrane", "permanent": true },
     { "source": "/pvc-geomembrane", "destination": "/products/pvc-geomembrane", "permanent": true },
     { "source": "/pit-pond-liner", "destination": "/products/pit-liner", "permanent": true },
     { "source": "/geotextile", "destination": "/products/geotextile", "permanent": true },

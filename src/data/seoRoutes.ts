@@ -177,10 +177,11 @@ export const SEO_LANDING_PAGES: SeoLandingPageData[] = [
           'From rural Punjab irrigation ponds to industrial wastewater equalization basins in Karachi and Faisalabad, HDPE liners serve wherever long-term chemical durability and zero seepage are essential.',
         ],
         bullets: [
-          'Fresh water buffer reservoirs, community raw water basins, and industrial firefighting reserves.',
+          'HDPE Water Tank Liner, municipal raw water basins, and industrial firefighting reserves.',
+          'HDPE Dam Liner & rainwater check dams reducing seepage across hilly and gravelly basins.',
           'Agricultural water storage ponds, citrus and mango orchard reserves, and aquaculture fish farms.',
           'Irrigation canals, distributaries, and village watercourses (khala lining) reducing seepage loss.',
-          'Industrial effluent lagoons, dairy biogas ponds, brine evaporation cells, and landfill containment.',
+          'HDPE Landfill Liner cells, industrial HDPE liner lagoons, dairy biogas ponds, and brine cells.',
         ],
       },
       {
@@ -242,10 +243,155 @@ export const SEO_LANDING_PAGES: SeoLandingPageData[] = [
     relatedPaths: [
       '/solutions/hdpe-waterproof-geomembrane',
       '/hdpe-geomembrane-suppliers-pakistan',
+      '/products/lldpe-geomembrane',
       '/products/pit-liner',
       '/products/nonwoven-geotextile',
       '/services/geomembrane-installation',
       '/guides/what-is-hdpe-geomembrane',
+    ],
+  },
+
+  // 1B. /products/lldpe-geomembrane
+  {
+    path: '/products/lldpe-geomembrane',
+    navLabel: 'LLDPE Geomembrane',
+    pageKind: 'product',
+    title: 'LLDPE Geomembrane Supplier Pakistan | Enviro Engineers',
+    description:
+      'Flexible UV-stabilized LLDPE geomembrane liners supplied & installed in Pakistan by ENVIRO ENGINEERS for uneven soils, landfill caps & contoured ponds.',
+    keywords:
+      'LLDPE Geomembrane, LLDPE Geomembrane Liner Pakistan, Flexible Pond Liner LLDPE, Landfill Closure Cap Liner, LLDPE Liner Supplier Lahore',
+    h1: 'LLDPE Geomembrane Liners for Flexible Containment in Pakistan',
+    eyebrow: 'High-Elongation Containment Sheet · Settlement-Tolerant Polymer',
+    heroSummary:
+      'Linear Low-Density Polyethylene (LLDPE) geomembrane sheets supplied and installed across Pakistan by ENVIRO ENGINEERS for contoured farm ponds, differential-settlement soils, landfill final closure caps, and flexible hydraulic barriers.',
+    heroImage: MEDIA_REGISTRY.productPhotos.lldpe,
+    heroImageAlt: 'Flexible black LLDPE geomembrane roll supplied in Pakistan by ENVIRO ENGINEERS',
+    serviceType: 'LLDPE Geomembrane Supply and Technical Integration',
+    primaryCtaTopic: 'LLDPE Geomembrane Supply & Elongation Inquiry',
+    productSchemaMeta: {
+      name: 'LLDPE Geomembrane Liner Sheet',
+      category: 'Geosynthetics / Flexible LLDPE Containment Membranes',
+      material: 'Linear Low-Density Polyethylene (LLDPE)',
+    },
+    keyCharacteristics: [
+      'Higher multi-axial tensile elongation and lower flexural stiffness than standard HDPE membranes.',
+      'Conforms cleanly around uneven subgrades, irregular earthen excavations, and localized settlement zones.',
+      'Available in carbon-black UV-stabilized formulations suited to exposed outdoor reservoirs.',
+      'Strong stress-crack resilience under variable soil consolidation and differential overburden pressure.',
+      'Thermally fusion-welded on site with dual-track hot-wedge welders and extrusion seam equipment.',
+    ],
+    benefits: [
+      'Maintains barrier integrity where compressible alluvial clay or waste fills settle unevenly after commissioning.',
+      'Reduces corner bridging and folding wrinkles along complex earthen pond geometries.',
+      'Combines polyethylene waterproofing performance with easier sheet drape for field installation teams.',
+      'Pairs smoothly with needle-punched nonwoven geotextile cushions and Poly Lock concrete embeds.',
+    ],
+    limitationsAndSelection: [
+      'LLDPE exhibits lower broad chemical resistance against certain aggressive industrial solvents and elevated temperatures than rigid HDPE.',
+      'Requires clean, dry overlaps for thermal welding and prompt crest anchor trench backfilling against wind uplift.',
+      'Rocky or gravelly pond subgrades still require stone screening and a nonwoven geotextile under-layer.',
+      'Exact sheet thickness grade, smooth or textured finish, and chemical suitability must be verified per project.',
+    ],
+    comparisonTable: {
+      heading: 'LLDPE Geomembrane vs. HDPE Geomembrane',
+      summary:
+        'Choosing between flexible LLDPE and stiffer HDPE depends on expected subgrade settlement, contour complexity, and chemical load.',
+      leftLabel: 'LLDPE Geomembrane',
+      rightLabel: 'HDPE Geomembrane',
+      rows: [
+        {
+          aspect: 'Elongation & Subgrade Drape',
+          left: 'High multi-axial flexibility; conforms to uneven or settling ground.',
+          right: 'Higher stiffness; requires smooth compacted geometric earthwork.',
+        },
+        {
+          aspect: 'Landfill & Slope Role',
+          left: 'Preferred for landfill closure caps & contoured agricultural basins.',
+          right: 'Standard for steep engineered reservoirs, canals & waste base liners.',
+        },
+        {
+          aspect: 'Chemical Resistance',
+          left: 'Strong general resistance for fresh water & mild effluent.',
+          right: 'Maximum chemical durability for industrial brines, acids & alkalis.',
+        },
+        {
+          aspect: 'Thermal Seam Joining',
+          left: 'Dual-track hot-wedge and extrusion welding with air-pressure checks.',
+          right: 'Dual-track hot-wedge and extrusion welding with air-pressure checks.',
+        },
+      ],
+    },
+    specNote:
+      'LLDPE geomembrane thickness grades, smooth or textured surface options, and verified datasheets are confirmed with our Lahore engineering desk based on settlement risk, water depth, and basin shape.',
+    sections: [
+      {
+        heading: 'When Civil & Agricultural Sites Benefit Most From LLDPE Geomembrane',
+        paragraphs: [
+          'While High-Density Polyethylene (HDPE) leads in harsh chemical effluent lagoons and large geometric reservoirs, stiff HDPE can bridge awkwardly over irregular earthen corners or experience strain if soft fill settles underneath a full basin.',
+          'Linear Low-Density Polyethylene (LLDPE) lowers crystallinity and increases elastic elongation, letting the sheet stretch locally without losing watertightness across compacted landfill final closure caps, curved landscape reservoirs, and uneven rural ponds.',
+        ],
+      },
+      {
+        heading: 'Core Applications for LLDPE Geomembrane in Pakistan',
+        paragraphs: [
+          'ENVIRO ENGINEERS recommends LLDPE geomembrane rolls across water conservation and environmental closure projects where drape flexibility adds margin of safety:',
+        ],
+        bullets: [
+          'Landfill final closure caps and waste mound cover membranes tolerating long-term settlement.',
+          'Contoured village farm storage ponds, orchard reservoirs, and irregular earthen water basins.',
+          'Soft alluvial floodplain containment ponds where uniform high-density compaction is challenging.',
+          'Waterproof tank rehab and covered hydraulic structures bridged with geotextile protection.',
+        ],
+      },
+      {
+        heading: 'Engineering Support, Supply & Installation From Lahore',
+        paragraphs: [
+          'Not sure whether HDPE or LLDPE fits your soil and budget best? Share basin measurements, soil photos, and city or village location with ENVIRO ENGINEERS via WhatsApp (+92 300 4864923) or email for an unbiased engineering comparison and clear quotation.',
+        ],
+      },
+    ],
+    pakistanServiceRegions: [
+      {
+        city: 'Lahore & Riverine Central Punjab',
+        context:
+          'Containment ponds on compressible alluvial soils, orchard reservoirs, and environmental capping packages.',
+      },
+      {
+        city: 'Multan, Sargodha & Bahawalpur',
+        context:
+          'Flexible agricultural water storage basins, curved earthen ponds, and aquaculture nurseries.',
+      },
+      {
+        city: 'Islamabad, Rawalpindi, Karachi, Peshawar & Quetta',
+        context:
+          'Nationwide LLDPE roll supply and thermal installation support for landfills, dams, and uneven terrains.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'What is the main difference between LLDPE and HDPE geomembrane?',
+        answer:
+          'LLDPE offers higher flexibility and multi-axial elongation so it conforms cleanly over soft or settling soil, whereas HDPE is stiffer with higher chemical resistance for industrial lagoons and large open reservoirs.',
+      },
+      {
+        question: 'Can LLDPE geomembrane be used exposed outdoors in Pakistani sunlight?',
+        answer:
+          'Yes, UV-stabilized carbon-black LLDPE formulations withstand outdoor weather for open reservoirs and pond liners, though HDPE remains preferred where extreme industrial chemicals or maximum UV service life are prioritized.',
+      },
+      {
+        question: 'How is LLDPE geomembrane welded on site?',
+        answer:
+          'Just like HDPE, LLDPE sheets are joined using dual-track hot-wedge thermal welding and extrusion detailing calibrated specifically to lower-temperature LLDPE melt parameters.',
+      },
+    ],
+    relatedPaths: [
+      '/products/hdpe-geomembrane',
+      '/products/pit-liner',
+      '/products/pvc-geomembrane',
+      '/products/nonwoven-geotextile',
+      '/services/geomembrane-installation',
+      '/guides/geomembrane-applications-in-agriculture',
     ],
   },
 
@@ -479,10 +625,10 @@ export const SEO_LANDING_PAGES: SeoLandingPageData[] = [
           'ENVIRO ENGINEERS matches membrane polymer and geotextile underlayment to each basin’s water chemistry and site geology.',
         ],
         bullets: [
-          'Village farm water storage pits and citrus, mango, or olive orchard reservoirs.',
+          'Agricultural Pit Liner in Pakistan for farm water storage pits and citrus, mango, or olive orchard reservoirs.',
           'Solar-pumped irrigation buffer ponds serving pressurized drip and sprinkler blocks.',
           'Commercial fish farming and aquaculture nursery ponds requiring stable water depth.',
-          'Industrial process water pits, firefighting storage basins, and dairy slurry holding pits.',
+          'Industrial Pit Liner, Waterproof Pit Liner & Chemical Containment Liner systems for process water, firefighting basins, and Wastewater Pit Liner cells.',
         ],
       },
       {
@@ -533,11 +679,12 @@ export const SEO_LANDING_PAGES: SeoLandingPageData[] = [
     ],
     relatedPaths: [
       '/products/hdpe-geomembrane',
+      '/products/lldpe-geomembrane',
       '/products/nonwoven-geotextile',
       '/services/geomembrane-installation',
       '/services/geomembrane-installer',
       '/guides/how-to-select-a-pond-liner',
-      '/guides/plan-water-storage-pond-lining-project',
+      '/guides/geomembrane-applications-in-agriculture',
     ],
   },
 
@@ -916,8 +1063,8 @@ export const SEO_LANDING_PAGES: SeoLandingPageData[] = [
         ],
         bullets: [
           'Sub-liner and over-liner protection beneath reservoirs, landfills, and rocky-soil farm ponds.',
-          'Highway, access road, and industrial yard separation over soft silty or clay subgrades.',
-          'Subsurface French drains, basement perimeter drains, and retaining wall relief blankets.',
+          'Geotextile for Road Construction & soil stabilization separating soft silty or clay subgrades beneath haul roads and industrial yards.',
+          'Geotextile for Drainage in subsurface French drains, basement perimeter drains, and retaining wall relief blankets.',
           'Canal embankment filtration beneath concrete blocks or stone riprap protection.',
         ],
       },
@@ -965,9 +1112,10 @@ export const SEO_LANDING_PAGES: SeoLandingPageData[] = [
     relatedPaths: [
       '/products/nonwoven-geotextile',
       '/products/hdpe-geomembrane',
+      '/products/lldpe-geomembrane',
       '/products/pit-liner',
       '/services/geomembrane-installation',
-      '/guides/geotextile-drainage-filtration-separation',
+      '/guides/applications-of-geotextile-in-construction',
     ],
   },
 
@@ -1111,6 +1259,7 @@ export const SEO_LANDING_PAGES: SeoLandingPageData[] = [
       '/products/pit-liner',
       '/services/geomembrane-installation',
       '/guides/nonwoven-geotextile-in-civil-engineering',
+      '/guides/applications-of-geotextile-in-construction',
     ],
   },
 
@@ -1265,6 +1414,7 @@ export const SEO_LANDING_PAGES: SeoLandingPageData[] = [
     ],
     relatedPaths: [
       '/products/hdpe-geomembrane',
+      '/products/lldpe-geomembrane',
       '/solutions/hdpe-waterproof-geomembrane',
       '/products/pit-liner',
       '/products/nonwoven-geotextile',
@@ -1279,7 +1429,7 @@ export const SEO_LANDING_PAGES: SeoLandingPageData[] = [
     path: '/services/geomembrane-installation',
     navLabel: 'Geomembrane Installation',
     pageKind: 'service',
-    title: 'Geomembrane Installation Services Pakistan | Enviro Engineers',
+    title: 'Geomembrane Installation Pakistan | Enviro Engineers',
     description:
       'Professional geomembrane installation across Pakistan by ENVIRO ENGINEERS: subgrade prep, hot-wedge welding, Poly Lock embeds & air-pressure QA testing.',
     keywords:
@@ -1922,17 +2072,97 @@ export const GUIDE_ARTICLES: GuideArticleData[] = [
     relatedServicePath: '/hdpe-geomembrane-suppliers-pakistan',
     relatedServiceLabel: 'Request Material Guidance & Project Quote',
   },
+  {
+    slug: 'applications-of-geotextile-in-construction',
+    path: '/guides/applications-of-geotextile-in-construction',
+    title: 'Geotextile Uses in Construction | ENVIRO ENGINEERS',
+    description:
+      'Engineering guide to geotextile for road construction, soil stabilization, subsurface French drains, and geomembrane liner protection in Pakistan.',
+    h1: 'Applications of Geotextile in Construction and Road Stabilization',
+    category: 'Civil Construction',
+    readTime: '5 min read',
+    dateModified: '2026-12-10',
+    heroImage: MEDIA_REGISTRY.images.geotextileLayering,
+    heroImageAlt: 'Geotextile fabric installed for civil separation and liner protection in Pakistan',
+    summary:
+      'How Pakistani road contractors, basement engineers, and containment builders deploy woven and nonwoven geotextiles for soil stabilization, drainage, and liner safety.',
+    sections: [
+      {
+        heading: 'Why Civil Projects Depend on Geotextile Fabrics',
+        paragraphs: [
+          'Across alluvial plains, wet clay corridors, and rocky foothill embankments in Pakistan, roadbeds and drainage blankets fail prematurely when fine saturated soil mixes into crushed stone aggregate or clogs perforated drain pipes.',
+          'Installing permeable woven or needle-punched nonwoven geotextile layers solves structural separation, filtration, drainage, and geomembrane cushioning simultaneously—stabilizing construction works at a fraction of deep stone-replacement cost.',
+        ],
+        bullets: [
+          'Geotextile for Road Construction & Haul Routes: Separates soft clay subgrades from clean crushed base aggregate, preventing rutting and pothole pumping.',
+          'Geotextile for Soil Stabilization: High-modulus woven fabrics reinforce bridge approaches, embankments, and industrial equipment yards.',
+          'Geotextile for Drainage: Needle-punched nonwoven fabrics wrap perforated subsurface pipes and retaining wall gravel filters without blinding.',
+          'Geomembrane Puncture Cushioning: Protects HDPE, LLDPE, and PVC waterproofing sheets against angular stones and backfill concrete.',
+        ],
+      },
+      {
+        heading: 'Field Overlap & Protection Best Practices',
+        paragraphs: [
+          'Panels must overlap generously across subgrade transitions or be sewn/heat-tacked on soft soils so aggregate dumping never pulls adjacent rolls apart. Cover geotextile rolls promptly to protect synthetic fibers from prolonged UV sunlight.',
+        ],
+      },
+    ],
+    keyTakeaways: [
+      'Use nonwoven geotextile for drainage filtration and geomembrane puncture cushioning.',
+      'Select woven geotextile where high tensile strength and aggregate separation dominate.',
+      'Confirm required GSM weight and tensile properties with ENVIRO ENGINEERS against soil loads.',
+    ],
+    relatedServicePath: '/products/geotextile',
+    relatedServiceLabel: 'Explore Geotextile Construction Options',
+  },
+  {
+    slug: 'geomembrane-applications-in-agriculture',
+    path: '/guides/geomembrane-applications-in-agriculture',
+    title: 'Geomembrane Uses in Pakistan Agriculture | ENVIRO ENGINEERS',
+    description:
+      'How Pakistani farmers, orchards, and fish farms use HDPE and LLDPE geomembrane liners for irrigation storage ponds, khala seepage control & solar drip buffers.',
+    h1: 'Geomembrane Applications in Agriculture and Farm Water Storage',
+    category: 'Agricultural Water',
+    readTime: '5 min read',
+    dateModified: '2026-12-10',
+    heroImage: MEDIA_REGISTRY.images.pakistanVillagePond,
+    heroImageAlt: 'Agricultural irrigation pond in Pakistan lined with UV-stabilized black geomembrane',
+    summary:
+      'Practical water-saving applications for HDPE and LLDPE liners across orchards, village watercourses (khalas), aquaculture ponds, and dairy effluent pits in Pakistan.',
+    sections: [
+      {
+        heading: 'Preserving Every Canal Turn & Tubewell Hour on the Farm',
+        paragraphs: [
+          'Sandy and porous farm soils across Multan, Bahawalpur, Sargodha, Faisalabad, and interior Sindh rapidly soak up scarce canal warabandi turns and expensive solar-pumped groundwater inside unlined earthen pits.',
+          'Sealing farm basins and watercourses with UV-stabilized HDPE or flexible LLDPE geomembranes keeps clean irrigation water stored above ground for pressurized drip systems, citrus and mango orchards, wheat/cotton buffer irrigation, and livestock.',
+        ],
+        bullets: [
+          'Orchard & Row-Crop Water Storage Ponds: Store canal turns and monsoon runoff without brick masonry cracking.',
+          'Watercourse (Khala) & Distributary Lining: Deliver full flow from headgates to tail-end fields.',
+          'Solar-Pumped Buffer Reservoirs: Pair daytime solar pumping with clean mud-free water feeding drip filters.',
+          'Aquaculture & Dairy Effluent Pits: Stabilize commercial fish pond water levels and isolate biogas/slurry lagoons from groundwater.',
+        ],
+      },
+    ],
+    keyTakeaways: [
+      'Include smooth slope grading and crest anchor trench allowances during farm excavation.',
+      'Use nonwoven geotextile cushioning on rocky Potohar or gravelly subgrades.',
+      'Share pond length, width, depth, and village/city on WhatsApp (+92 300 4864923) for roll estimates.',
+    ],
+    relatedServicePath: '/products/pit-liner',
+    relatedServiceLabel: 'Explore Agricultural Pit & Pond Liners',
+  },
 ];
 
 export const ALL_INDEXABLE_ROUTES = [
-  { path: '/', lastmod: '2026-12-10', changefreq: 'weekly', priority: '1.0' },
+  { path: '/', lastmod: '2026-12-11', changefreq: 'weekly', priority: '1.0' },
   ...SEO_LANDING_PAGES.map((p) => ({
     path: p.path,
-    lastmod: '2026-12-10',
+    lastmod: '2026-12-11',
     changefreq: 'weekly',
     priority: p.path === '/hdpe-geomembrane-suppliers-pakistan' ? '0.95' : '0.9',
   })),
-  { path: '/guides', lastmod: '2026-12-10', changefreq: 'weekly', priority: '0.8' },
+  { path: '/guides', lastmod: '2026-12-11', changefreq: 'weekly', priority: '0.8' },
   ...GUIDE_ARTICLES.map((g) => ({
     path: g.path,
     lastmod: g.dateModified,

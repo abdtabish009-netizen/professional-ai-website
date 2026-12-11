@@ -59,9 +59,21 @@ export function SeoLandingPage({ page, onInquireTopic }: SeoLandingPageProps) {
     const entities: Record<string, unknown>[] = [
       {
         '@type': 'Service',
-        name: page.serviceType,
+        name: page.productSchemaMeta ? page.productSchemaMeta.name : page.serviceType,
         serviceType: page.serviceType,
         description: page.description,
+        url: `${CANONICAL_ORIGIN}${page.path}`,
+        image: `${CANONICAL_ORIGIN}${page.heroImage}`,
+        ...(page.productSchemaMeta
+          ? {
+              category: page.productSchemaMeta.category,
+              serviceOutput: {
+                '@type': 'Thing',
+                name: page.productSchemaMeta.name,
+                description: page.productSchemaMeta.material,
+              },
+            }
+          : {}),
         provider: {
           '@id': `${CANONICAL_ORIGIN}/#organization`,
         },
@@ -71,22 +83,6 @@ export function SeoLandingPage({ page, onInquireTopic }: SeoLandingPageProps) {
         },
       },
     ];
-
-    if (page.productSchemaMeta) {
-      entities.push({
-        '@type': 'Product',
-        name: page.productSchemaMeta.name,
-        description: page.description,
-        image: `${CANONICAL_ORIGIN}${page.heroImage}`,
-        category: page.productSchemaMeta.category,
-        material: page.productSchemaMeta.material,
-        brand: {
-          '@type': 'Brand',
-          name: SITE_CONFIG.companyName,
-        },
-        url: `${CANONICAL_ORIGIN}${page.path}`,
-      });
-    }
 
     if (page.faqs.length > 0) {
       entities.push({

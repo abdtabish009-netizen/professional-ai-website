@@ -1,0 +1,402 @@
+{
+  "entities": {
+    "TrackedKeyword": {
+      "title": "TrackedKeyword",
+      "description": "Keyword tracked by ENVIRO ENGINEERS SEO Ranking Intelligence System targeting Pakistan.",
+      "type": "object",
+      "properties": {
+        "keyword": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Search query tracked in Google Search Console or gap analysis."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["primary", "secondary", "custom"],
+          "description": "Whether keyword is a primary master keyword, secondary variation, or user-added custom term."
+        },
+        "targetPage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^(\\/|https:\\/\\/).+$",
+          "description": "Canonical ENVIRO ENGINEERS URL path mapped to this keyword."
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 10,
+          "pattern": "^[A-Z]{2,3}$",
+          "description": "Target ISO country code (default PAK)."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["high", "medium", "low"],
+          "description": "Business and commercial conversion priority."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional optimization or intent notes."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the workspace owner."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["keyword", "category", "targetPage", "country", "priority", "notes", "ownerId", "createdAt", "updatedAt"]
+    },
+    "CompetitorAudit": {
+      "title": "CompetitorAudit",
+      "description": "Public HTML structure and SEO comparison record for a competitor URL.",
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 300,
+          "pattern": "^https?:\\/\\/.+$",
+          "description": "Publicly accessible competitor URL."
+        },
+        "domain": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 150,
+          "description": "Extracted hostname."
+        },
+        "companyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Competitor label entered by the team."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 250,
+          "description": "Observed HTML <title> tag."
+        },
+        "metaDescription": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Observed meta description."
+        },
+        "h1Summary": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Observed H1 headings summary."
+        },
+        "headingsCount": {
+          "type": "integer",
+          "description": "Total observed H1-H3 heading count."
+        },
+        "internalLinkCount": {
+          "type": "integer",
+          "description": "Count of internal links observed on the inspected page."
+        },
+        "wordCountEstimate": {
+          "type": "integer",
+          "description": "Approximate visible text word count."
+        },
+        "hasViewport": {
+          "type": "boolean",
+          "description": "Whether a mobile viewport meta tag was observed."
+        },
+        "hasSchema": {
+          "type": "boolean",
+          "description": "Whether JSON-LD structured data was observed."
+        },
+        "contentGaps": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Observed content themes and gap notes."
+        },
+        "fetchStatus": {
+          "type": "string",
+          "enum": ["ok", "blocked", "error", "manual"],
+          "description": "Status of public HTML inspection."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Team notes or UX observations."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of owner."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "url",
+        "domain",
+        "companyName",
+        "title",
+        "metaDescription",
+        "h1Summary",
+        "headingsCount",
+        "internalLinkCount",
+        "wordCountEstimate",
+        "hasViewport",
+        "hasSchema",
+        "contentGaps",
+        "fetchStatus",
+        "notes",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SeoTask": {
+      "title": "SeoTask",
+      "description": "Actionable weekly SEO task with priority and completion status.",
+      "type": "object",
+      "properties": {
+        "problem": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 240
+        },
+        "recommendedFix": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 600
+        },
+        "relevantPage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["high", "medium", "low"]
+        },
+        "expectedBenefit": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "in_progress", "done"]
+        },
+        "weekLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["problem", "recommendedFix", "relevantPage", "priority", "expectedBenefit", "status", "weekLabel", "ownerId", "createdAt", "updatedAt"]
+    },
+    "BacklinkRecord": {
+      "title": "BacklinkRecord",
+      "description": "Manually verified or tracked backlink and local citation record.",
+      "type": "object",
+      "properties": {
+        "referringSite": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 150
+        },
+        "sourceUrl": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 350,
+          "pattern": "^https?:\\/\\/.+$"
+        },
+        "destinationUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "linkType": {
+          "type": "string",
+          "enum": ["directory", "partner", "editorial", "association", "citation", "other"]
+        },
+        "dateDiscovered": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 30
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["verified_live", "pending_check", "not_found", "nofollow"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["referringSite", "sourceUrl", "destinationUrl", "linkType", "dateDiscovered", "verificationStatus", "notes", "ownerId", "createdAt", "updatedAt"]
+    },
+    "GscSnapshot": {
+      "title": "GscSnapshot",
+      "description": "Persisted Google Search Console API or CSV export snapshot for historical period comparison.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "source": {
+          "type": "string",
+          "enum": ["api", "csv"]
+        },
+        "propertyUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 16
+        },
+        "dateStart": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 30
+        },
+        "dateEnd": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 30
+        },
+        "clicks": {
+          "type": "number"
+        },
+        "impressions": {
+          "type": "number"
+        },
+        "ctr": {
+          "type": "number"
+        },
+        "position": {
+          "type": "number"
+        },
+        "rowCount": {
+          "type": "integer"
+        },
+        "queryRows": {
+          "type": "array",
+          "description": "Top Search Console query rows bounded to 150 items."
+        },
+        "pageRows": {
+          "type": "array",
+          "description": "Top Search Console landing page rows bounded to 50 items."
+        },
+        "dailyRows": {
+          "type": "array",
+          "description": "Daily GSC trend series bounded to 190 items."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "label",
+        "source",
+        "propertyUrl",
+        "country",
+        "dateStart",
+        "dateEnd",
+        "clicks",
+        "impressions",
+        "ctr",
+        "position",
+        "rowCount",
+        "queryRows",
+        "pageRows",
+        "dailyRows",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/trackedKeywords/{keywordId}": {
+      "schema": { "$ref": "#/entities/TrackedKeyword" },
+      "description": "Primary, secondary, and custom keywords tracked for ENVIRO ENGINEERS."
+    },
+    "/competitorAudits/{auditId}": {
+      "schema": { "$ref": "#/entities/CompetitorAudit" },
+      "description": "Observed public structure & SEO audits for manually entered competitor URLs."
+    },
+    "/seoTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/SeoTask" },
+      "description": "Weekly SEO task list and execution statuses."
+    },
+    "/backlinks/{backlinkId}": {
+      "schema": { "$ref": "#/entities/BacklinkRecord" },
+      "description": "Verified manual backlink and citation registry."
+    },
+    "/gscSnapshots/{snapshotId}": {
+      "schema": { "$ref": "#/entities/GscSnapshot" },
+      "description": "Saved Google Search Console API or CSV snapshots for historical period deltas."
+    }
+  }
+}
