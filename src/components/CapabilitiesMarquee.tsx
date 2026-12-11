@@ -134,7 +134,7 @@ export function CapabilitiesMarquee({ onNavigateSection }: CapabilitiesMarqueePr
           </span>
           <div className="min-w-0">
             <p className="font-display text-sm font-bold text-[#102B3F] truncate">{item.title}</p>
-            <p className="mt-0.5 text-xs text-[#667784] truncate">{item.subtitle}</p>
+            <p className="mt-0.5 text-xs text-[#516270] truncate">{item.subtitle}</p>
           </div>
         </div>
         <ArrowRight

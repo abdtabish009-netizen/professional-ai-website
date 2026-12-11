@@ -7,11 +7,11 @@ import { NAV_ITEMS, SITE_CONFIG } from '../data/siteConfig';
 import { APPLICATIONS_DATA, PRODUCTS_DATA, SERVICES_DATA } from '../data/engineeringData';
 
 const PRODUCT_ROUTE_MAP: Record<string, string> = {
-  hdpe: '/hdpe-geomembrane',
-  lldpe: '/pit-pond-liner',
-  pvc: '/pvc-geomembrane',
-  geotextile: '/geotextile',
-  polylock: '/geomembrane-installation',
+  hdpe: '/products/hdpe-geomembrane',
+  lldpe: '/products/pit-liner',
+  pvc: '/products/pvc-geomembrane',
+  geotextile: '/products/geotextile',
+  polylock: '/services/geomembrane-installation',
 };
 
 interface FooterProps {
@@ -136,7 +136,7 @@ export function Footer({ onNavigateSection }: FooterProps) {
 
               <div>
                 <h2 className="font-display text-sm font-semibold text-white tracking-wide mb-3">
-                  Materials &amp; Specification Pages
+                  Products, Solutions &amp; Installation
                 </h2>
                 <ul className="space-y-2 text-sm">
                   {PRODUCTS_DATA.map((product) => {
@@ -154,18 +154,42 @@ export function Footer({ onNavigateSection }: FooterProps) {
                   })}
                   <li>
                     <Link
-                      to="/pit-pond-liner"
+                      to="/products/nonwoven-geotextile"
                       className="text-slate-300 hover:text-[#7DD3FC] transition-colors"
                     >
-                      Pit &amp; Pond Liners Pakistan
+                      Nonwoven Geotextile
                     </Link>
                   </li>
                   <li>
                     <Link
-                      to="/geomembrane-installation"
+                      to="/solutions/hdpe-waterproof-geomembrane"
                       className="text-slate-300 hover:text-[#7DD3FC] transition-colors"
                     >
-                      Geomembrane Installation
+                      HDPE Waterproof Geomembrane
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      to="/solutions/pvc-waterproofing-membrane"
+                      className="text-slate-300 hover:text-[#7DD3FC] transition-colors"
+                    >
+                      PVC Waterproofing Membrane
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      to="/hdpe-geomembrane-suppliers-pakistan"
+                      className="text-slate-300 hover:text-[#7DD3FC] transition-colors"
+                    >
+                      HDPE Suppliers in Pakistan
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      to="/services/geomembrane-installer"
+                      className="text-slate-300 hover:text-[#7DD3FC] transition-colors"
+                    >
+                      Geomembrane Installer
                     </Link>
                   </li>
                 </ul>

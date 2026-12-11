@@ -1,9 +1,11 @@
 import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  AlertCircle,
   ArrowRight,
   CheckCircle2,
   ChevronRight,
+  Info,
   Mail,
   MapPin,
   MessageCircle,
@@ -19,37 +21,6 @@ import {
 } from '../../data/seoRoutes';
 import { SITE_CONFIG, buildGmailComposeUrl, buildYahooComposeUrl } from '../../data/siteConfig';
 import { trackProductView, trackServiceView } from '../../utils/analytics';
-
-const MATERIAL_PRODUCT_META: Record<
-  string,
-  { name: string; category: string; material: string }
-> = {
-  '/hdpe-geomembrane': {
-    name: 'HDPE Geomembrane Liner Sheet',
-    category: 'Geosynthetics / Waterproof Geomembrane',
-    material: 'High-Density Polyethylene (HDPE)',
-  },
-  '/pvc-geomembrane': {
-    name: 'PVC Geomembrane Waterproofing Sheet',
-    category: 'Structural Waterproofing / Geomembrane',
-    material: 'Polyvinyl Chloride (PVC)',
-  },
-  '/pit-pond-liner': {
-    name: 'HDPE & LLDPE Pit and Pond Liner',
-    category: 'Agricultural Pond & Reservoir Containment Liners',
-    material: 'HDPE / Linear Low-Density Polyethylene (LLDPE)',
-  },
-  '/geotextile': {
-    name: 'Nonwoven Needle-Punched Geotextile Fabric',
-    category: 'Geosynthetics / Filtration & Cushioning Fabric',
-    material: 'Polypropylene / Polyester Nonwoven Fiber',
-  },
-  '/geomembrane-installation': {
-    name: 'HDPE Poly Lock Concrete Embed Profile',
-    category: 'Geosynthetics / Concrete Anchor & Embed Systems',
-    material: 'High-Density Polyethylene (HDPE)',
-  },
-};
 
 interface SeoLandingPageProps {
   page: SeoLandingPageData;
@@ -69,12 +40,12 @@ export function SeoLandingRouteByPath({
 
 export function SeoLandingPage({ page, onInquireTopic }: SeoLandingPageProps) {
   useEffect(() => {
-    if (page.path === '/geomembrane-installation') {
+    if (page.pageKind === 'service') {
       trackServiceView(page.navLabel, 'landing_page');
     } else {
       trackProductView(page.navLabel, 'landing_page');
     }
-  }, [page.path, page.navLabel]);
+  }, [page.pageKind, page.navLabel]);
 
   const breadcrumbs = useMemo(
     () => [
@@ -93,11 +64,6 @@ export function SeoLandingPage({ page, onInquireTopic }: SeoLandingPageProps) {
         description: page.description,
         provider: {
           '@id': `${CANONICAL_ORIGIN}/#organization`,
-          '@type': 'Organization',
-          name: SITE_CONFIG.companyName,
-          url: `${CANONICAL_ORIGIN}/`,
-          telephone: ['+92-300-4864923', '+92-347-4572062'],
-          email: [SITE_CONFIG.email, SITE_CONFIG.secondaryEmail],
         },
         areaServed: {
           '@type': 'Country',
@@ -106,15 +72,14 @@ export function SeoLandingPage({ page, onInquireTopic }: SeoLandingPageProps) {
       },
     ];
 
-    const productMeta = MATERIAL_PRODUCT_META[page.path];
-    if (productMeta) {
+    if (page.productSchemaMeta) {
       entities.push({
         '@type': 'Product',
-        name: productMeta.name,
+        name: page.productSchemaMeta.name,
         description: page.description,
         image: `${CANONICAL_ORIGIN}${page.heroImage}`,
-        category: productMeta.category,
-        material: productMeta.material,
+        category: page.productSchemaMeta.category,
+        material: page.productSchemaMeta.material,
         brand: {
           '@type': 'Brand',
           name: SITE_CONFIG.companyName,
@@ -144,16 +109,26 @@ export function SeoLandingPage({ page, onInquireTopic }: SeoLandingPageProps) {
     return page.relatedPaths
       .map((relPath) => {
         const landing = SEO_LANDING_PAGES.find((p) => p.path === relPath);
-        if (landing) return { path: landing.path, label: landing.navLabel, type: 'Product / Service' };
+        if (landing) {
+          const typeLabel =
+            landing.pageKind === 'service'
+              ? 'Installation Service'
+              : landing.pageKind === 'supplier-hub'
+                ? 'Pakistan Supplier Hub'
+                : landing.pageKind === 'solution'
+                  ? 'Waterproofing Solution'
+                  : 'Product Specification';
+          return { path: landing.path, label: landing.navLabel, type: typeLabel };
+        }
         const guide = GUIDE_ARTICLES.find((g) => g.path === relPath);
-        if (guide) return { path: guide.path, label: guide.h1, type: 'Technical Guide' };
+        if (guide) return { path: guide.path, label: guide.h1, type: 'Engineering Guide' };
         return null;
       })
       .filter(Boolean) as { path: string; label: string; type: string }[];
   }, [page.relatedPaths]);
 
   const subject = `Project Inquiry: ${page.primaryCtaTopic}`;
-  const body = `Hello ENVIRO ENGINEERS,\n\nI would like technical details and pricing for ${page.navLabel}.\n\nProject City / Village:\nRequired Size / Thickness:\nContact Number:`;
+  const body = `Hello ENVIRO ENGINEERS,\n\nI would like technical details, thickness recommendations, and pricing for ${page.navLabel}.\n\nProject City / Village:\nBasin Size / Area:\nInstallation Needed (Yes / Supply Only):\nContact Number:`;
 
   return (
     <>
@@ -171,7 +146,10 @@ export function SeoLandingPage({ page, onInquireTopic }: SeoLandingPageProps) {
       <section className="relative bg-[#102B3F] text-white pt-28 pb-16 lg:pt-32 lg:pb-20 overflow-hidden">
         <div className="bg-engineering-grid-dark absolute inset-0 pointer-events-none opacity-65" />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-xs text-slate-300">
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-6 flex flex-wrap items-center gap-2 text-xs text-slate-300"
+          >
             <Link to="/" className="hover:text-[#7DD3FC] transition-colors">
               Home
             </Link>
@@ -244,6 +222,36 @@ export function SeoLandingPage({ page, onInquireTopic }: SeoLandingPageProps) {
       <section className="py-16 lg:py-24 bg-[#F4F7F8] border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
           <div className="lg:col-span-8 space-y-10">
+            {/* Key Engineering Characteristics */}
+            <article className="p-6 sm:p-8 rounded-2xl bg-white border border-slate-200 shadow-xs">
+              <p className="text-xs font-semibold tracking-wider text-[#176B87] uppercase">
+                Technical Highlights
+              </p>
+              <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#102B3F] text-balance">
+                Key Characteristics &amp; Engineering Performance
+              </h2>
+              <ul className="mt-5 space-y-3">
+                {page.keyCharacteristics.map((item) => (
+                  <li key={item} className="flex items-start gap-2.5 text-sm sm:text-base text-[#102B3F]">
+                    <CheckCircle2
+                      className="w-4 h-4 text-[#138A8A] shrink-0 mt-1"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-6 p-4 rounded-xl bg-[#F4F7F8] border border-slate-200/90 flex items-start gap-3">
+                <Info className="w-4 h-4 text-[#176B87] shrink-0 mt-0.5" aria-hidden="true" />
+                <p className="text-xs sm:text-sm text-[#334155] leading-relaxed">
+                  <strong className="text-[#102B3F]">Specification Confirmation:</strong>{' '}
+                  {page.specNote}
+                </p>
+              </div>
+            </article>
+
+            {/* Primary Technical & Application Sections */}
             {page.sections.map((section) => (
               <article
                 key={section.heading}
@@ -260,7 +268,10 @@ export function SeoLandingPage({ page, onInquireTopic }: SeoLandingPageProps) {
                 {section.bullets && section.bullets.length > 0 && (
                   <ul className="mt-5 space-y-3">
                     {section.bullets.map((bullet, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5 text-sm sm:text-base text-[#102B3F]">
+                      <li
+                        key={idx}
+                        className="flex items-start gap-2.5 text-sm sm:text-base text-[#102B3F]"
+                      >
                         <CheckCircle2
                           className="w-4 h-4 text-[#138A8A] shrink-0 mt-1"
                           aria-hidden="true"
@@ -273,6 +284,93 @@ export function SeoLandingPage({ page, onInquireTopic }: SeoLandingPageProps) {
               </article>
             ))}
 
+            {/* Benefits vs Limitations & Selection Considerations */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <article className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs">
+                <p className="text-xs font-semibold tracking-wider text-[#236B50] uppercase">
+                  Practical Advantages
+                </p>
+                <h2 className="mt-1.5 font-display text-xl font-bold text-[#102B3F]">
+                  Engineering Benefits
+                </h2>
+                <ul className="mt-4 space-y-3">
+                  {page.benefits.map((benefit) => (
+                    <li
+                      key={benefit}
+                      className="flex items-start gap-2.5 text-sm text-[#334155] leading-relaxed"
+                    >
+                      <CheckCircle2
+                        className="w-4 h-4 text-[#236B50] shrink-0 mt-0.5"
+                        aria-hidden="true"
+                      />
+                      <span>{benefit}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+
+              <article className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs">
+                <p className="text-xs font-semibold tracking-wider text-[#176B87] uppercase">
+                  Design Discipline
+                </p>
+                <h2 className="mt-1.5 font-display text-xl font-bold text-[#102B3F]">
+                  Limitations &amp; Selection Notes
+                </h2>
+                <ul className="mt-4 space-y-3">
+                  {page.limitationsAndSelection.map((note) => (
+                    <li
+                      key={note}
+                      className="flex items-start gap-2.5 text-sm text-[#334155] leading-relaxed"
+                    >
+                      <AlertCircle
+                        className="w-4 h-4 text-[#176B87] shrink-0 mt-0.5"
+                        aria-hidden="true"
+                      />
+                      <span>{note}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            </div>
+
+            {/* Structured Comparison Table */}
+            <article className="p-6 sm:p-8 rounded-2xl bg-white border border-slate-200 shadow-xs">
+              <p className="text-xs font-semibold tracking-wider text-[#176B87] uppercase">
+                Technical Comparison
+              </p>
+              <h2 className="mt-1.5 font-display text-2xl font-bold text-[#102B3F] text-balance">
+                {page.comparisonTable.heading}
+              </h2>
+              <p className="mt-2 text-sm text-[#516270] leading-relaxed">
+                {page.comparisonTable.summary}
+              </p>
+
+              <div className="mt-5 rounded-xl border border-slate-200 overflow-x-auto">
+                <table className="w-full text-left border-collapse min-w-[540px]">
+                  <thead>
+                    <tr className="bg-[#102B3F] text-white text-xs sm:text-sm font-display">
+                      <th className="py-3.5 px-4 font-semibold">Selection Factor</th>
+                      <th className="py-3.5 px-4 font-semibold text-[#7DD3FC]">
+                        {page.comparisonTable.leftLabel}
+                      </th>
+                      <th className="py-3.5 px-4 font-semibold text-slate-200">
+                        {page.comparisonTable.rightLabel}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200 text-xs sm:text-sm text-[#334155]">
+                    {page.comparisonTable.rows.map((row) => (
+                      <tr key={row.aspect} className="hover:bg-[#F4F7F8]/80 transition-colors">
+                        <td className="py-3.5 px-4 font-semibold text-[#102B3F]">{row.aspect}</td>
+                        <td className="py-3.5 px-4">{row.left}</td>
+                        <td className="py-3.5 px-4">{row.right}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
             {/* Nationwide Pakistan Supply & Dispatch Coverage */}
             <div className="p-6 sm:p-8 rounded-2xl bg-white border border-slate-200 shadow-xs">
               <p className="text-xs font-semibold tracking-wider text-[#176B87] uppercase">
@@ -281,10 +379,9 @@ export function SeoLandingPage({ page, onInquireTopic }: SeoLandingPageProps) {
               <h2 className="mt-2 font-display text-2xl font-bold text-[#102B3F]">
                 Dispatched Nationwide From Our Lahore Engineering Desk
               </h2>
-              <p className="mt-3 text-sm text-[#667784] leading-relaxed">
-                From our head office at Office #MB 80, Zainab Tower, Model Town Link Road, Lahore,
-                ENVIRO ENGINEERS dispatches geomembrane rolls, geotextiles, and field installation
-                crews across Pakistan.
+              <p className="mt-3 text-sm text-[#516270] leading-relaxed">
+                From our head office at {SITE_CONFIG.address} ENVIRO ENGINEERS dispatches
+                geomembrane rolls, geotextiles, and field installation crews across Pakistan.
               </p>
 
               <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -297,7 +394,7 @@ export function SeoLandingPage({ page, onInquireTopic }: SeoLandingPageProps) {
                       <MapPin className="w-4 h-4 text-[#176B87] shrink-0" aria-hidden="true" />
                       <h3 className="font-display text-sm font-bold">{region.city}</h3>
                     </div>
-                    <p className="mt-2 text-xs sm:text-sm text-[#667784] leading-relaxed">
+                    <p className="mt-2 text-xs sm:text-sm text-[#516270] leading-relaxed">
                       {region.context}
                     </p>
                   </div>
@@ -316,11 +413,14 @@ export function SeoLandingPage({ page, onInquireTopic }: SeoLandingPageProps) {
                 </h2>
                 <div className="mt-6 space-y-5">
                   {page.faqs.map((faq) => (
-                    <div key={faq.question} className="pb-5 border-b border-slate-100 last:border-b-0 last:pb-0">
+                    <div
+                      key={faq.question}
+                      className="pb-5 border-b border-slate-100 last:border-b-0 last:pb-0"
+                    >
                       <h3 className="font-display text-base font-bold text-[#102B3F]">
                         {faq.question}
                       </h3>
-                      <p className="mt-2 text-sm text-[#667784] leading-relaxed">{faq.answer}</p>
+                      <p className="mt-2 text-sm text-[#516270] leading-relaxed">{faq.answer}</p>
                     </div>
                   ))}
                 </div>
@@ -338,8 +438,8 @@ export function SeoLandingPage({ page, onInquireTopic }: SeoLandingPageProps) {
                 Discuss Your {page.navLabel} Requirement
               </h2>
               <p className="text-sm text-slate-300 leading-relaxed">
-                Share site dimensions, city/village location, and whether installation is required for
-                a clear engineering estimate.
+                Share basin dimensions, city/village location, soil condition, and whether
+                installation is needed for a clear engineering estimate.
               </p>
               <div className="space-y-2.5 pt-2">
                 <a
@@ -390,7 +490,7 @@ export function SeoLandingPage({ page, onInquireTopic }: SeoLandingPageProps) {
 
             <div className="p-6 rounded-2xl bg-white border border-slate-200 space-y-4">
               <h2 className="font-display text-lg font-bold text-[#102B3F]">
-                Related Pages &amp; Guides
+                Related Products, Services &amp; Guides
               </h2>
               <ul className="space-y-3">
                 {relatedItems.map((item) => (

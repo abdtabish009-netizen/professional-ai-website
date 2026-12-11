@@ -20,8 +20,11 @@ export function ProductSchematic({ product, className = '' }: ProductSchematicPr
         <img
           src={product.photoUrl}
           alt={PRODUCT_IMAGE_ALTS[product.id] ?? `${product.name} engineered containment material`}
+          width={1200}
+          height={896}
           referrerPolicy="no-referrer"
           loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
         <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#102B3F]/85 via-[#102B3F]/30 to-transparent flex items-center justify-between text-xs text-white">

@@ -11,41 +11,10 @@ import {
   GUIDE_ARTICLES,
   SEO_LANDING_PAGES,
   SOCIAL_SAME_AS,
-} from './src/data/seoRoutes';
-import { HOME_FAQS } from './src/data/homeFaqs';
+} from './src/data/seoRoutes.ts';
+import { HOME_FAQS } from './src/data/homeFaqs.ts';
 
 const DEFAULT_HTML_ORIGIN = 'https://enviro-eng.vercel.app';
-
-const MATERIAL_PRODUCT_META: Record<
-  string,
-  { name: string; category: string; material: string }
-> = {
-  '/hdpe-geomembrane': {
-    name: 'HDPE Geomembrane Liner Sheet',
-    category: 'Geosynthetics / Waterproof Geomembrane',
-    material: 'High-Density Polyethylene (HDPE)',
-  },
-  '/pvc-geomembrane': {
-    name: 'PVC Geomembrane Waterproofing Sheet',
-    category: 'Structural Waterproofing / Geomembrane',
-    material: 'Polyvinyl Chloride (PVC)',
-  },
-  '/pit-pond-liner': {
-    name: 'HDPE & LLDPE Pit and Pond Liner',
-    category: 'Agricultural Pond & Reservoir Containment Liners',
-    material: 'HDPE / Linear Low-Density Polyethylene (LLDPE)',
-  },
-  '/geotextile': {
-    name: 'Nonwoven Needle-Punched Geotextile Fabric',
-    category: 'Geosynthetics / Filtration & Cushioning Fabric',
-    material: 'Polypropylene / Polyester Nonwoven Fiber',
-  },
-  '/geomembrane-installation': {
-    name: 'HDPE Poly Lock Concrete Embed Profile',
-    category: 'Geosynthetics / Concrete Anchor & Embed Systems',
-    material: 'High-Density Polyethylene (HDPE)',
-  },
-};
 
 function escapeHtml(value: string): string {
   return value
@@ -94,23 +63,18 @@ function buildPrerenderRoutes(): PrerenderRouteConfig[] {
         description: page.description,
         provider: {
           '@id': `${CANONICAL_ORIGIN}/#organization`,
-          '@type': 'Organization',
-          name: 'ENVIRO ENGINEERS',
-          url: `${CANONICAL_ORIGIN}/`,
-          telephone: ['+92-300-4864923', '+92-347-4572062'],
-          email: ['engramajeed@yahoo.com', 'majeedasho@gmail.com'],
         },
         areaServed: { '@type': 'Country', name: 'Pakistan' },
       },
-      ...(MATERIAL_PRODUCT_META[page.path]
+      ...(page.productSchemaMeta
         ? [
             {
               '@type': 'Product',
-              name: MATERIAL_PRODUCT_META[page.path].name,
+              name: page.productSchemaMeta.name,
               description: page.description,
               image: `${CANONICAL_ORIGIN}${page.heroImage}`,
-              category: MATERIAL_PRODUCT_META[page.path].category,
-              material: MATERIAL_PRODUCT_META[page.path].material,
+              category: page.productSchemaMeta.category,
+              material: page.productSchemaMeta.material,
               brand: {
                 '@type': 'Brand',
                 name: 'ENVIRO ENGINEERS',
@@ -157,7 +121,7 @@ function buildPrerenderRoutes(): PrerenderRouteConfig[] {
       'Engineering guides from ENVIRO ENGINEERS covering HDPE vs PVC geomembranes, pond liner selection, nonwoven geotextiles, installation QA, and wastewater lagoons.',
     keywords:
       'HDPE Geomembrane Guide, HDPE vs PVC Geomembrane, How to Select a Pond Liner, Nonwoven Geotextile Civil Engineering, Geomembrane Installation Guide Pakistan',
-    image: `${CANONICAL_ORIGIN}/src/assets/images/hero_aerial_reservoir_1795864004692.jpg`,
+    image: `${CANONICAL_ORIGIN}/assets/opt/hero_aerial_reservoir_1795864004692.webp`,
     jsonLdGraph: [
       {
         '@type': 'WebPage',
@@ -216,16 +180,9 @@ function buildPrerenderRoutes(): PrerenderRouteConfig[] {
         image: `${CANONICAL_ORIGIN}${article.heroImage}`,
         author: {
           '@id': `${CANONICAL_ORIGIN}/#organization`,
-          '@type': 'Organization',
-          name: 'ENVIRO ENGINEERS',
-          url: `${CANONICAL_ORIGIN}/`,
         },
         publisher: {
           '@id': `${CANONICAL_ORIGIN}/#organization`,
-          '@type': 'Organization',
-          name: 'ENVIRO ENGINEERS',
-          url: `${CANONICAL_ORIGIN}/`,
-          logo: { '@type': 'ImageObject', url: `${CANONICAL_ORIGIN}/favicon.svg` },
         },
         mainEntityOfPage: canonicalUrl,
       },
@@ -314,6 +271,13 @@ function renderRouteHtml(
       () => `<meta property="og:image:alt" content="${safeTitle} — ENVIRO ENGINEERS Pakistan" />`
     )
     .replace(
+      /<meta\s+property="og:image:type"\s+content="[^"]*"\s*\/?>/i,
+      () =>
+        `<meta property="og:image:type" content="${
+          safeImage.endsWith('.webp') ? 'image/webp' : 'image/jpeg'
+        }" />`
+    )
+    .replace(
       /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i,
       () => `<meta name="twitter:title" content="${safeTitle}" />`
     )
@@ -328,6 +292,23 @@ function renderRouteHtml(
     .replace(
       /<meta\s+name="twitter:image:alt"\s+content="[^"]*"\s*\/?>/i,
       () => `<meta name="twitter:image:alt" content="${safeTitle} — ENVIRO ENGINEERS Pakistan" />`
+    )
+    .replace(
+      /(<script\s+id="ee-brand-graph"\s+type="application\/ld\+json">)([\s\S]*?)(<\/script>)/i,
+      (_match, open: string, body: string, close: string) => {
+        try {
+          const parsed = JSON.parse(body) as { '@graph'?: Record<string, unknown>[] };
+          if (Array.isArray(parsed['@graph'])) {
+            parsed['@graph'] = parsed['@graph'].filter((node) => {
+              const t = node['@type'];
+              return t !== 'WebPage' && t !== 'ContactPage' && t !== 'ItemList';
+            });
+          }
+          return `${open}${JSON.stringify(parsed)}${close}`;
+        } catch {
+          return `${open}${body}${close}`;
+        }
+      }
     );
 
   const routeJsonLd = `<script id="ee-route-jsonld" type="application/ld+json">${JSON.stringify({
@@ -426,7 +407,7 @@ export default defineConfig(() => {
           return applyOriginAndFaqSchema(html);
         },
       },
-      // Copies src/assets into dist/ AND SSR pre-renders styled React HTML + sitemap.xml + robots.txt
+      // SSR pre-renders styled React HTML + sitemap.xml + robots.txt
       {
         name: 'enviro-seo-prerender-and-assets',
         apply: 'build',
@@ -434,12 +415,8 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
-          }
+          const rootDir = import.meta.dirname;
+          const distDir = path.resolve(rootDir, 'dist');
 
           const baseIndexFile = path.join(distDir, 'index.html');
           if (!fs.existsSync(baseIndexFile)) {
@@ -451,7 +428,7 @@ export default defineConfig(() => {
 
           try {
             await esbuildBuild({
-              entryPoints: [path.resolve(__dirname, 'src/entry-prerender.tsx')],
+              entryPoints: [path.resolve(rootDir, 'src/entry-prerender.tsx')],
               bundle: true,
               platform: 'node',
               format: 'esm',
@@ -519,17 +496,17 @@ export default defineConfig(() => {
 
           const sitemapXml = buildSitemapXml();
           fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
-          fs.writeFileSync(path.resolve(__dirname, 'public/sitemap.xml'), sitemapXml, 'utf-8');
+          fs.writeFileSync(path.resolve(rootDir, 'public/sitemap.xml'), sitemapXml, 'utf-8');
 
           const robotsTxt = buildRobotsTxt();
           fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsTxt, 'utf-8');
-          fs.writeFileSync(path.resolve(__dirname, 'public/robots.txt'), robotsTxt, 'utf-8');
+          fs.writeFileSync(path.resolve(rootDir, 'public/robots.txt'), robotsTxt, 'utf-8');
         },
       },
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     build: {

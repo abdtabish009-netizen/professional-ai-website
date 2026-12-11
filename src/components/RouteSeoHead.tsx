@@ -41,6 +41,21 @@ function upsertCanonical(href: string): void {
   }
 }
 
+function upsertHreflang(hreflang: string, href: string): void {
+  let link = document.querySelector(
+    `link[rel="alternate"][hreflang="${hreflang}"]`
+  ) as HTMLLinkElement | null;
+  if (!link) {
+    link = document.createElement('link');
+    link.setAttribute('rel', 'alternate');
+    link.setAttribute('hreflang', hreflang);
+    document.head.appendChild(link);
+  }
+  if (link.getAttribute('href') !== href) {
+    link.setAttribute('href', href);
+  }
+}
+
 export function RouteSeoHead({
   title,
   description,
@@ -58,7 +73,7 @@ export function RouteSeoHead({
       ? image.startsWith('http')
         ? image
         : `${CANONICAL_ORIGIN}${image}`
-      : `${CANONICAL_ORIGIN}/src/assets/images/hero_aerial_reservoir_1795864004692.jpg`;
+      : `${CANONICAL_ORIGIN}/assets/opt/hero_aerial_reservoir_1795864004692.webp`;
     const imageAlt = `${title} — ENVIRO ENGINEERS Pakistan`;
 
     if (document.title !== title) {
@@ -66,6 +81,8 @@ export function RouteSeoHead({
     }
 
     upsertCanonical(canonicalUrl);
+    upsertHreflang('en-pk', canonicalUrl);
+    upsertHreflang('x-default', canonicalUrl);
     upsertMeta('name', 'description', description);
     upsertMeta('name', 'robots', robots);
     upsertMeta('name', 'googlebot', robots);
@@ -78,6 +95,11 @@ export function RouteSeoHead({
     upsertMeta('property', 'og:url', canonicalUrl);
     upsertMeta('property', 'og:image', absoluteImage);
     upsertMeta('property', 'og:image:alt', imageAlt);
+    upsertMeta(
+      'property',
+      'og:image:type',
+      absoluteImage.endsWith('.webp') ? 'image/webp' : 'image/jpeg'
+    );
 
     upsertMeta('name', 'twitter:title', title);
     upsertMeta('name', 'twitter:description', description);
@@ -86,6 +108,10 @@ export function RouteSeoHead({
 
     const dynamicScriptId = 'ee-route-jsonld';
     const existingScript = document.getElementById(dynamicScriptId);
+
+    if (normalizedPath !== '/') {
+      document.getElementById('ee-home-faq-jsonld')?.remove();
+    }
 
     if (normalizedPath === '/' && schemaEntities.length === 0) {
       existingScript?.remove();

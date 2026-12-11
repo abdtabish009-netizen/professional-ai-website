@@ -89,14 +89,14 @@ export function GuidesIndexPage({ onInquireTopic }: GuidesIndexPageProps) {
                 <div className="p-6 flex-1 flex flex-col">
                   <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#176B87]">
                     <span>{article.category}</span>
-                    <span className="font-mono-tech text-[#667784]">{article.readTime}</span>
+                    <span className="font-mono-tech text-[#516270]">{article.readTime}</span>
                   </div>
                   <h2 className="mt-2.5 font-display text-lg font-bold text-[#102B3F] leading-snug">
                     <Link to={article.path} className="hover:text-[#176B87] transition-colors">
                       {article.h1}
                     </Link>
                   </h2>
-                  <p className="mt-2.5 text-sm text-[#667784] leading-relaxed flex-1">
+                  <p className="mt-2.5 text-sm text-[#516270] leading-relaxed flex-1">
                     {article.summary}
                   </p>
                   <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
@@ -170,19 +170,9 @@ export function GuideArticlePage({ article, onInquireTopic }: GuideArticlePagePr
         image: `${CANONICAL_ORIGIN}${article.heroImage}`,
         author: {
           '@id': `${CANONICAL_ORIGIN}/#organization`,
-          '@type': 'Organization',
-          name: SITE_CONFIG.companyName,
-          url: `${CANONICAL_ORIGIN}/`,
         },
         publisher: {
           '@id': `${CANONICAL_ORIGIN}/#organization`,
-          '@type': 'Organization',
-          name: SITE_CONFIG.companyName,
-          url: `${CANONICAL_ORIGIN}/`,
-          logo: {
-            '@type': 'ImageObject',
-            url: `${CANONICAL_ORIGIN}/favicon.svg`,
-          },
         },
         mainEntityOfPage: `${CANONICAL_ORIGIN}${article.path}`,
       },
@@ -201,6 +191,7 @@ export function GuideArticlePage({ article, onInquireTopic }: GuideArticlePagePr
         title={article.title}
         description={article.description}
         path={article.path}
+        keywords={`${article.category}, HDPE Geomembrane, Pond Liner, Geotextile, ENVIRO ENGINEERS Pakistan`}
         image={article.heroImage}
         breadcrumbs={breadcrumbs}
         schemaEntities={schemaEntities}

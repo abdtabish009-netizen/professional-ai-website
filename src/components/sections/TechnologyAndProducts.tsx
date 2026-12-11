@@ -70,11 +70,11 @@ const STACK_LAYERS = [
 const PRODUCT_FILTERS = ['All', 'Geomembranes', 'Geosynthetics', 'Anchoring Systems'] as const;
 
 const PRODUCT_SPEC_LINKS: Record<ProductItem['id'], { path: string; label: string }> = {
-  hdpe: { path: '/hdpe-geomembrane', label: 'HDPE Geomembrane Guide' },
-  lldpe: { path: '/pit-pond-liner', label: 'Pit & Pond Liner Page' },
-  pvc: { path: '/pvc-geomembrane', label: 'PVC Liner Specifications' },
-  geotextile: { path: '/geotextile', label: 'Nonwoven Geotextile Page' },
-  polylock: { path: '/geomembrane-installation', label: 'Installation & Embeds' },
+  hdpe: { path: '/products/hdpe-geomembrane', label: 'HDPE Geomembrane Guide' },
+  lldpe: { path: '/products/pit-liner', label: 'Pit & Pond Liner Page' },
+  pvc: { path: '/products/pvc-geomembrane', label: 'PVC Liner Specifications' },
+  geotextile: { path: '/products/nonwoven-geotextile', label: 'Nonwoven Geotextile Page' },
+  polylock: { path: '/services/geomembrane-installation', label: 'Installation & Embeds' },
 };
 
 interface TechnologyAndProductsProps {
@@ -155,6 +155,12 @@ export function TechnologyAndProducts({
     setReportErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
       setReportActionNotice(null);
+      const firstErrorField = ['name', 'phone', 'email', 'location', 'message'].find(
+        (key) => nextErrors[key]
+      );
+      if (firstErrorField && typeof document !== 'undefined') {
+        document.getElementById(`report-${firstErrorField}`)?.focus();
+      }
       return null;
     }
 
@@ -487,7 +493,7 @@ export function TechnologyAndProducts({
               <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#102B3F] text-balance">
                 Engineered Materials for Water &amp; Infrastructure Protection
               </h2>
-              <p className="mt-3 text-sm sm:text-base text-[#667784] leading-relaxed">
+              <p className="mt-3 text-sm sm:text-base text-[#516270] leading-relaxed">
                 Inspect each containment material below, submit a direct product requirement report,
                 or forward your specifications straight to{' '}
                 <a
@@ -546,7 +552,7 @@ export function TechnologyAndProducts({
                     className={`px-3.5 py-2 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                       productFilter === cat
                         ? 'bg-[#102B3F] text-white font-semibold'
-                        : 'text-[#667784] hover:text-[#102B3F]'
+                        : 'text-[#516270] hover:text-[#102B3F]'
                     }`}
                   >
                     {cat}
@@ -576,7 +582,7 @@ export function TechnologyAndProducts({
 
                       <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between bg-white">
                         <div>
-                          <div className="flex flex-wrap items-center gap-2 text-xs text-[#667784]">
+                          <div className="flex flex-wrap items-center gap-2 text-xs text-[#516270]">
                             <span className="font-semibold text-[#176B87]">{product.category}</span>
                             <span aria-hidden="true">·</span>
                             <span>{product.polymerType}</span>
@@ -585,7 +591,7 @@ export function TechnologyAndProducts({
                           <h3 className="mt-2 font-display text-2xl font-bold text-[#102B3F]">
                             {product.name}
                           </h3>
-                          <p className="mt-2.5 text-sm sm:text-base text-[#667784] leading-relaxed">
+                          <p className="mt-2.5 text-sm sm:text-base text-[#516270] leading-relaxed">
                             {product.overview}
                           </p>
 
@@ -594,7 +600,7 @@ export function TechnologyAndProducts({
                               <h4 className="font-display text-xs font-bold uppercase tracking-wider text-[#102B3F]">
                                 General Properties
                               </h4>
-                              <ul className="mt-2 space-y-1.5 text-sm text-[#667784]">
+                              <ul className="mt-2 space-y-1.5 text-sm text-[#516270]">
                                 {product.properties.slice(0, 3).map((prop) => (
                                   <li key={prop} className="flex items-start gap-2">
                                     <CheckCircle2
@@ -611,7 +617,7 @@ export function TechnologyAndProducts({
                               <h4 className="font-display text-xs font-bold uppercase tracking-wider text-[#102B3F]">
                                 Common Applications
                               </h4>
-                              <ul className="mt-2 space-y-1.5 text-sm text-[#667784]">
+                              <ul className="mt-2 space-y-1.5 text-sm text-[#516270]">
                                 {product.applications.slice(0, 3).map((app) => (
                                   <li key={app} className="flex items-start gap-2">
                                     <CheckCircle2
@@ -719,7 +725,7 @@ export function TechnologyAndProducts({
               </button>
             </div>
 
-            <div className="p-6 sm:p-8 overflow-y-auto space-y-6 text-sm text-[#667784]">
+            <div className="p-6 sm:p-8 overflow-y-auto space-y-6 text-sm text-[#516270]">
               <p className="text-base text-[#102B3F] leading-relaxed">{activeProduct.overview}</p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -853,7 +859,7 @@ export function TechnologyAndProducts({
 
             <div className="p-6 sm:p-7 overflow-y-auto">
                 <form onSubmit={handleReportWhatsAppSubmit} noValidate className="space-y-4">
-                  <p className="text-xs sm:text-sm text-[#667784]">
+                  <p className="text-xs sm:text-sm text-[#516270]">
                     Enter your pond, canal, or structural waterproofing requirements below and send directly via WhatsApp (
                     <strong className="text-[#102B3F]">{SITE_CONFIG.whatsappDisplay}</strong>) or Email (
                     <strong className="text-[#102B3F]">{SITE_CONFIG.email}</strong> /{' '}
@@ -932,7 +938,7 @@ export function TechnologyAndProducts({
                         htmlFor="report-company"
                         className="block text-xs font-semibold text-[#102B3F] mb-1.5"
                       >
-                        Farm / Company <span className="text-[#667784] font-normal">(optional)</span>
+                        Farm / Company <span className="text-[#516270] font-normal">(optional)</span>
                       </label>
                       <input
                         id="report-company"
@@ -977,7 +983,7 @@ export function TechnologyAndProducts({
                         htmlFor="report-email"
                         className="block text-xs font-semibold text-[#102B3F] mb-1.5"
                       >
-                        Your Email <span className="text-[#667784] font-normal">(optional)</span>
+                        Your Email <span className="text-[#516270] font-normal">(optional)</span>
                       </label>
                       <input
                         id="report-email"
@@ -1073,7 +1079,7 @@ export function TechnologyAndProducts({
                             className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                               reportEmailChoice === opt.id
                                 ? 'bg-[#102B3F] text-white font-semibold'
-                                : 'text-[#667784] hover:text-[#102B3F]'
+                                : 'text-[#516270] hover:text-[#102B3F]'
                             }`}
                           >
                             {opt.label}
@@ -1082,7 +1088,7 @@ export function TechnologyAndProducts({
                       </div>
                     </div>
 
-                    <p className="text-xs sm:text-sm text-[#667784]">
+                    <p className="text-xs sm:text-sm text-[#516270]">
                       Choose WhatsApp or Email to send your request directly to our business.
                     </p>
 
@@ -1109,14 +1115,18 @@ export function TechnologyAndProducts({
                       <button
                         type="button"
                         onClick={() => setReportModalOpen(false)}
-                        className="text-xs font-medium text-[#667784] hover:text-[#102B3F] cursor-pointer"
+                        className="text-xs font-medium text-[#516270] hover:text-[#102B3F] cursor-pointer"
                       >
                         Cancel
                       </button>
                     </div>
 
                     {reportActionNotice && (
-                      <div className="p-3.5 rounded-xl bg-[#F4F7F8] border border-slate-200 text-xs sm:text-sm text-[#102B3F] space-y-2">
+                      <div
+                        role="status"
+                        aria-live="polite"
+                        className="p-3.5 rounded-xl bg-[#F4F7F8] border border-slate-200 text-xs sm:text-sm text-[#102B3F] space-y-2"
+                      >
                         <div className="flex items-start gap-2">
                           <Info className="w-4 h-4 text-[#176B87] shrink-0 mt-0.5" aria-hidden="true" />
                           <span>

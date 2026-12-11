@@ -1,4 +1,4 @@
-import { MEDIA_REGISTRY } from './siteConfig';
+import { MEDIA_REGISTRY } from './siteConfig.ts';
 
 // SINGLE SOURCE OF TRUTH for your domain URL.
 // When moving to a custom domain (e.g. 'https://enviroengineers.com.pk'), edit ONLY this line and rebuild.
@@ -19,14 +19,33 @@ export interface SeoPageSection {
   bullets?: string[];
 }
 
+export interface SeoComparisonTable {
+  heading: string;
+  summary: string;
+  leftLabel: string;
+  rightLabel: string;
+  rows: {
+    aspect: string;
+    left: string;
+    right: string;
+  }[];
+}
+
 export interface SeoFaqItem {
   question: string;
   answer: string;
 }
 
+export interface SeoProductSchemaMeta {
+  name: string;
+  category: string;
+  material: string;
+}
+
 export interface SeoLandingPageData {
   path: string;
   navLabel: string;
+  pageKind: 'product' | 'solution' | 'service' | 'supplier-hub';
   title: string;
   description: string;
   keywords: string;
@@ -37,6 +56,12 @@ export interface SeoLandingPageData {
   heroImageAlt: string;
   serviceType: string;
   primaryCtaTopic: string;
+  productSchemaMeta?: SeoProductSchemaMeta;
+  keyCharacteristics: string[];
+  benefits: string[];
+  limitationsAndSelection: string[];
+  comparisonTable: SeoComparisonTable;
+  specNote: string;
   sections: SeoPageSection[];
   pakistanServiceRegions: {
     city: string;
@@ -65,58 +90,103 @@ export interface GuideArticleData {
 }
 
 export const SEO_LANDING_PAGES: SeoLandingPageData[] = [
+  // 1. /products/hdpe-geomembrane
   {
-    path: '/hdpe-geomembrane',
+    path: '/products/hdpe-geomembrane',
     navLabel: 'HDPE Geomembrane',
-    title: 'HDPE Geomembrane Price & Supplier in Pakistan | Enviro Engineers',
+    pageKind: 'product',
+    title: 'HDPE Geomembrane Sheet & Liner Pakistan | Enviro Engineers',
     description:
-      'ENVIRO ENGINEERS supplies and installs UV-stabilized HDPE geomembrane sheets and waterproof liners across Pakistan for reservoirs, ponds, canals, and lagoons.',
+      'ENVIRO ENGINEERS supplies UV-stabilized HDPE geomembrane sheets & liners across Pakistan for water reservoirs, ponds, canals & effluent containment lagoons.',
     keywords:
-      'HDPE Geomembrane, HDPE Waterproof Geomembrane, HDPE Geomembrane Sheet, HDPE Geomembrane Liner, HDPE Geomembrane Suppliers in Pakistan, HDPE Liner Price in Pakistan, HDPE Geomembrane Installation',
-    h1: 'HDPE Geomembrane Sheets & Waterproof Liners in Pakistan',
-    eyebrow: 'Polymeric Containment Barrier · Supply & Field Installation',
+      'HDPE Geomembrane, HDPE Geomembrane Sheet, HDPE Geomembrane Liner, HDPE Geomembrane Pakistan, HDPE Liner Supplier Lahore',
+    h1: 'HDPE Geomembrane Sheets & Containment Liners in Pakistan',
+    eyebrow: 'Polymeric Containment Barrier · Material Supply & Engineering',
     heroSummary:
-      'High-Density Polyethylene (HDPE) geomembranes engineered by ENVIRO ENGINEERS for low-permeability water reservoirs, agricultural storage ponds, irrigation canals, and chemically demanding effluent containment across Pakistan.',
+      'High-Density Polyethylene (HDPE) geomembrane sheets supplied and installed by ENVIRO ENGINEERS for low-permeability water reservoirs, farm ponds, irrigation canals, and chemically demanding effluent containment across Pakistan.',
     heroImage: MEDIA_REGISTRY.productPhotos.hdpe,
-    heroImageAlt: 'Industrial HDPE geomembrane liner rolls supplied by ENVIRO ENGINEERS in Pakistan',
-    serviceType: 'HDPE Geomembrane Supply and Installation',
-    primaryCtaTopic: 'HDPE Geomembrane Supply & Installation',
+    heroImageAlt: 'Industrial black HDPE geomembrane liner rolls supplied in Pakistan by ENVIRO ENGINEERS',
+    serviceType: 'HDPE Geomembrane Supply and Engineering',
+    primaryCtaTopic: 'HDPE Geomembrane Supply & Thickness Inquiry',
+    productSchemaMeta: {
+      name: 'HDPE Geomembrane Liner Sheet',
+      category: 'Geosynthetics / HDPE Containment Membranes',
+      material: 'High-Density Polyethylene (HDPE)',
+    },
+    keyCharacteristics: [
+      'Very low hydraulic permeability formulated with virgin polyethylene resin and carbon-black UV stabilization.',
+      'Smooth surface finish for low-friction floors and friction-textured surface options for steeper embankments.',
+      'High resistance to agricultural salts, acids, alkalis, industrial brines, and biological growth.',
+      'Thermally fusion-welded on site using dual-track hot-wedge machines with inspectable test channels.',
+      'Integrates directly with concrete intake structures using cast-in-place HDPE Poly Lock embed profiles.',
+    ],
+    benefits: [
+      'Stops vertical and lateral water seepage across sandy, silty, and permeable soils.',
+      'Built for long-term exposed outdoor sunlight across Pakistani summer temperatures.',
+      'Supports calibrated non-destructive air-channel pressure and vacuum-box seam testing.',
+      'Reduces civil concrete costs on multi-acre storage reservoirs and wastewater lagoons.',
+    ],
+    limitationsAndSelection: [
+      'Higher material stiffness than LLDPE or PVC means steep corners require careful detailing or Poly Lock tie-ins.',
+      'Requires smooth, stone-free subgrade compaction or a needle-punched nonwoven geotextile cushion underneath.',
+      'Thermal expansion and contraction on exposed slopes must be managed via proper slack and buried crest anchor trenches.',
+      'Sheet thickness grade and roll dimensions should be confirmed against project depth, slope, and fluid exposure.',
+    ],
+    comparisonTable: {
+      heading: 'HDPE Geomembrane vs. LLDPE & PVC Liners',
+      summary:
+        'Selecting the right polymer avoids premature stress cracking on uneven subgrades or UV degradation in exposed basins.',
+      leftLabel: 'HDPE Geomembrane',
+      rightLabel: 'LLDPE / PVC Geomembrane',
+      rows: [
+        {
+          aspect: 'Exposed Sunlight (UV) Service',
+          left: 'Preferred benchmark for exposed ponds, canals & open lagoons.',
+          right: 'LLDPE suits UV exposure; PVC is usually covered or buried.',
+        },
+        {
+          aspect: 'Chemical & Effluent Resilience',
+          left: 'High resistance to acids, alkalis, brines & industrial wastewater.',
+          right: 'LLDPE offers good general resistance; PVC requires hydrocarbon review.',
+        },
+        {
+          aspect: 'Flexibility & Tight Corners',
+          left: 'Moderate stiffness; relies on disciplined panel layout & Poly Lock.',
+          right: 'Higher elongation (LLDPE) or high pliability around concrete corners (PVC).',
+        },
+        {
+          aspect: 'Field Joining Method',
+          left: 'Dual-track hot-wedge fusion & extrusion fillet welding.',
+          right: 'LLDPE uses hot-wedge/extrusion; PVC uses hot-air or solvent fusion.',
+        },
+      ],
+    },
+    specNote:
+      'Exact HDPE thickness options, smooth or textured grades, roll dimensions, and manufacturer datasheet parameters are confirmed directly with our Lahore engineering desk against your basin geometry and liquid load.',
     sections: [
       {
-        heading: 'Why HDPE Waterproof Geomembrane Is Preferred Across Pakistan',
+        heading: 'Engineering Overview of HDPE Geomembrane Sheets',
         paragraphs: [
-          'High-Density Polyethylene (HDPE) geomembrane sheets provide an impermeable synthetic barrier engineered to stop water percolation into sandy, silty, and fractured subgrades. Formulated with carbon-black UV stabilization, HDPE liners withstand prolonged Pakistani summer sunlight in exposed ponds, canals, and reservoirs.',
-          'Unlike unlined earthen basins or rigid concrete slabs prone to shrinkage cracking, heat-welded HDPE liners form continuous monolithic containment across large footprints with broad resistance to agricultural salts, industrial brines, and wastewater.',
-        ],
-        bullets: [
-          'Very low hydraulic permeability to eliminate seepage loss in water reservoirs and farm ponds.',
-          'Available in smooth surfaces for low-friction containment and textured finishes for steeper embankments.',
-          'Dual-track hot-wedge thermal welding creates inspectable seams with air-channel pressure testing.',
-          'Direct tie-in to concrete headwalls and sluice gates using cast-in-place HDPE Poly Lock profiles.',
+          'High-Density Polyethylene (HDPE) geomembranes are synthetic polymeric containment barriers designed to isolate stored water or industrial effluent from surrounding earthwork. Compared with compacted clay blankets or unreinforced concrete linings that crack under thermal cycling and soil movement, continuous heat-welded HDPE sheets maintain extremely low permeability over large areas.',
+          'ENVIRO ENGINEERS supplies HDPE geomembrane sheets across Pakistan as material-only roll orders or complete engineered lining packages incorporating subgrade assessment, nonwoven geotextile cushioning, and thermal seam QA.',
         ],
       },
       {
-        heading: 'Core Applications for HDPE Geomembrane Liners',
+        heading: 'Core Industrial, Municipal & Agricultural Applications',
         paragraphs: [
-          'ENVIRO ENGINEERS supplies HDPE geomembrane sheets and delivers turnkey installation teams for municipal, agricultural, civil infrastructure, and industrial clients nationwide.',
+          'From rural Punjab irrigation ponds to industrial wastewater equalization basins in Karachi and Faisalabad, HDPE liners serve wherever long-term chemical durability and zero seepage are essential.',
         ],
         bullets: [
-          'Fresh water buffer reservoirs, village agricultural water storage ponds, and orchard tanks.',
-          'Irrigation canals, distributaries, and village watercourses (khala lining) to prevent seepage.',
-          'Industrial effluent lagoons, dairy farm biogas ponds, evaporation cells, and landfill base liners.',
-          'Aquaculture and commercial fish farming ponds requiring stable water depth and cleanable surfaces.',
+          'Fresh water buffer reservoirs, community raw water basins, and industrial firefighting reserves.',
+          'Agricultural water storage ponds, citrus and mango orchard reserves, and aquaculture fish farms.',
+          'Irrigation canals, distributaries, and village watercourses (khala lining) reducing seepage loss.',
+          'Industrial effluent lagoons, dairy biogas ponds, brine evaporation cells, and landfill containment.',
         ],
       },
       {
-        heading: 'HDPE Liner Price in Pakistan — Factors That Determine Project Cost',
+        heading: 'ENVIRO ENGINEERS Supply & Installation Workflow',
         paragraphs: [
-          'Because every containment basin and civil site differs in subgrade condition, chemical exposure, and geometry, HDPE geomembrane pricing in Pakistan is quoted accurately against project requirements rather than fixed generic rates.',
-        ],
-        bullets: [
-          'Sheet thickness specification and surface profile (smooth vs. single- or double-textured).',
-          'Total lined area (square meters / square feet) including slope run-out and anchor trench allowance.',
-          'Subgrade protection requirements such as needle-punched nonwoven geotextile cushioning.',
-          'Roll-only supply dispatch vs. complete site installation with hot-wedge welding and seam testing.',
+          'Every HDPE geomembrane order starts by reviewing basin length, width, embankment slope, soil type, and stored fluid. Our team advises whether smooth or textured finishes and protective nonwoven geotextile layers are required, then arranges roll dispatch from Lahore or mobilizes certified welding technicians to site.',
         ],
       },
     ],
@@ -124,253 +194,737 @@ export const SEO_LANDING_PAGES: SeoLandingPageData[] = [
       {
         city: 'Lahore & Central Punjab',
         context:
-          'Headquartered at Model Town Link Road, Lahore, providing rapid roll dispatch and installation teams for municipal reservoirs, industrial estates, and peri-urban farms.',
+          'Coordinated directly from Zainab Tower, Model Town Link Road for industrial estates, municipal reservoirs, and peri-urban farms.',
       },
       {
         city: 'Multan, Bahawalpur & Southern Punjab',
         context:
-          'Agricultural water storage ponds, citrus/mango orchard irrigation reserves, and watercourse seepage lining for sandy and alluvial plains.',
+          'Exposed agricultural water storage basins, orchard reserves, and sandy-soil canal seepage control.',
       },
       {
-        city: 'Faisalabad, Sargodha & Industrial Corridors',
+        city: 'Faisalabad & Sargodha',
         context:
-          'Industrial wastewater equalization lagoons, textile effluent isolation ponds, and farm storage reservoirs.',
+          'Industrial effluent equalization ponds, textile wastewater isolation, and citrus farm reservoirs.',
       },
       {
-        city: 'Islamabad, Rawalpindi & Potohar Belt',
+        city: 'Islamabad, Rawalpindi, Peshawar & Quetta',
         context:
-          'Terraced rainwater harvesting basins, barani orchard storage ponds, and rocky-subgrade composite geotextile-HDPE lining.',
+          'Terraced rainwater harvesting reservoirs and rocky-subgrade composite geotextile-HDPE containment.',
       },
       {
-        city: 'Karachi & Sindh Infrastructure',
+        city: 'Karachi & Sindh',
         context:
-          'Supply and installation for industrial brine evaporation cells, coastal containment bunds, and aquaculture ponds.',
+          'Brine evaporation cells, coastal containment bunds, industrial lagoons, and commercial aquaculture ponds.',
       },
     ],
     faqs: [
       {
         question: 'Can ENVIRO ENGINEERS supply HDPE geomembrane rolls without installation?',
         answer:
-          'Yes. We supply HDPE geomembrane sheets across Pakistan either as material-only roll orders or as a complete supply-and-installation package with thermal welding equipment and seam QA checks.',
+          'Yes. We supply HDPE geomembrane rolls nationwide for contractors and site teams, and we also deliver complete turnkey supply-and-installation packages with thermal welding and seam testing.',
       },
       {
-        question: 'When should nonwoven geotextile be placed underneath an HDPE liner?',
+        question: 'When should nonwoven geotextile be installed under an HDPE geomembrane?',
         answer:
-          'Whenever the excavated subgrade contains angular gravel, fractured rock, or coarse clods, a needle-punched nonwoven geotextile cushion is placed beneath the HDPE liner to prevent puncture under hydrostatic water load.',
+          'Whenever the compacted subgrade contains angular gravel, fractured rock, or coarse clods, a needle-punched nonwoven geotextile cushion should be laid underneath the HDPE sheet to prevent hydrostatic puncture.',
+      },
+      {
+        question: 'What information do you need to quote HDPE geomembrane pricing in Pakistan?',
+        answer:
+          'Share the basin dimensions or total square area, project city or village, stored liquid (fresh water, fish farm, or wastewater), soil condition, and whether field installation is required.',
+      },
+      {
+        question: 'How are HDPE geomembrane sheets sealed to concrete inlet structures?',
+        answer:
+          'Cast-in-place HDPE Poly Lock embed strips are poured flush into concrete headwalls or sumps so our welders can extrusion-weld the HDPE liner directly to the concrete edge.',
       },
     ],
     relatedPaths: [
-      '/pit-pond-liner',
-      '/geotextile',
-      '/geomembrane-installation',
+      '/solutions/hdpe-waterproof-geomembrane',
+      '/hdpe-geomembrane-suppliers-pakistan',
+      '/products/pit-liner',
+      '/products/nonwoven-geotextile',
+      '/services/geomembrane-installation',
       '/guides/what-is-hdpe-geomembrane',
-      '/guides/hdpe-vs-pvc-geomembrane',
     ],
   },
+
+  // 2. /products/pvc-geomembrane
   {
-    path: '/pvc-geomembrane',
+    path: '/products/pvc-geomembrane',
     navLabel: 'PVC Geomembrane',
-    title: 'PVC Geomembrane & Waterproofing Sheet Pakistan | Enviro Engineers',
+    pageKind: 'product',
+    title: 'PVC Geomembrane Sheet Supplier Pakistan | Enviro Engineers',
     description:
-      'Pliable PVC geomembrane and waterproofing liners supplied across Pakistan by ENVIRO ENGINEERS for concrete tanks, basements, tunnels, and covered reservoirs.',
+      'Pliable PVC geomembrane liners supplied across Pakistan by ENVIRO ENGINEERS for concrete tanks, building basements, tunnels & covered civil reservoirs.',
     keywords:
-      'PVC Geomembrane, PVC Waterproofing Membrane, PVC Liner, PVC Geomembrane Supplier Pakistan, Structural Waterproofing Membrane Pakistan',
-    h1: 'PVC Geomembrane & Structural Waterproofing Membranes in Pakistan',
-    eyebrow: 'Pliable Civil Waterproofing · Concrete & Buried Containment',
+      'PVC Geomembrane, PVC Geomembrane Sheet, PVC Liner Pakistan, PVC Waterproofing Sheet, PVC Membrane Supplier Lahore',
+    h1: 'PVC Geomembrane Liners & Pliable Civil Sheets in Pakistan',
+    eyebrow: 'Flexible Civil Containment · Structural & Buried Liners',
     heroSummary:
-      'Polyvinyl Chloride (PVC) geomembrane liners supplied by ENVIRO ENGINEERS for projects requiring high drape pliability around concrete corners, below-grade basements, tunnels, and covered water structures.',
+      'Plasticized Polyvinyl Chloride (PVC) geomembrane sheets supplied by ENVIRO ENGINEERS for civil projects demanding tight structural foldability, wide prefabricated panels, and dependable below-grade or covered waterproofing.',
     heroImage: MEDIA_REGISTRY.productPhotos.pvc,
-    heroImageAlt: 'Flexible PVC waterproofing geomembrane sheet supplied by ENVIRO ENGINEERS',
-    serviceType: 'PVC Geomembrane Supply and Waterproofing',
-    primaryCtaTopic: 'PVC Geomembrane & Waterproofing Solutions',
+    heroImageAlt: 'Flexible PVC geomembrane sheet supplied for civil containment in Pakistan',
+    serviceType: 'PVC Geomembrane Supply and Technical Support',
+    primaryCtaTopic: 'PVC Geomembrane Sheet Supply Inquiry',
+    productSchemaMeta: {
+      name: 'PVC Geomembrane Liner Sheet',
+      category: 'Structural Waterproofing / PVC Geomembranes',
+      material: 'Plasticized Polyvinyl Chloride (PVC)',
+    },
+    keyCharacteristics: [
+      'High multi-axial pliability and drape for tight corners, concrete steps, and complex civil profiles.',
+      'Compatible with large factory-prefabricated panels, minimizing field welds in confined excavations.',
+      'Strong puncture adaptability when laid over smooth concrete or protective nonwoven geotextile cushions.',
+      'Field-joined via calibrated hot-air thermal fusion or solvent welding under dry conditions.',
+      'Primarily engineered for buried, ballasted, or covered civil containment rather than bare solar exposure.',
+    ],
+    benefits: [
+      'Wraps cleanly around reinforced concrete footings, lift pits, manholes, and construction joints.',
+      'Reduces field seaming complexity inside underground basements and subterranean water cisterns.',
+      'Accommodates minor structural hairline cracking without fracturing the waterproofing barrier.',
+      'Pairs seamlessly with sacrificial protection screeds and geotextile separation felts.',
+    ],
+    limitationsAndSelection: [
+      'Standard PVC geomembrane formulations should not remain exposed to intense open Pakistani sunlight long-term.',
+      'Plasticizer migration can occur if placed in contact with certain hydrocarbons, oils, or aggressive solvents—always confirm fluid chemistry.',
+      'Not recommended as a substitute for UV-stabilized HDPE in open agricultural ponds or exposed industrial lagoons.',
+      'Exact thickness grade, roll width, and concrete detailing must be confirmed against engineering drawings.',
+    ],
+    comparisonTable: {
+      heading: 'PVC Geomembrane vs. HDPE Geomembrane',
+      summary:
+        'Each polymer serves a distinct engineering role across covered civil waterproofing versus exposed containment basins.',
+      leftLabel: 'PVC Geomembrane',
+      rightLabel: 'HDPE Geomembrane',
+      rows: [
+        {
+          aspect: 'Best Fit Environment',
+          left: 'Basements, concrete water tanks, tunnels & buried civil basins.',
+          right: 'Open reservoirs, farm ponds, canals & wastewater lagoons.',
+        },
+        {
+          aspect: 'Corner Foldability',
+          left: 'Very pliable; wraps concrete edges and sumps cleanly.',
+          right: 'Stiffer sheet requiring formed transitions or Poly Lock.',
+        },
+        {
+          aspect: 'Long-Term UV Exposure',
+          left: 'Requires soil cover, ballast, or concrete protection.',
+          right: 'Carbon-black stabilized for continuous direct sunlight.',
+        },
+        {
+          aspect: 'Welding Technique',
+          left: 'Hot-air thermal welding or solvent seam fusion.',
+          right: 'Dual-track hot-wedge and extrusion welding.',
+        },
+      ],
+    },
+    specNote:
+      'PVC geomembrane thickness options, roll dimensions, and chemical compatibility datasheets are verified per project with our Lahore technical desk before order dispatch.',
     sections: [
       {
-        heading: 'How PVC Waterproofing Membrane Protects Civil Structures',
+        heading: 'How PVC Geomembranes Serve Civil Construction in Pakistan',
         paragraphs: [
-          'Plasticized Polyvinyl Chloride (PVC) geomembranes deliver high elongation and flexibility compared to rigid polyethylene barriers. That pliability allows waterproofing crews to wrap reinforced concrete corners, footing steps, pipe penetrations, and structural expansion joints cleanly without stressing the sheet.',
-          'ENVIRO ENGINEERS supplies PVC liners for buried and covered civil assemblies across Pakistan where groundwater hydrostatic pressure or internal liquid retention threatens concrete durability.',
-        ],
-        bullets: [
-          'High conformity around intricate basement walls, lift pits, retaining structures, and culvert joints.',
-          'Supports wide factory-prefabricated panels, minimizing field seam length inside tight excavations.',
-          'Reliable puncture resistance when paired with protective geotextile separation layers.',
-          'Joined via hot-air thermal fusion or solvent welding depending on site geometry.',
+          'In commercial basements, underground concrete water cisterns, and tunnel assemblies, rigid membranes are difficult to fold into narrow structural corners. Plasticized PVC geomembranes provide high pliability so waterproofing crews can achieve neat, low-stress folds around columns, footing ledges, and slab-to-wall transitions.',
+          'ENVIRO ENGINEERS supplies PVC geomembrane rolls tailored for contractors and structural engineers seeking clean detailing and reliable moisture isolation across buried concrete infrastructure.',
         ],
       },
       {
-        heading: 'Recommended Applications & Engineering Considerations',
+        heading: 'Primary Applications for PVC Geomembrane',
         paragraphs: [
-          'Standard PVC geomembranes are typically designed for covered, buried, or ballasted service rather than long-term open UV exposure. Selecting between PVC and HDPE starts with a realistic assessment of sunlight exposure, fluid chemistry, and structural movement.',
+          'Specifying PVC within covered or backfilled environments leverages its flexibility while shielding the polymer from direct UV radiation.',
         ],
         bullets: [
-          'Underground reinforced concrete water tanks, overhead cisterns, and treatment chambers.',
-          'Commercial building basements, podium slabs, and foundation waterproofing barriers.',
-          'Buried canal sections, hydraulic tunnels, and covered reservoir linings.',
-          'Compatibility review with our Lahore engineering desk prior to ordering for hydrocarbon-bearing fluids.',
+          'Underground reinforced concrete water reservoirs, overhead cisterns, and municipal chambers.',
+          'Commercial building basements, elevator pits, retaining walls, and podium decks.',
+          'Buried irrigation canal reaches, hydraulic tunnels, and box culverts.',
+          'Covered secondary containment and architectural water features with protective finishes.',
+        ],
+      },
+      {
+        heading: 'Supply & Detailing Support From ENVIRO ENGINEERS',
+        paragraphs: [
+          'Share your structural waterproofing drawings, groundwater depth, and concrete surface condition with our Lahore team to confirm suitable PVC sheet grades, nonwoven geotextile protection layers, and welding accessories.',
         ],
       },
     ],
     pakistanServiceRegions: [
       {
-        city: 'Lahore & Punjab Commercial Construction',
+        city: 'Lahore & Punjab Commercial Developments',
         context:
-          'Material dispatch and technical detailing from our Lahore office for basement waterproofing, concrete water tanks, and civil substructures.',
+          'Direct roll dispatch from Model Town Link Road for commercial basements, concrete water tanks, and civil foundations.',
       },
       {
         city: 'Islamabad & Rawalpindi',
         context:
-          'Subsurface foundation barriers, retaining wall waterproofing, and covered water cistern linings.',
+          'Subsurface retaining wall barriers, high-water-table foundations, and covered institutional water cisterns.',
       },
       {
         city: 'Karachi, Multan & Faisalabad',
         context:
-          'Nationwide PVC liner roll supply for industrial tanks, subterranean utilities, and civil waterproofing packages.',
+          'Nationwide PVC geomembrane supply for industrial substructures, treatment chambers, and underground utilities.',
       },
     ],
     faqs: [
       {
-        question: 'Should I choose PVC or HDPE geomembrane for an open farm pond?',
+        question: 'Should I use PVC or HDPE geomembrane for an open farm pond?',
         answer:
-          'For open, sun-exposed water storage ponds and canals, UV-stabilized HDPE or LLDPE geomembranes are generally preferred. PVC geomembrane excels in covered concrete tanks, basements, and buried civil waterproofing.',
+          'For sun-exposed farm ponds and open water reservoirs in Pakistan, UV-stabilized HDPE or LLDPE geomembranes are recommended. PVC geomembrane is best suited for covered concrete tanks, basements, and buried civil works.',
       },
       {
         question: 'How are PVC geomembrane sheets joined on site?',
         answer:
-          'PVC liner panels are thermally welded with calibrated hot-air equipment or solvent-welded under clean, dry conditions following project specifications.',
+          'PVC geomembranes are joined using calibrated hot-air thermal welding tools or approved solvent-welding systems on clean, dry overlap edges.',
+      },
+      {
+        question: 'Does a PVC liner need geotextile protection against rough concrete or soil?',
+        answer:
+          'Yes. Placing a needle-punched nonwoven geotextile layer between rough concrete or backfilled aggregate and the PVC membrane prevents abrasion and stone puncture.',
       },
     ],
     relatedPaths: [
-      '/hdpe-geomembrane',
-      '/geotextile',
-      '/geomembrane-installation',
+      '/solutions/pvc-waterproofing-membrane',
+      '/products/hdpe-geomembrane',
+      '/products/geotextile',
+      '/services/geomembrane-installation',
       '/guides/hdpe-vs-pvc-geomembrane',
     ],
   },
+
+  // 3. /products/pit-liner
   {
-    path: '/pit-pond-liner',
-    navLabel: 'Pit Liner & Pond Liner',
-    title: 'Pond Liner & LLDPE Pit Liner Supplier Pakistan | Enviro Engineers',
+    path: '/products/pit-liner',
+    navLabel: 'Pit Liner',
+    pageKind: 'product',
+    title: 'Pit Liner & Pond Liner Supplier Pakistan | Enviro Engineers',
     description:
-      'Durable pit liners and pond liners in Pakistan from ENVIRO ENGINEERS for agricultural farm ponds, fish farming, rainwater dams, and industrial water pits.',
+      'Impermeable pit liners & pond liners from ENVIRO ENGINEERS in Pakistan for farm water storage, fish ponds, orchard reserves & industrial holding pits.',
     keywords:
-      'Pit Liner, Pond Liner, Water Storage Liner, Pond Lining Solutions, Pond Liner Installation, Geomembrane in Pakistan, Farm Pond Liner Pakistan',
-    h1: 'Pit Liners, Pond Liners & Water Storage Lining Solutions in Pakistan',
-    eyebrow: 'Zero-Seepage Reservoirs · Agriculture, Aquaculture & Industry',
+      'Pit Liner, Pond Liner Pakistan, Water Storage Pit Liner, Farm Pond Liner Lahore, LLDPE Pit Liner Pakistan',
+    h1: 'Pit Liners & Water Storage Pond Liners in Pakistan',
+    eyebrow: 'Zero-Seepage Excavated Basins · Farms, Fisheries & Industry',
     heroSummary:
-      'Impermeable pit liners and pond liners engineered by ENVIRO ENGINEERS to stop water loss in rural village storage ponds, citrus orchards, solar-pumped farms, commercial fish ponds, and industrial buffer pits across Pakistan.',
+      'Engineered HDPE and flexible LLDPE pit liners supplied and installed by ENVIRO ENGINEERS to eliminate water seepage in excavated farm storage pits, orchard reserves, commercial fish ponds, rainwater check dams, and industrial holding basins.',
     heroImage: MEDIA_REGISTRY.images.pakistanVillagePond,
-    heroImageAlt: 'Agricultural water storage pond in Pakistan lined with black HDPE pond liner',
-    serviceType: 'Pond Liner and Pit Liner Supply and Installation',
-    primaryCtaTopic: 'Pond Liner & Pit Liner Project Quote',
+    heroImageAlt: 'Agricultural water storage pit and pond in Pakistan lined with black geomembrane liner',
+    serviceType: 'Pit Liner and Pond Liner Supply and Installation',
+    primaryCtaTopic: 'Pit Liner & Pond Liner Project Quote',
+    productSchemaMeta: {
+      name: 'HDPE & LLDPE Pit and Pond Liner',
+      category: 'Agricultural & Industrial Containment Pit Liners',
+      material: 'HDPE / Linear Low-Density Polyethylene (LLDPE)',
+    },
+    keyCharacteristics: [
+      'Available in UV-stabilized HDPE for maximum solar durability and flexible LLDPE for contoured or uneven earthen pits.',
+      'Eliminates soil percolation losses in sandy, silty, and gravelly excavations across rural and industrial sites.',
+      'Keeps stored fresh water free of mud turbidity that blocks drip irrigation emitters and solar pump impellers.',
+      'Anchored cleanly inside excavated perimeter crest trenches to prevent wind uplift and slope slippage.',
+      'Thermally welded on site with sealed HDPE pipe boots for suction and inlet lines.',
+    ],
+    benefits: [
+      'Converts leaky earthen pits into reliable multi-year water storage without full RCC concrete work.',
+      'Conserves costly tubewell electricity, solar pumping runtime, and scarce canal warabandi turns.',
+      'Smooth cleanable interior simplifies fish pond harvesting and periodic desilting.',
+      'Flexible enough to adapt across irregular farm excavations when specified in LLDPE.',
+    ],
+    limitationsAndSelection: [
+      'Excavated pit side slopes must be compacted stably (typically gentle slopes rather than vertical earth cuts) before lining.',
+      'Rocky or stony pit beds require stone clearing and a nonwoven geotextile cushion beneath the pit liner.',
+      'Livestock hooves and sharp digging tools can puncture unprotected exposed liners—perimeter fencing is strongly advised.',
+      'Exact pit liner thickness and total sheet allowance (including slope length and anchor trench run-out) must be verified per site.',
+    ],
+    comparisonTable: {
+      heading: 'HDPE Pit Liner vs. LLDPE Pit Liner Selection',
+      summary:
+        'Both polyethylene liners stop seepage; choosing between HDPE and LLDPE depends on soil uniformity and basin geometry.',
+      leftLabel: 'HDPE Pit Liner',
+      rightLabel: 'LLDPE Pit Liner',
+      rows: [
+        {
+          aspect: 'Best Terrain Fit',
+          left: 'Well-compacted geometric ponds, canals & industrial effluent pits.',
+          right: 'Contoured farm excavations, soft or settlement-prone soils.',
+        },
+        {
+          aspect: 'Flexibility & Elongation',
+          left: 'Moderate stiffness with high tensile yield strength.',
+          right: 'High multi-axial elongation and easy drape on irregular slopes.',
+        },
+        {
+          aspect: 'UV & Weather Resistance',
+          left: 'Excellent long-term exposed sunlight durability.',
+          right: 'Suitable for exposed ponds with UV carbon-black stabilization.',
+        },
+        {
+          aspect: 'Chemical Exposure',
+          left: 'Preferred for harsh industrial brines, dairy lagoons & effluent.',
+          right: 'Well suited for fresh water, irrigation & aquaculture pits.',
+        },
+      ],
+    },
+    specNote:
+      'Pit liner area calculations, sheet thickness recommendations, and roll dimensions are prepared by our engineering team after reviewing your pit length, width, depth, and soil profile.',
     sections: [
       {
-        heading: 'Solving Water Loss with Engineered Pond & Pit Liners',
+        heading: 'Why Lined Water Pits Are Replacing Unlined Earthen Ponds in Pakistan',
         paragraphs: [
-          'Across Punjab, Sindh, Balochistan, and Potohar, unlined earthen water pits and farm ponds lose substantial stored water every day through sandy and silty soil beds. Lining excavated basins with UV-stabilized HDPE or flexible LLDPE geomembrane converts leaky earthwork into dependable multi-year storage.',
-          'Whether storing canal warabandi turns for drip irrigation, rainwater runoff in barani check dams, or clear water for commercial aquaculture, ENVIRO ENGINEERS sizes and installs pond liners built for site soils.',
-        ],
-        bullets: [
-          'Stops vertical and lateral soil percolation in permeable farmland and sandy desert belts.',
-          'Keeps stored fresh water free of mud turbidity that clogs solar pumps and drip emitters.',
-          'Anchored firmly inside excavated perimeter crest trenches to prevent wind uplift.',
-          'Cleanable interior liner surfaces simplify aquaculture harvesting and routine desilting.',
+          'Across Punjab, interior Sindh, Balochistan, and the Potohar belt, farmers and facility managers dig earthen water pits to bridge canal closures or store rainwater. Without a synthetic barrier, permeable sandy soils drain stored water rapidly and pull mud back into pump intakes.',
+          'Installing an engineered HDPE or LLDPE pit liner seals the excavated basin completely, preserving clean water volume for drip irrigation, orchards, livestock, aquaculture, and industrial firefighting reserves.',
         ],
       },
       {
-        heading: 'Pit Liner & Pond Liner Applications',
+        heading: 'Common Pit Liner Applications Nationwide',
         paragraphs: [
-          'Our engineering desk matches polymer formulation and geotextile underlayment to each basin’s depth, embankment slope, and stored liquid.',
+          'ENVIRO ENGINEERS matches membrane polymer and geotextile underlayment to each basin’s water chemistry and site geology.',
         ],
         bullets: [
-          'Agricultural water storage ponds, orchard reservoirs, and solar irrigation buffer basins.',
-          'Commercial fish farming and village aquaculture ponds.',
-          'Industrial process water pits, firefighting reserves, and brine holding pits.',
-          'Dairy farm slurry lagoons and rainwater harvesting check dams.',
+          'Village farm water storage pits and citrus, mango, or olive orchard reservoirs.',
+          'Solar-pumped irrigation buffer ponds serving pressurized drip and sprinkler blocks.',
+          'Commercial fish farming and aquaculture nursery ponds requiring stable water depth.',
+          'Industrial process water pits, firefighting storage basins, and dairy slurry holding pits.',
+        ],
+      },
+      {
+        heading: 'From Excavation Advice to Turnkey Pit Liner Installation',
+        paragraphs: [
+          'Before you excavate, contact ENVIRO ENGINEERS for practical guidance on safe embankment slopes, perimeter anchor trench sizing, and over-the-crest pump suction routing—avoiding unnecessary cuts through the liner below the waterline.',
         ],
       },
     ],
     pakistanServiceRegions: [
       {
-        city: 'Multan, Sargodha, Bahawalpur & Rural Punjab',
+        city: 'Multan, Sargodha & Bahawalpur',
         context:
-          'Field installation of village farm pond liners, citrus orchard reservoirs, and solar-pumped water storage pits.',
+          'Agricultural water pits, orchard reservoirs, and sandy-soil solar pond liners installed on farms.',
       },
       {
         city: 'Lahore & Faisalabad',
         context:
-          'Industrial buffer pits, firefighting storage ponds, and commercial estate reservoirs supplied from our Lahore office.',
+          'Industrial water holding pits, firefighting reserves, and peri-urban farm ponds.',
       },
       {
-        city: 'Potohar (Chakwal, Attock, Rawalpindi, Islamabad)',
+        city: 'Chakwal, Attock, Rawalpindi & Islamabad',
         context:
-          'Rainwater check dams and terraced farm pond liners paired with geotextile protection over stony soils.',
+          'Rainwater check dams and terraced orchard pits protected with nonwoven geotextile over rocky soils.',
       },
       {
-        city: 'Karachi & Interior Sindh',
+        city: 'Karachi, Interior Sindh, Peshawar & Quetta',
         context:
-          'Aquaculture fish pond liners, evaporation pits, and agricultural storage basins.',
+          'Aquaculture pits, evaporation basins, and water conservation reservoirs nationwide.',
       },
     ],
     faqs: [
       {
-        question: 'What details should I share to get a pond liner or pit liner quote?',
+        question: 'What measurements should I share to get a pit liner quote?',
         answer:
-          'Share the pond length, width, and depth (or total area), soil condition (sandy, clay, or rocky), your village or city location, and whether you need liner rolls only or complete installation.',
+          'Share your pit length, width, depth, soil type (sandy, clay, or stony), village or city location, and whether you need material rolls only or full welding installation.',
       },
       {
-        question: 'Can a geomembrane pond liner handle rocky or stony soil?',
+        question: 'Can a pit liner be installed over rocky or gravelly soil?',
         answer:
-          'Yes, after removing sharp loose stones and compacting the subgrade, a protective nonwoven geotextile cushion is laid under the geomembrane liner to prevent puncture.',
+          'Yes. After removing sharp loose stones and grading the basin smooth, a protective needle-punched nonwoven geotextile layer is placed under the pit liner to cushion it against puncture.',
+      },
+      {
+        question: 'How do pump suction and inlet pipes enter a lined pit safely?',
+        answer:
+          'Wherever possible, route pipes cleanly over the embankment berm above top water level. When submerged pipe penetrations are unavoidable, our installers weld custom HDPE pipe boots watertight onto the liner.',
       },
     ],
     relatedPaths: [
-      '/hdpe-geomembrane',
-      '/geotextile',
-      '/geomembrane-installation',
+      '/products/hdpe-geomembrane',
+      '/products/nonwoven-geotextile',
+      '/services/geomembrane-installation',
+      '/services/geomembrane-installer',
       '/guides/how-to-select-a-pond-liner',
       '/guides/plan-water-storage-pond-lining-project',
     ],
   },
+
+  // 4. /solutions/hdpe-waterproof-geomembrane
   {
-    path: '/geotextile',
-    navLabel: 'Geotextile',
-    title: 'Nonwoven Geotextile Fabric Supplier Pakistan | Enviro Engineers',
+    path: '/solutions/hdpe-waterproof-geomembrane',
+    navLabel: 'HDPE Waterproof Geomembrane',
+    pageKind: 'solution',
+    title: 'HDPE Waterproof Geomembrane Solutions | Enviro Engineers',
     description:
-      'ENVIRO ENGINEERS supplies needle-punched nonwoven and woven geotextile fabrics in Pakistan for liner cushioning, filtration, drainage, and soil separation.',
+      'Complete HDPE waterproof geomembrane containment systems in Pakistan by ENVIRO ENGINEERS for zero-seepage reservoirs, canals, industrial lagoons & ponds.',
     keywords:
-      'Geotextile, Nonwoven Geotextile, Non-Woven Geotextile, Geotextile Fabric, Geotextile Supplier Pakistan, Geotextile Suppliers in Pakistan, Nonwoven Geotextile Suppliers Pakistan',
-    h1: 'Nonwoven Geotextile & Civil Geosynthetic Fabrics in Pakistan',
-    eyebrow: 'Protection, Filtration & Separation · Civil & Containment Layers',
+      'HDPE Waterproof Geomembrane, Waterproof Geomembrane Pakistan, HDPE Containment Solution, Seepage Prevention Pakistan',
+    h1: 'HDPE Waterproof Geomembrane Containment Solutions in Pakistan',
+    eyebrow: 'Integrated Waterproofing Systems · Zero-Seepage Engineering',
     heroSummary:
-      'Needle-punched nonwoven and woven geotextile fabrics supplied across Pakistan by ENVIRO ENGINEERS to protect geomembrane liners from subgrade puncture, stabilize roadbeds, and maintain subsurface drainage.',
-    heroImage: MEDIA_REGISTRY.productPhotos.geotextile,
-    heroImageAlt: 'White needle-punched nonwoven geotextile rolls supplied in Pakistan',
-    serviceType: 'Geotextile Fabric Supply and System Integration',
-    primaryCtaTopic: 'Nonwoven Geotextile Supply Inquiry',
+      'Engineered HDPE waterproof geomembrane systems designed by ENVIRO ENGINEERS to stop hydrostatic water loss and protect groundwater across earthen reservoirs, irrigation canals, and industrial containment structures in Pakistan.',
+    heroImage: MEDIA_REGISTRY.images.aerialReservoir,
+    heroImageAlt: 'Waterproof HDPE geomembrane containment reservoir engineered for zero seepage',
+    serviceType: 'HDPE Waterproof Geomembrane Containment Solutions',
+    primaryCtaTopic: 'HDPE Waterproof Geomembrane System Design',
+    productSchemaMeta: {
+      name: 'HDPE Waterproof Geomembrane System',
+      category: 'Waterproof Containment Solutions / HDPE Systems',
+      material: 'High-Density Polyethylene (HDPE) + Poly Lock + Geotextile',
+    },
+    keyCharacteristics: [
+      'Engineered multi-layer containment integrating subgrade prep, geotextile cushion, HDPE liner, and anchor trenching.',
+      'Dual-track hot-wedge thermal welds create a sealed central air channel for 100% seam pressure testing.',
+      'Cast-in-place HDPE Poly Lock strips seal flexible HDPE liners watertight against concrete headwalls and sluice gates.',
+      'Resists hydrostatic head, UV exposure, soil salts, and industrial chemical streams simultaneously.',
+      'Custom extrusion-welded pipe boots eliminate seepage at intake, drain, and overflow penetrations.',
+    ],
+    benefits: [
+      'Eliminates seepage failures common at concrete cracks, canal joints, and unlined earthen berms.',
+      'Delivers lower civil construction cost and faster commissioning than all-reinforced concrete basins.',
+      'Protects surrounding farmland and potable aquifers from salinity and industrial wastewater migration.',
+      'Backed by systematic non-destructive air-pressure and vacuum-box inspection prior to filling.',
+    ],
+    limitationsAndSelection: [
+      'Waterproof reliability depends heavily on certified welding and clean transition detailing—poor field welds compromise even thick sheets.',
+      'High groundwater tables beneath an empty reservoir require sub-liner drainage relief to prevent membrane uplift.',
+      'Tight internal concrete basements or multi-column water tanks are often better suited to pliable PVC waterproofing membranes.',
+      'Material grade, geotextile weight, and anchor trench depth must be matched to site soil mechanics.',
+    ],
+    comparisonTable: {
+      heading: 'HDPE Waterproof Geomembrane vs. Conventional Concrete Lining',
+      summary:
+        'Comparing synthetic HDPE waterproof systems against traditional rigid masonry or concrete water basins.',
+      leftLabel: 'HDPE Waterproof Geomembrane',
+      rightLabel: 'Conventional Brick / Concrete Lining',
+      rows: [
+        {
+          aspect: 'Crack & Settlement Tolerance',
+          left: 'Accommodates earth embankment flexing without cracking.',
+          right: 'Prone to shrinkage cracks and mortar joint seepage.',
+        },
+        {
+          aspect: 'Seam & Joint Integrity',
+          left: 'Continuous thermal welds checked via air-channel pressure.',
+          right: 'Relies on construction joints & surface plastering.',
+        },
+        {
+          aspect: 'Chemical & Salt Resistance',
+          left: 'Inert to soil sulfates, agricultural salts & industrial effluent.',
+          right: 'Concrete & mortar degrade when exposed to sulfates/acids.',
+        },
+        {
+          aspect: 'Construction Speed',
+          left: 'Rapid earthwork shaping, roll unrolling & thermal seaming.',
+          right: 'Slower curing, formwork & brick/concrete labor cycles.',
+        },
+      ],
+    },
+    specNote:
+      'Complete system bill of quantities—including HDPE grade, geotextile cushion weight, and Poly Lock embed lengths—is specified after reviewing site drawings and field conditions.',
     sections: [
       {
-        heading: 'Why Nonwoven Geotextile Is Essential Under Geomembrane Liners',
+        heading: 'What Makes an HDPE Geomembrane System Truly Waterproof',
         paragraphs: [
-          'Even high-strength HDPE geomembranes can experience concentrated stress when pressed by water head against sharp stones, gravel, or compacted clods. Placing a needle-punched nonwoven geotextile cushion beneath (and where cover soil is used, above) the geomembrane absorbs point loads and preserves barrier integrity.',
-          'Beyond containment protection, ENVIRO ENGINEERS supplies permeable geotextile fabrics engineered for civil filtration, French drains, and soil separation across infrastructure projects in Pakistan.',
-        ],
-        bullets: [
-          'High puncture cushioning capacity protecting geomembranes over rocky or coarse subgrades.',
-          'Permits groundwater and pore-pressure drainage without allowing fine soil migration (piping).',
-          'Improves embankment interface friction when paired with textured containment liners.',
-          'Available in multiple GSM unit weights matched to aggregate angularity and water head.',
+          'True waterproof containment relies on more than buying a black polyethylene roll. Most field leaks originate at uncompacted stones underneath the liner, poorly prepared overlaps, or leaky concrete-to-liner joints around inlet pipes and sluice gates.',
+          'ENVIRO ENGINEERS approaches HDPE waterproofing as a complete containment envelope: conditioning the subgrade, cushioning angular soils with nonwoven geotextile, anchoring edges inside perimeter trenches, and welding Poly Lock concrete embeds cleanly.',
         ],
       },
       {
-        heading: 'Civil & Containment Applications of Geotextile Fabric',
+        heading: 'Waterproofing Applications Across Hydraulic & Environmental Sectors',
         paragraphs: [
-          'Geotextiles serve dual roles in water conservation earthworks and civil construction projects nationwide.',
+          'Our HDPE waterproof geomembrane solutions serve projects where water conservation or effluent isolation cannot tolerate chronic leakage.',
         ],
         bullets: [
-          'Under-liner and over-liner protection cushions in ponds, reservoirs, canals, and landfills.',
-          'Subsurface French drains, retaining wall drainage wraps, and groundwater relief blankets.',
-          'Soil separation between soft subgrade clays and crushed stone road or embankment bases.',
-          'Erosion-control filter layers beneath riprap along canal banks and spillways.',
+          'Municipal bulk raw water storage reservoirs and canal seepage rehabilitation.',
+          'Industrial effluent lagoons, oxidation ponds, and brine containment bunds.',
+          'Rehabilitation of cracked concrete water basins using Poly Lock and extruded HDPE liners.',
+          'Rainwater harvesting dams and high-value orchard storage reservoirs.',
+        ],
+      },
+      {
+        heading: 'Commissioning & Pre-Filling Quality Assurance',
+        paragraphs: [
+          'Before any basin is filled, our field teams inspect overlaps, pressure-test dual-track wedge welds, vacuum-test extrusion patches and pipe boots, and verify perimeter anchor trench backfill.',
+        ],
+      },
+    ],
+    pakistanServiceRegions: [
+      {
+        city: 'Lahore & Industrial Punjab',
+        context:
+          'Turnkey waterproof containment for industrial effluent facilities, commercial estates, and municipal basins.',
+      },
+      {
+        city: 'Multan, Bahawalpur & Sargodha',
+        context:
+          'Canal seepage rehabilitation and zero-loss agricultural reservoir lining.',
+      },
+      {
+        city: 'Islamabad, Rawalpindi, Karachi, Peshawar & Quetta',
+        context:
+          'Nationwide engineering design, material supply, and field welding mobilization.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can HDPE waterproof geomembrane line an existing leaking concrete tank or pond?',
+        answer:
+          'Yes, provided the concrete surface is repaired smooth and cushioned with geotextile, and upper perimeter edges or inlet walls are anchored using Poly Lock profiles or mechanical termination.',
+      },
+      {
+        question: 'How do you verify an HDPE waterproof geomembrane has no seam leaks?',
+        answer:
+          'Dual-track hot-wedge seams contain a central air channel that is pressurized with a gauge to verify seal hold, while extrusion welds at patches and pipe boots undergo vacuum-box inspection.',
+      },
+      {
+        question: 'When should I pick HDPE Waterproof Geomembrane vs. PVC Waterproofing Membrane?',
+        answer:
+          'Choose HDPE for open, sun-exposed reservoirs, ponds, canals, and effluent lagoons; choose PVC for tight below-grade concrete basements, buried tanks, and complex structural corners.',
+      },
+    ],
+    relatedPaths: [
+      '/products/hdpe-geomembrane',
+      '/solutions/pvc-waterproofing-membrane',
+      '/hdpe-geomembrane-suppliers-pakistan',
+      '/services/geomembrane-installation',
+      '/products/nonwoven-geotextile',
+      '/guides/geomembrane-lining-for-water-reservoirs',
+    ],
+  },
+
+  // 5. /solutions/pvc-waterproofing-membrane
+  {
+    path: '/solutions/pvc-waterproofing-membrane',
+    navLabel: 'PVC Waterproofing Membrane',
+    pageKind: 'solution',
+    title: 'PVC Waterproofing Membrane Solutions | Enviro Engineers',
+    description:
+      'Structural PVC waterproofing membrane solutions in Pakistan from ENVIRO ENGINEERS for concrete basements, underground water tanks, tunnels & podium slabs.',
+    keywords:
+      'PVC Waterproofing Membrane, PVC Membrane Waterproofing Pakistan, Basement Waterproofing Membrane Lahore, Concrete Tank PVC Liner',
+    h1: 'PVC Waterproofing Membrane Systems for Concrete Structures in Pakistan',
+    eyebrow: 'Structural Substructure Protection · Basements, Tanks & Tunnels',
+    heroSummary:
+      'Flexible PVC waterproofing membrane assemblies supplied and detailed by ENVIRO ENGINEERS to shield underground reinforced concrete water tanks, building basements, retaining walls, and hydraulic tunnels against hydrostatic seepage.',
+    heroImage: MEDIA_REGISTRY.images.waterproofingNew,
+    heroImageAlt: 'Underground concrete tank and foundation wall protected with PVC waterproofing membrane',
+    serviceType: 'PVC Structural Waterproofing Membrane Solutions',
+    primaryCtaTopic: 'PVC Waterproofing Membrane Engineering Inquiry',
+    productSchemaMeta: {
+      name: 'PVC Structural Waterproofing Membrane System',
+      category: 'Structural Waterproofing / Subsurface Civil Barriers',
+      material: 'Plasticized Polyvinyl Chloride (PVC)',
+    },
+    keyCharacteristics: [
+      'Continuous flexible polymeric shield protecting positive-side or below-grade concrete against groundwater ingress.',
+      'Wraps neatly around rebar-congested concrete corners, pile caps, lift pits, and construction joints.',
+      'Welded via calibrated hot-air thermal seams with continuous inspection of overlap fusion.',
+      'Combined with geotextile separation/cushion felts to prevent concrete abrasion and backfill puncture.',
+      'Preserves reinforcing steel from dampness, sulfate groundwater attack, and corrosion.',
+    ],
+    benefits: [
+      'Bridges minor concrete shrinkage cracking that compromises brittle cementitious coatings.',
+      'Reduces seam count through wide factory-fabricated panel geometry.',
+      'Supports watertight detailing around pipe penetrations and basement expansion joints.',
+      'Protects underground potable cisterns from contaminated external groundwater.',
+    ],
+    limitationsAndSelection: [
+      'Standard PVC waterproofing membranes must be covered by concrete protection screeds, backfill, or architectural finishes—never left permanently bare under strong sunlight.',
+      'Substrates must be free of protruding tie-wire, honeycombed sharp ridges, and standing water before membrane application.',
+      'Evaluate chemical resistance carefully if underground fluids contain petroleum products or industrial solvents.',
+      'Membrane thickness grade, protective board/geotextile requirements, and termination bar specs must be confirmed per structural drawing.',
+    ],
+    comparisonTable: {
+      heading: 'PVC Waterproofing Membrane vs. Cementitious Tanking',
+      summary:
+        'Why modern civil projects choose continuous PVC waterproofing sheets over rigid slurry coatings alone.',
+      leftLabel: 'PVC Waterproofing Membrane',
+      rightLabel: 'Rigid Cementitious Coatings',
+      rows: [
+        {
+          aspect: 'Structural Crack Bridging',
+          left: 'Flexible polymer accommodates thermal & settlement hairline cracks.',
+          right: 'Brittle layers can fracture if concrete slab or wall shifts.',
+        },
+        {
+          aspect: 'Hydrostatic Groundwater Head',
+          left: 'Continuous heat-welded barrier suited to deep basements.',
+          right: 'Vulnerable at cold joints and concrete honeycombing.',
+        },
+        {
+          aspect: 'Factory Thickness Uniformity',
+          left: 'Consistent extruded sheet thickness controlled during manufacturing.',
+          right: 'Depends heavily on manual trowel/brush film thickness.',
+        },
+        {
+          aspect: 'UV Exposure Discipline',
+          left: 'Must be covered/protected after installation.',
+          right: 'Exposed cement coatings weather over time as well.',
+        },
+      ],
+    },
+    specNote:
+      'Membrane specification, protective geotextile weight, and mechanical termination profiles are matched to hydrostatic head and structural details upon inquiry.',
+    sections: [
+      {
+        heading: 'Protecting Below-Grade Concrete From Hydrostatic Water Pressure',
+        paragraphs: [
+          'Reinforced concrete basements, lift shafts, underground water tanks, and retaining walls across Lahore, Islamabad, and Karachi frequently experience groundwater pressure and seasonal water-table rise. Once water penetrates concrete cold joints, steel reinforcement corrodes and internal dampness damages finishes.',
+          'PVC waterproofing membranes form an independent, heat-welded polymeric envelope isolated from concrete micro-cracking, stopping water movement before it reaches structural steel.',
+        ],
+      },
+      {
+        heading: 'Where PVC Waterproofing Membrane Systems Excel',
+        paragraphs: [
+          'ENVIRO ENGINEERS supports structural engineers, MEP contractors, and builders with PVC membrane rolls and system guidance for covered civil works.',
+        ],
+        bullets: [
+          'Commercial and residential basement raft slabs, retaining walls, and elevator pits.',
+          'Underground concrete potable water tanks and wastewater treatment chambers.',
+          'Concrete podium slabs, plaza decks, and green-roof root/moisture barriers.',
+          'Tunnels, underpasses, and covered stormwater culverts.',
+        ],
+      },
+      {
+        heading: 'Proper Layering & Protective Covering',
+        paragraphs: [
+          'A sound PVC waterproofing assembly typically places a geotextile cushion beneath or over the membrane before pouring lean-concrete protection screeds or backfilling—preventing mechanical damage during steel fixing and soil compaction.',
+        ],
+      },
+    ],
+    pakistanServiceRegions: [
+      {
+        city: 'Lahore & Punjab High-Rise Construction',
+        context:
+          'Basement, raft slab, and concrete cistern waterproofing supply from our Model Town Link Road office.',
+      },
+      {
+        city: 'Islamabad & Rawalpindi',
+        context:
+          'Hillside retaining wall waterproofing, basement protection, and covered concrete reservoirs.',
+      },
+      {
+        city: 'Karachi, Multan, Peshawar & Quetta',
+        context:
+          'High-salinity coastal foundation membranes and subterranean tank waterproofing dispatch.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can PVC waterproofing membrane be left exposed on an open roof or open pond?',
+        answer:
+          'Standard PVC geomembranes are engineered for covered, ballasted, or buried civil service. For open sun-exposed ponds, use UV-stabilized HDPE; for roofs, confirm whether a UV-resistant screed, ballast, or specialized exposed roofing membrane is specified.',
+      },
+      {
+        question: 'How are PVC membrane overlaps sealed in basements and concrete tanks?',
+        answer:
+          'Overlaps are thermally fused using calibrated hot-air welding tools and inspected across seams before protective screed pouring or backfilling begins.',
+      },
+      {
+        question: 'Should geotextile be placed with PVC waterproofing membranes?',
+        answer:
+          'Yes. Nonwoven geotextile protects the flexible PVC sheet from rough concrete surfaces and sharp backfill aggregate.',
+      },
+    ],
+    relatedPaths: [
+      '/products/pvc-geomembrane',
+      '/solutions/hdpe-waterproof-geomembrane',
+      '/products/nonwoven-geotextile',
+      '/services/geomembrane-installation',
+      '/guides/hdpe-vs-pvc-geomembrane',
+    ],
+  },
+
+  // 6. /products/geotextile
+  {
+    path: '/products/geotextile',
+    navLabel: 'Geotextile',
+    pageKind: 'product',
+    title: 'Geotextile Fabric Supplier in Pakistan | Enviro Engineers',
+    description:
+      'ENVIRO ENGINEERS supplies permeable woven & nonwoven geotextile fabrics across Pakistan for liner protection, drainage, filtration & soil separation.',
+    keywords:
+      'Geotextile, Geotextile Fabric Pakistan, Geotextile Supplier in Pakistan, Woven vs Nonwoven Geotextile, Civil Geosynthetics Lahore',
+    h1: 'Geotextile Fabrics for Civil Engineering & Containment in Pakistan',
+    eyebrow: 'Permeable Geosynthetics · Separation, Filtration & Protection',
+    heroSummary:
+      'Permeable woven and needle-punched nonwoven geotextile fabrics supplied by ENVIRO ENGINEERS across Pakistan to cushion geomembrane liners, maintain subsurface drainage, stabilize roadbeds, and separate soft soils from structural aggregate.',
+    heroImage: MEDIA_REGISTRY.productPhotos.geotextile,
+    heroImageAlt: 'Geotextile geosynthetic rolls supplied in Pakistan by ENVIRO ENGINEERS',
+    serviceType: 'Geotextile Fabric Supply and Civil Integration',
+    primaryCtaTopic: 'Geotextile Fabric Supply Inquiry',
+    productSchemaMeta: {
+      name: 'Civil & Containment Geotextile Fabric',
+      category: 'Geosynthetics / Geotextile Separation & Filtration Fabrics',
+      material: 'Polypropylene / Polyester Geosynthetic Fiber',
+    },
+    keyCharacteristics: [
+      'Controlled hydraulic permeability allows water to pass freely while holding fine silt and sand in place.',
+      'Available in thick needle-punched nonwoven structures for cushioning and high-tensile woven structures for reinforcement.',
+      'Resists soil bacteria, fungi, and normal ground chemical exposure across civil lifespans.',
+      'Joined in the field by generous overlaps, continuous portable sewing, or hot-air heat tacking.',
+      'Engineered to integrate cleanly underneath or above HDPE, LLDPE, and PVC geomembranes.',
+    ],
+    benefits: [
+      'Stops fine clay subgrades from pumping upward into crushed stone roadbases and railway ballast.',
+      'Prevents drainage aggregate clogging inside subsurface French drains and retaining wall blankets.',
+      'Shields expensive impermeable geomembrane sheets against sharp stones under hydrostatic pressure.',
+      'Reduces riprap embankment washout along canal banks and stormwater spillways.',
+    ],
+    limitationsAndSelection: [
+      'Geotextiles are permeable fabrics—they never act as a waterproof barrier on their own and must pair with a geomembrane when liquid retention is needed.',
+      'Prolonged direct exposure to intense sunlight degrades polymer fibers; geotextile must be covered promptly after laying.',
+      'Selecting woven vs. nonwoven depends on whether filtration/cushioning or high-tensile soil stabilization is the priority.',
+      'Unit weight (GSM), tensile strength, and roll dimensions are confirmed against project engineering requirements.',
+    ],
+    comparisonTable: {
+      heading: 'Nonwoven Geotextile vs. Woven Geotextile',
+      summary:
+        'Choosing the right geotextile structure ensures optimal filtration, drainage, or structural separation.',
+      leftLabel: 'Nonwoven Geotextile',
+      rightLabel: 'Woven Geotextile',
+      rows: [
+        {
+          aspect: 'Manufacturing Structure',
+          left: 'Three-dimensional needle-punched felt of interlocking fibers.',
+          right: 'Interlaced monofilament, multifilament, or slit-film yarns.',
+        },
+        {
+          aspect: 'Primary Civil Strength',
+          left: 'Puncture cushioning, subsurface filtration & lateral drainage.',
+          right: 'High tensile strength & modulus for base stabilization.',
+        },
+        {
+          aspect: 'Use With Geomembranes',
+          left: 'Preferred under-liner and over-liner protective cushion.',
+          right: 'Rarely used as a liner cushion due to lower thickness loft.',
+        },
+        {
+          aspect: 'Drainage Permittivity',
+          left: 'High water flow across plane and within fabric thickness.',
+          right: 'Lower planar flow; suited mainly to separation/reinforcement.',
+        },
+      ],
+    },
+    specNote:
+      'Required geotextile unit weight (GSM), polymer type (PP/PET), and roll widths are verified with our Lahore engineering desk based on subgrade rock size, soil gradation, and overburden load.',
+    sections: [
+      {
+        heading: 'Four Core Engineering Functions of Geotextile Fabrics',
+        paragraphs: [
+          'Unlike geomembranes designed to block liquid completely, geotextiles are permeable geosynthetics designed to interact with soil and water. In Pakistani civil engineering and environmental containment, geotextile fabrics perform separation, filtration, drainage, and protective cushioning.',
+          'Without a geotextile separator, traffic loads push soft alluvial clay upward into clean crushed aggregate, destroying road strength; without a nonwoven cushion, hydrostatic water load presses geomembranes onto sharp stones.',
+        ],
+      },
+      {
+        heading: 'Applications Across Infrastructure & Containment Sites',
+        paragraphs: [
+          'ENVIRO ENGINEERS supplies geotextile rolls matched to both hydraulic containment projects and heavy civil construction works.',
+        ],
+        bullets: [
+          'Sub-liner and over-liner protection beneath reservoirs, landfills, and rocky-soil farm ponds.',
+          'Highway, access road, and industrial yard separation over soft silty or clay subgrades.',
+          'Subsurface French drains, basement perimeter drains, and retaining wall relief blankets.',
+          'Canal embankment filtration beneath concrete blocks or stone riprap protection.',
+        ],
+      },
+      {
+        heading: 'Material Ordering & Composite Packages',
+        paragraphs: [
+          'Contractors and project owners can source geotextile rolls standalone or bundled alongside HDPE/PVC geomembrane rolls and field installation services from our Lahore headquarters.',
         ],
       },
     ],
@@ -378,112 +932,618 @@ export const SEO_LANDING_PAGES: SeoLandingPageData[] = [
       {
         city: 'Lahore, Islamabad & Rawalpindi',
         context:
-          'Prompt geotextile roll dispatch from Lahore for civil drainage, retaining walls, and rocky-soil pond cushioning.',
+          'Prompt dispatch for civil road separation, hillside retaining wall drains, and pond liner cushions.',
       },
       {
-        city: 'Faisalabad, Multan & Industrial Zones',
+        city: 'Faisalabad, Multan & Sargodha',
         context:
-          'Composite nonwoven geotextile and HDPE packages for industrial effluent lagoons and factory containment basins.',
+          'Combined geotextile and geomembrane supply for industrial effluent lagoons and agricultural ponds.',
       },
       {
-        city: 'Karachi & Nationwide Sites',
+        city: 'Karachi, Peshawar & Quetta',
         context:
-          'Bulk roll supply for port, highway, drainage, and environmental engineering contractors.',
+          'Bulk roll fulfillment for infrastructure contractors, drainage networks, and port/civil earthworks.',
       },
     ],
     faqs: [
       {
-        question: 'How are nonwoven geotextile sheets joined on site?',
+        question: 'Does geotextile stop water leakage by itself like a geomembrane?',
         answer:
-          'Adjacent nonwoven geotextile panels are overlapped per engineering specifications and either heat-tacked with hot-air tools or sewn continuously using industrial portable bag-closer machines.',
+          'No. Geotextiles are intentionally water-permeable fabrics designed for filtration, drainage, separation, and cushioning. To stop seepage completely, combine a nonwoven geotextile with an impermeable HDPE, LLDPE, or PVC geomembrane.',
       },
       {
-        question: 'Should geotextile be left exposed to sunlight permanently?',
+        question: 'How are geotextile rolls joined during installation?',
         answer:
-          'No. Standard polypropylene/polyester geotextiles should be covered promptly by the geomembrane, ballast aggregate, or protective soil cover to avoid prolonged UV degradation.',
+          'Panels are overlapped according to engineering specs and joined either by continuous industrial sewing or thermal hot-air tacking so rolls do not separate when geomembranes or stone are placed above them.',
+      },
+      {
+        question: 'Should I choose woven or nonwoven geotextile under an HDPE pond liner?',
+        answer:
+          'Use needle-punched nonwoven geotextile beneath geomembranes because its thick felt structure absorbs sharp stone point loads and prevents puncture.',
       },
     ],
     relatedPaths: [
-      '/hdpe-geomembrane',
-      '/pit-pond-liner',
-      '/geomembrane-installation',
-      '/guides/nonwoven-geotextile-in-civil-engineering',
+      '/products/nonwoven-geotextile',
+      '/products/hdpe-geomembrane',
+      '/products/pit-liner',
+      '/services/geomembrane-installation',
       '/guides/geotextile-drainage-filtration-separation',
     ],
   },
+
+  // 7. /products/nonwoven-geotextile
   {
-    path: '/geomembrane-installation',
-    navLabel: 'Geomembrane Installation',
-    title: 'Geomembrane Installation & Poly Lock Pakistan | Enviro Engineers',
+    path: '/products/nonwoven-geotextile',
+    navLabel: 'Nonwoven Geotextile',
+    pageKind: 'product',
+    title: 'Nonwoven Geotextile Suppliers Pakistan | Enviro Engineers',
     description:
-      'Professional geomembrane installation, hot-wedge thermal welding, extrusion sealing, and seam pressure testing across Pakistan by ENVIRO ENGINEERS.',
+      'Needle-punched nonwoven geotextile fabric from ENVIRO ENGINEERS in Pakistan for geomembrane puncture cushioning, French drains, filtration & soil separation.',
     keywords:
-      'Geomembrane Installation, Geomembrane Installer, Geomembrane Installation Services, HDPE Geomembrane Installation, Geomembrane Lining, Pond Liner Installation, Reservoir Lining, Canal Lining, Waterproofing Membrane Installation',
-    h1: 'Geomembrane Installation, Thermal Welding & Lining Services in Pakistan',
-    eyebrow: 'Field Engineering Execution · Subgrade to Commissioning QA',
+      'Nonwoven Geotextile, Non-Woven Geotextile Pakistan, Needle Punched Geotextile, Nonwoven Geotextile Suppliers Lahore, Liner Protection Geotextile',
+    h1: 'Needle-Punched Nonwoven Geotextile Protection & Filtration Systems',
+    eyebrow: 'Puncture Cushioning & Filtration · Needle-Punched Felt',
     heroSummary:
-      'Trained field installation teams from ENVIRO ENGINEERS delivering subgrade conditioning, panel layout, dual-track hot-wedge thermal welding, Poly Lock concrete tie-ins, and seam testing across Pakistan.',
-    heroImage: MEDIA_REGISTRY.images.thermalWeldingCrew,
-    heroImageAlt: 'ENVIRO ENGINEERS installation crew performing automated hot-wedge welding on HDPE liner',
-    serviceType: 'Geomembrane Installation and Seam Welding Services',
-    primaryCtaTopic: 'Geomembrane Installation Services Quote',
+      'High-loft needle-punched nonwoven geotextile fabrics supplied across Pakistan by ENVIRO ENGINEERS to shield HDPE, LLDPE, and PVC geomembranes from rock puncture, filter subsurface water cleanly, and protect drainage structures.',
+    heroImage: MEDIA_REGISTRY.images.geotextileLayering,
+    heroImageAlt: 'White needle-punched nonwoven geotextile cushion placed beneath black HDPE geomembrane on slope',
+    serviceType: 'Nonwoven Geotextile Supply and Cushion Integration',
+    primaryCtaTopic: 'Nonwoven Geotextile Cushioning & GSM Quote',
+    productSchemaMeta: {
+      name: 'Needle-Punched Nonwoven Geotextile Fabric',
+      category: 'Geosynthetics / Nonwoven Cushion & Filtration Fabrics',
+      material: 'Needle-Punched Polypropylene / Polyester Nonwoven Fiber',
+    },
+    keyCharacteristics: [
+      'Dense mechanically needle-punched fiber matrix engineered to absorb sharp stone indentation loads.',
+      'High multi-directional permittivity prevents pore-pressure buildup behind retaining walls and under liners.',
+      'Captures fine migrating silt particles while letting clean groundwater pass into perforated drain pipes.',
+      'Enhances interface friction along embankments when paired with textured geomembranes.',
+      'Conformable felt drape adapts cleanly over uneven rock-cut trenches and reservoir floor transitions.',
+    ],
+    benefits: [
+      'Extends geomembrane service life dramatically on Potohar, Balochistan, and gravel-rich subgrades.',
+      'Allows safer placement of protective soil or stone riprap over buried geomembrane liners.',
+      'Prevents costly blockage in French drains, landfill leachate headers, and basement perimeter drains.',
+      'Reduces subgrade hand-screening effort where fine bedding sand is scarce or expensive.',
+    ],
+    limitationsAndSelection: [
+      'Cannot remain exposed permanently to direct solar UV radiation—must be covered by liner, soil, or ballast promptly.',
+      'Not designed to hold back liquid by itself; always pair with an impermeable geomembrane when waterproofing.',
+      'Heavy angular rock or high water head requires selecting sufficient GSM mass confirmed via site engineering review.',
+      'Verify roll dimensions, GSM options, and stock availability with our Lahore engineering desk prior to scheduling site work.',
+    ],
+    comparisonTable: {
+      heading: 'Unprotected Geomembrane vs. Nonwoven Geotextile Composite System',
+      summary:
+        'Why adding a needle-punched nonwoven geotextile cushion prevents hidden puncture leaks on coarse or stony sites.',
+      leftLabel: 'With Nonwoven Geotextile Cushion',
+      rightLabel: 'Geomembrane Directly on Rough Soil',
+      rows: [
+        {
+          aspect: 'Stone & Gravel Puncture Risk',
+          left: 'Fiber loft distributes point loads across a wider zone.',
+          right: 'Water weight concentrates stress over sharp aggregate tips.',
+        },
+        {
+          aspect: 'Sub-Liner Gas & Water Relief',
+          left: 'Lateral permeability vents trapped air and groundwater seepage.',
+          right: 'Trapped groundwater or gas can lift and stress the liner.',
+        },
+        {
+          aspect: 'Backfill & Ballast Safety',
+          left: 'Over-liner geotextile protects sheet during stone/soil covering.',
+          right: 'High risk of equipment or aggregate tearing during backfilling.',
+        },
+        {
+          aspect: 'Slope Interface Friction',
+          left: 'Improves mechanical grip under textured containment sheets.',
+          right: 'Relies solely on smooth soil-to-sheet contact.',
+        },
+      ],
+    },
+    specNote:
+      'Specific GSM weights, puncture-resistance datasheet values, and roll dimensions are matched to your site aggregate and hydrostatic depth upon inquiry with our Lahore office.',
     sections: [
       {
-        heading: 'Our Structured Field Installation Workflow',
+        heading: 'Why Needle-Punched Nonwoven Geotextile Protects Containment Liners',
         paragraphs: [
-          'A geomembrane barrier is only as dependable as its subgrade preparation, seam welding discipline, and concrete transitions. ENVIRO ENGINEERS executes every reservoir, canal, lagoon, and waterproofing project through repeatable engineering quality steps.',
-        ],
-        bullets: [
-          '1. Subgrade Conditioning & Anchor Trenching: Clearing sharp stones/roots, compacting side slopes, and excavating perimeter crest anchor trenches.',
-          '2. Geotextile Underlayment: Deploying needle-punched nonwoven geotextile cushion layers where soil angularity requires protection.',
-          '3. Disciplined Panel Layout & Ballasting: Unrolling HDPE/LLDPE/PVC sheets with minimized T-seams and clean overlaps secured against wind.',
-          '4. Automated Dual-Track Hot-Wedge Welding: Thermally fusing primary overlaps while forming a central test channel between dual weld tracks.',
-          '5. Extrusion Fillet Detailing & Poly Lock Tie-Ins: Fabricating pipe boots and welding liners flush onto cast-in-place HDPE Poly Lock strips on concrete headwalls.',
-          '6. Non-Destructive Seam Verification: Performing calibrated air-channel pressure tests and vacuum-box checks prior to water filling.',
+          'When a water reservoir or industrial lagoon fills to several meters of depth, thousands of kilograms per square meter press the geomembrane tightly against the earth beneath it. Even tiny angular stones left in a compacted subgrade can slowly indent or puncture an unshielded liner.',
+          'Placing a needle-punched nonwoven geotextile layer underneath the geomembrane introduces a compressible protective buffer that cushions aggregate peaks, improves slope traction, and relieves minor trapped soil gas or moisture.',
         ],
       },
       {
-        heading: 'Preventing Leaks at Critical Transitions',
+        heading: 'Drainage, Filtration & Infrastructure Applications',
         paragraphs: [
-          'Most reservoir and canal leaks start around concrete intake gates, pump suction pipes, and sharp corners rather than flat liner panels. Our field crews detail custom HDPE pipe boots, extrusion-welded patches, and Poly Lock concrete embeds so the entire basin acts as a single watertight envelope.',
+          'Beyond containment protection, nonwoven geotextiles are vital across civil drainage and embankment works throughout Pakistan.',
+        ],
+        bullets: [
+          'Under-liner and over-liner cushioning for ponds, landfills, canals, and evaporation cells.',
+          'Subsurface French drain gravel wraps around basements, sports fields, and highways.',
+          'Filter fabric layers behind stone gabions, canal riprap, and concrete retaining walls.',
+          'Curing and separation layers beneath protection screeds on waterproofed podium slabs.',
+        ],
+      },
+      {
+        heading: 'Coordinated Supply With Geomembranes Across Pakistan',
+        paragraphs: [
+          'Ordering nonwoven geotextile alongside your HDPE, LLDPE, or PVC geomembrane from ENVIRO ENGINEERS ensures matched panel widths, synchronized delivery to site, and clean installation sequencing.',
         ],
       },
     ],
     pakistanServiceRegions: [
       {
-        city: 'Lahore & All Punjab Districts',
+        city: 'Islamabad, Rawalpindi, Chakwal & Potohar',
         context:
-          'Mobilization of welding technicians, calibrated wedge welders, extrusion guns, and seam test rigs from our Lahore engineering base.',
+          'Essential puncture-protection rolls for stony and fractured rock subgrades in barani dams and basements.',
       },
       {
-        city: 'Multan, Bahawalpur, Faisalabad & Sargodha',
+        city: 'Lahore, Faisalabad & Multan',
         context:
-          'Turnkey pond lining, irrigation canal lining, and industrial effluent lagoon installation.',
+          'Industrial lagoon composite cushions, highway drainage filters, and commercial basement protection layers.',
       },
       {
-        city: 'Islamabad, Rawalpindi, Karachi & Nationwide',
+        city: 'Karachi, Peshawar & Quetta',
         context:
-          'Scheduled field crew deployment for commercial waterproofing, bulk reservoirs, and industrial containment facilities across Pakistan.',
+          'Nationwide roll dispatch for infrastructure drains, coastal riprap filters, and environmental cells.',
       },
     ],
     faqs: [
       {
-        question: 'Do you handle both material supply and full installation?',
+        question: 'When is nonwoven geotextile mandatory beneath an HDPE pond liner?',
         answer:
-          'Yes. Clients can book a complete supply-and-installation package with ENVIRO ENGINEERS, or request field welding and seam testing support for site-supplied geomembrane projects.',
+          'Whenever the excavated soil contains angular gravel, rocky strata, brickbats, or coarse clods—or when heavy protective soil or rock cover will be placed on top of the liner.',
       },
       {
-        question: 'How are field seams checked before filling a pond or reservoir?',
+        question: 'Should nonwoven geotextile seams be welded like HDPE?',
         answer:
-          'Dual-track hot-wedge seams are checked via calibrated air-channel pressure testing, while extrusion-welded details, T-seams, and pipe boots undergo vacuum-box or spark inspection.',
+          'No. Because nonwoven geotextile is a permeable felt rather than a watertight sheet, panels are overlapped and either sewn with portable sewing machines or spot-tacked using hot-air tools.',
+      },
+      {
+        question: 'What GSM grade of nonwoven geotextile should I order?',
+        answer:
+          'Required GSM depends on aggregate sharpness, basin water depth, and whether the fabric sits below or above the liner. Contact ENVIRO ENGINEERS with soil photos or project specs for an accurate recommendation.',
       },
     ],
     relatedPaths: [
-      '/hdpe-geomembrane',
-      '/pit-pond-liner',
-      '/geotextile',
+      '/products/geotextile',
+      '/products/hdpe-geomembrane',
+      '/products/pit-liner',
+      '/services/geomembrane-installation',
+      '/guides/nonwoven-geotextile-in-civil-engineering',
+    ],
+  },
+
+  // 8. /hdpe-geomembrane-suppliers-pakistan (HIGH-PRIORITY COMMERCIAL PAGE)
+  {
+    path: '/hdpe-geomembrane-suppliers-pakistan',
+    navLabel: 'HDPE Geomembrane Suppliers Pakistan',
+    pageKind: 'supplier-hub',
+    title: 'HDPE Geomembrane Suppliers in Pakistan | Enviro Engineers',
+    description:
+      'Source quality HDPE geomembrane rolls in Pakistan from ENVIRO ENGINEERS Lahore. Supply & field installation for farms, reservoirs, canals & industry.',
+    keywords:
+      'HDPE Geomembrane Suppliers in Pakistan, Geomembrane Supplier Pakistan, HDPE Liner Price in Pakistan, HDPE Sheet Supplier Lahore, Buy HDPE Geomembrane Pakistan',
+    h1: 'HDPE Geomembrane Suppliers in Pakistan — Supply & Turnkey Installation',
+    eyebrow: 'Pakistan Supply Hub · Lahore Headquarters & Nationwide Dispatch',
+    heroSummary:
+      'ENVIRO ENGINEERS, headquartered at Zainab Tower, Model Town Link Road, Lahore, is a dedicated geomembrane and geosynthetics supplier and installation contractor serving farms, industries, civil contractors, and water projects across Pakistan.',
+    heroImage: MEDIA_REGISTRY.images.geomembraneRollsYard,
+    heroImageAlt: 'Industrial black HDPE geomembrane rolls staged for dispatch across Pakistan by ENVIRO ENGINEERS',
+    serviceType: 'HDPE Geomembrane Supply and Project Procurement in Pakistan',
+    primaryCtaTopic: 'Bulk or Project HDPE Geomembrane Supplier Quote',
+    productSchemaMeta: {
+      name: 'HDPE Geomembrane Rolls & Containment Supply Packages',
+      category: 'Commercial Geosynthetics Supply / HDPE Geomembranes Pakistan',
+      material: 'High-Density Polyethylene (HDPE) & Supporting Geosynthetics',
+    },
+    keyCharacteristics: [
+      'Verified business headquarters in Lahore with direct engineering desk support (+92 300 4864923 / +92 347 4572062).',
+      'Flexible procurement: order material-only HDPE rolls or a unified supply + thermal installation package.',
+      'Complete containment ecosystem supplied together: HDPE, LLDPE, PVC, nonwoven geotextile, and Poly Lock embeds.',
+      'Bespoke area estimation including embankment slope run-out and perimeter anchor trench allowances.',
+      'Nationwide dispatch logistics supporting Punjab, Sindh, Khyber Pakhtunkhwa, Islamabad, and Balochistan sites.',
+    ],
+    benefits: [
+      'Avoid mismatches between unverified thin sheets and demanding UV or chemical site conditions.',
+      'Single accountable partner from material selection through field hot-wedge welding and seam testing.',
+      'Clear project-matched quotations covering smooth or textured HDPE and companion geotextile.',
+      'Bilingual English and Urdu support for both village landowners and corporate procurement teams.',
+    ],
+    limitationsAndSelection: [
+      'ENVIRO ENGINEERS operates as an engineering supplier and installation specialist—not a resin manufacturer—so verified datasheets, thickness options, and roll availability are confirmed per inquiry.',
+      'Low-cost recycled or non-UV-stabilized plastic sheets often crack rapidly in Pakistani summer sun; insist on UV-stabilized engineering geomembranes.',
+      'Material-only buyers without qualified hot-wedge welding teams should pair supply with professional geomembrane installation.',
+      'Site access, unloading equipment, and subgrade readiness should be confirmed ahead of roll dispatch.',
+    ],
+    comparisonTable: {
+      heading: 'Supply-Only Rolls vs. Turnkey Supply & Installation Package',
+      summary:
+        'Procurement flexibility matched to whether your site already has certified welding technicians or needs full execution.',
+      leftLabel: 'Material-Only Roll Supply',
+      rightLabel: 'Turnkey Supply & Installation',
+      rows: [
+        {
+          aspect: 'Who It Suits Best',
+          left: 'Civil contractors with trained welding crews and calibrated gear.',
+          right: 'Farmers, orchards, factories & builders needing end-to-end work.',
+        },
+        {
+          aspect: 'Included Scope',
+          left: 'HDPE/LLDPE/PVC rolls, geotextile & Poly Lock dispatched to site.',
+          right: 'Material supply + subgrade review + hot-wedge welding + QA testing.',
+        },
+        {
+          aspect: 'Quality Verification',
+          left: 'Material specifications & roll documentation at dispatch.',
+          right: 'Full shift trial welds, air-channel pressure & vacuum-box checks.',
+        },
+        {
+          aspect: 'Single-Point Responsibility',
+          left: 'Buyer manages site placement, overlaps & field seaming.',
+          right: 'ENVIRO ENGINEERS oversees material performance & weld integrity.',
+        },
+      ],
+    },
+    specNote:
+      'Current roll availability, thickness grades, import/dispatch lead times, and project pricing are confirmed directly with our Lahore procurement desk upon receiving your site dimensions and city.',
+    sections: [
+      {
+        heading: 'How to Evaluate HDPE Geomembrane Suppliers in Pakistan',
+        paragraphs: [
+          'When sourcing HDPE geomembrane in Pakistan, buyers frequently encounter generic agricultural polythene films marketed alongside genuine engineering geomembranes. Choosing purely on lowest per-square-foot quote risks rapid UV cracking, brittle seam splits, and expensive pond drainage failures.',
+          'Reliable geomembrane suppliers verify polymer UV stabilization, surface finish (smooth vs. textured for steep slopes), accurate roll area calculations including anchor trenches, and compatibility with hot-wedge thermal welding.',
+        ],
+      },
+      {
+        heading: 'What ENVIRO ENGINEERS Supplies From One Engineering Desk',
+        paragraphs: [
+          'Instead of coordinating separate vendors for liners, cushions, and concrete anchors, procurement managers and farm owners can source every component of the containment stack together:',
+        ],
+        bullets: [
+          'HDPE and flexible LLDPE geomembrane sheets for exposed reservoirs, ponds, canals, and lagoons.',
+          'Pliable PVC waterproofing membranes for underground concrete tanks, basements, and tunnels.',
+          'Needle-punched nonwoven and woven geotextile fabrics for stone-puncture cushioning and drainage.',
+          'Cast-in-place HDPE Poly Lock strips for watertight concrete headwall and sump tie-ins.',
+        ],
+      },
+      {
+        heading: 'Fast Project Quotations — What Details Speed Up Pricing',
+        paragraphs: [
+          'Send a quick WhatsApp message (+92 300 4864923) or email (engramajeed@yahoo.com / majeedasho@gmail.com) with your basin length, width, depth, city/village, and whether installation is required so our engineers can calculate roll quantities and prepare a clear estimate.',
+        ],
+      },
+    ],
+    pakistanServiceRegions: [
+      {
+        city: 'Lahore (Head Office & Central Dispatch)',
+        context:
+          'Office #MB 80, Zainab Tower, Model Town Link Road — walk-in consultations by appointment and rapid Punjab dispatch.',
+      },
+      {
+        city: 'Karachi & Sindh Industrial Zones',
+        context:
+          'Industrial effluent lagoons, brine ponds, coastal containment, and aquaculture liners.',
+      },
+      {
+        city: 'Islamabad & Rawalpindi',
+        context:
+          'Commercial waterproofing, Potohar rainwater reservoirs, and institutional storage projects.',
+      },
+      {
+        city: 'Multan, Bahawalpur, Faisalabad & Sargodha',
+        context:
+          'Agricultural water storage ponds, orchard reservoirs, and textile wastewater basins.',
+      },
+      {
+        city: 'Peshawar & Quetta',
+        context:
+          'High-elevation water conservation basins, check dams, and civil containment dispatches.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Where is ENVIRO ENGINEERS located in Pakistan?',
+        answer:
+          'Our office is located at Office #MB 80, Zainab Tower, Model Town Link Road, Lahore, Pakistan, serving buyers and project sites nationwide.',
+      },
+      {
+        question: 'Do you supply both small farm pond orders and bulk industrial roll quantities?',
+        answer:
+          'Yes. We support single-farm agricultural ponds, orchard reserves, and large municipal or industrial containment packages across Pakistan.',
+      },
+      {
+        question: 'Can you deliver geomembrane rolls outside Lahore?',
+        answer:
+          'Yes. We coordinate freight dispatch and field crew mobilization to Karachi, Islamabad, Rawalpindi, Multan, Faisalabad, Sargodha, Bahawalpur, Peshawar, Quetta, and rural districts nationwide.',
+      },
+      {
+        question: 'Can we confirm stock status and roll dimensions before placing an order?',
+        answer:
+          'Yes. Contact our Lahore engineering desk via WhatsApp or email with your required material and area so we can confirm current roll availability, thickness specifications, and dispatch schedule.',
+      },
+    ],
+    relatedPaths: [
+      '/products/hdpe-geomembrane',
+      '/solutions/hdpe-waterproof-geomembrane',
+      '/products/pit-liner',
+      '/products/nonwoven-geotextile',
+      '/services/geomembrane-installation',
+      '/services/geomembrane-installer',
+      '/guides/geomembrane-materials-faq',
+    ],
+  },
+
+  // 9. /services/geomembrane-installation
+  {
+    path: '/services/geomembrane-installation',
+    navLabel: 'Geomembrane Installation',
+    pageKind: 'service',
+    title: 'Geomembrane Installation Services Pakistan | Enviro Engineers',
+    description:
+      'Professional geomembrane installation across Pakistan by ENVIRO ENGINEERS: subgrade prep, hot-wedge welding, Poly Lock embeds & air-pressure QA testing.',
+    keywords:
+      'Geomembrane Installation, HDPE Geomembrane Installation Pakistan, Thermal Seam Welding, Poly Lock Installation Lahore, Pond Liner Installation',
+    h1: 'Geomembrane Installation, Thermal Welding & QA Testing in Pakistan',
+    eyebrow: 'Field Engineering Execution · Subgrade Acceptance to Commissioning',
+    heroSummary:
+      'End-to-end geomembrane installation services delivered across Pakistan by ENVIRO ENGINEERS—covering earthwork subgrade inspection, geotextile placement, dual-track hot-wedge welding, extrusion detailing, Poly Lock tie-ins, and non-destructive seam testing.',
+    heroImage: MEDIA_REGISTRY.images.thermalWeldingCrew,
+    heroImageAlt: 'Field technicians operating automated hot-wedge welding equipment on HDPE geomembrane',
+    serviceType: 'Geomembrane Installation and Seam Quality Assurance',
+    primaryCtaTopic: 'Geomembrane Installation Service Quote',
+    keyCharacteristics: [
+      'Structured 6-step field sequence from compacted subgrade acceptance to pre-filling seam verification.',
+      'Automated dual-track hot-wedge thermal welding creating a continuous pressurized test channel.',
+      'Extrusion fillet welding for custom pipe penetration boots, T-seams, sumps, and patches.',
+      'Cast-in-place HDPE Poly Lock concrete headwall transitions eliminating leaky mechanical joints.',
+      'Calibrated air-channel pressure testing and vacuum-box inspection prior to reservoir filling.',
+    ],
+    benefits: [
+      'Minimizes transverse T-seams on steep side slopes through disciplined panel layout planning.',
+      'Prevents premature liner uplift through proper crest anchor trench depth and timely backfilling.',
+      'Catching potential seam defects before water filling avoids costly basin draining and rework.',
+      'Single-team coordination covers geotextile cushioning, liner welding, and concrete embeds together.',
+    ],
+    limitationsAndSelection: [
+      'Hot-wedge and extrusion thermal welding require clean, dry overlap zones—rain, mud, high dust winds, or standing water pause welding until surfaces are dried and cleaned.',
+      'Civil excavation, slope compaction, and anchor trench digging must be completed properly ahead of crew mobilization.',
+      'Cast-in-place Poly Lock strips should be fastened to concrete formwork before pouring headwalls or intake culverts.',
+      'Site crew schedules, generator/power access, and travel logistics are confirmed prior to mobilization.',
+    ],
+    comparisonTable: {
+      heading: 'Dual-Track Hot-Wedge Welding vs. Extrusion Fillet Welding',
+      summary:
+        'Each thermal welding method plays a specific role during professional geomembrane installation.',
+      leftLabel: 'Dual-Track Hot-Wedge Welding',
+      rightLabel: 'Extrusion Fillet Welding',
+      rows: [
+        {
+          aspect: 'Primary Field Role',
+          left: 'Long primary straight seams between adjacent liner panels.',
+          right: 'Pipe boots, patches, T-seams, corners & Poly Lock tie-ins.',
+        },
+        {
+          aspect: 'How Fusion Happens',
+          left: 'Heated copper wedge melts overlapping sheets pressed by rollers.',
+          right: 'Extruded molten polyethylene bead bonds prepared beveled overlap.',
+        },
+        {
+          aspect: 'Built-In QA Test Method',
+          left: 'Central air channel tested by calibrated air-pressure gauge.',
+          right: 'Vacuum-box soap bubble test or spark inspection on conductive edges.',
+        },
+        {
+          aspect: 'Production Speed',
+          left: 'High-speed continuous automated tracking across floors & slopes.',
+          right: 'Precision manual detailing around complex structures.',
+        },
+      ],
+    },
+    specNote:
+      'Installation timelines, crew mobilization, and site preparation checklists are tailored to basin footprint, slope geometry, and project location across Pakistan.',
+    sections: [
+      {
+        heading: 'Six-Step Geomembrane Installation Methodology',
+        paragraphs: [
+          'Even premium HDPE or LLDPE sheets fail prematurely if welded over sharp stones or left poorly anchored against wind. ENVIRO ENGINEERS executes every containment lining site through clear engineering controls.',
+        ],
+        bullets: [
+          '1. Subgrade Conditioning & Anchor Trenching: Verify smooth, stone-free compacted slopes and perimeter crest anchor trenches.',
+          '2. Geotextile Cushion Placement: Unroll and join needle-punched nonwoven geotextile where coarse subgrades require protection.',
+          '3. Disciplined Panel Deployment: Align sheets parallel to slopes to limit horizontal T-seams and ballast edges against wind.',
+          '4. Trial Welds & Hot-Wedge Seaming: Calibrate welder temperature and speed on test strips before welding primary overlaps.',
+          '5. Extrusion Detailing & Poly Lock Sealing: Weld pipe boots, corner gussets, and concrete headwall embeds watertight.',
+          '6. Non-Destructive QA & Backfilling: Pressure-test wedge seams, vacuum-check extrusion joints, and backfill anchor trenches cleanly.',
+        ],
+      },
+      {
+        heading: 'Sealing Critical Concrete & Pipe Penetrations',
+        paragraphs: [
+          'Most leaks in ponds, canals, and effluent lagoons start around concrete sluice gates, pump suction lines, or valve chambers. Using cast-in-place HDPE Poly Lock profiles and custom extrusion-welded pipe boots locks the flexible sheet permanently to rigid civil structures.',
+        ],
+      },
+    ],
+    pakistanServiceRegions: [
+      {
+        city: 'Lahore & Central Punjab',
+        context:
+          'Rapid field team mobilization with calibrated hot-wedge welders, extrusion guns, and seam test rigs.',
+      },
+      {
+        city: 'Multan, Bahawalpur, Faisalabad & Sargodha',
+        context:
+          'Turnkey farm pond lining, irrigation canal lining, and industrial effluent lagoon installation.',
+      },
+      {
+        city: 'Islamabad, Rawalpindi, Karachi, Peshawar & Quetta',
+        context:
+          'Scheduled nationwide installation teams for reservoirs, basements, and environmental containment.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can you install geomembrane supplied by our contractor, or supply + install together?',
+        answer:
+          'We offer complete supply-and-installation packages as our primary turnkey option, and we can also evaluate site-supplied welding and seam QA support subject to material compatibility review.',
+      },
+      {
+        question: 'How long does a typical farm pond geomembrane installation take?',
+        answer:
+          'Installation duration depends on total lined square area, weather conditions, subgrade readiness, and the number of pipe penetrations or concrete transitions. Share dimensions for an accurate schedule.',
+      },
+      {
+        question: 'What quality tests do you run before filling a lined reservoir?',
+        answer:
+          'We verify trial welds at shift start, run calibrated air-channel pressure checks across dual-track hot-wedge seams, and inspect extrusion welds with vacuum-box or visual testing.',
+      },
+    ],
+    relatedPaths: [
+      '/services/geomembrane-installer',
+      '/products/hdpe-geomembrane',
+      '/solutions/hdpe-waterproof-geomembrane',
+      '/products/pit-liner',
+      '/products/nonwoven-geotextile',
       '/guides/geomembrane-installation-planning-qa',
-      '/guides/geomembrane-lining-for-water-reservoirs',
+    ],
+  },
+
+  // 10. /services/geomembrane-installer
+  {
+    path: '/services/geomembrane-installer',
+    navLabel: 'Geomembrane Installer',
+    pageKind: 'service',
+    title: 'Qualified Geomembrane Installer Pakistan | Enviro Engineers',
+    description:
+      'Hire experienced geomembrane installers in Pakistan from ENVIRO ENGINEERS for pond lining, canal seepage control, industrial lagoons & QA seam welding.',
+    keywords:
+      'Geomembrane Installer, Geomembrane Installer Pakistan, HDPE Liner Installer Lahore, Pond Liner Installer, Qualified Geomembrane Contractor',
+    h1: 'Qualified Geomembrane Installers & Welding Specialists in Pakistan',
+    eyebrow: 'Certified Field Crew · Specialized Welding & Seepage Control',
+    heroSummary:
+      'Choosing a skilled geomembrane installer protects your investment. ENVIRO ENGINEERS deploys experienced field technicians equipped with automated hot-wedge welders, extrusion guns, and pressure-testing gear for reliable containment across Pakistan.',
+    heroImage: MEDIA_REGISTRY.images.leakageTestingQa,
+    heroImageAlt: 'ENVIRO ENGINEERS geomembrane installer performing air-pressure seam integrity check',
+    serviceType: 'Qualified Geomembrane Installer Services',
+    primaryCtaTopic: 'Book a Geomembrane Installer Team',
+    keyCharacteristics: [
+      'Dedicated field technicians trained in HDPE, LLDPE, and PVC seaming workflows and transition detailing.',
+      'Calibrated automated hot-wedge welders and handheld extrusion welders suited for thin and heavy sheets.',
+      'Systematic air-channel pressure gauges and vacuum-box equipment mobilized directly to project sites.',
+      'Practical troubleshooting for rural farm ponds, Potohar rocky slopes, concrete headwalls, and industrial lagoons.',
+      'Direct supervision coordination from our Lahore engineering office before and during mobilization.',
+    ],
+    benefits: [
+      'Prevents costly seam splits caused by overheating, cold welds, or dusty sheet overlaps.',
+      'Eliminates leakage around submerged pump suction pipes, spillways, and concrete valve chambers.',
+      'Optimizes panel cutting and overlap layout to minimize off-cut sheet waste.',
+      'Provides pre-mobilization site readiness advice so earthwork crews prepare trenches correctly the first time.',
+    ],
+    limitationsAndSelection: [
+      'Do not attempt permanent HDPE liner joining with glues, adhesive tapes, or open-flame torches—true HDPE bonds require calibrated thermal fusion.',
+      'Installers require stable, dry weather windows and cleared/compacted slopes to achieve reliable weld strength.',
+      'Subgrade earthmoving machinery, anchor trench excavation, and crane/labor support for heavy roll handling are coordinated ahead of crew arrival.',
+      'Installation-only inquiries require verification of roll polymer type, condition, and clean overlap edges.',
+    ],
+    comparisonTable: {
+      heading: 'Specialist Geomembrane Installer vs. General Unskilled Labor',
+      summary:
+        'Why specialized thermal welding equipment and trained installers govern long-term waterproof performance.',
+      leftLabel: 'Specialist Geomembrane Installer',
+      rightLabel: 'Unskilled Labor / Improvised Gluing',
+      rows: [
+        {
+          aspect: 'Seam Joining Method',
+          left: 'Calibrated dual-track hot-wedge & extrusion fusion.',
+          right: 'Improvised adhesives, torches, or unbonded overlaps that leak.',
+        },
+        {
+          aspect: 'Leak Testing Before Filling',
+          left: 'Air-channel pressure & vacuum-box QA across field joints.',
+          right: 'No pressure verification; leaks appear only after filling.',
+        },
+        {
+          aspect: 'Pipe & Concrete Detailing',
+          left: 'Custom HDPE pipe boots & Poly Lock concrete tie-ins.',
+          right: 'Cut holes around pipes causing chronic subsurface washout.',
+        },
+        {
+          aspect: 'Material Waste Control',
+          left: 'Engineered panel layout cuts waste and horizontal T-seams.',
+          right: 'Ad-hoc cutting creates excess scraps and weak joints.',
+        },
+      ],
+    },
+    specNote:
+      'Crew availability, site readiness checklists, and combined supply-plus-installer pricing are confirmed by phone or WhatsApp with our Lahore operations desk.',
+    sections: [
+      {
+        heading: 'Why Geomembrane Installer Skill Matters as Much as the Liner Sheet',
+        paragraphs: [
+          'A geomembrane arrives on site as individual rolls; it only becomes a single watertight reservoir or lagoon after dozens of meters of field seams are welded and detailed around structures. Improper welding temperatures burn polymer strength or create cold bonds that separate under water pressure and seasonal expansion.',
+          'ENVIRO ENGINEERS pairs reliable geomembrane material supply with trained installers who understand Pakistani soil realities—from sandy Multan farm basins to stony Potohar check dams and concrete industrial sumps.',
+        ],
+      },
+      {
+        heading: 'Site Readiness Checklist Before Our Installers Arrive',
+        paragraphs: [
+          'Preparing the civil excavation cleanly keeps installation fast and economical when our team arrives on site.',
+        ],
+        bullets: [
+          'Finish slope grading and compact earthen surfaces smooth, removing sharp rocks, roots, and debris.',
+          'Excavate the perimeter crest anchor trench cleanly around the top berm according to our layout guidance.',
+          'Ensure concrete intake structures have cast-in-place Poly Lock strips or smooth termination surfaces ready.',
+          'Keep the basin floor dewatered and clear of standing mud prior to panel deployment.',
+        ],
+      },
+      {
+        heading: 'Serving Contractors, Farms & Industrial Facilities Nationwide',
+        paragraphs: [
+          'Whether you are a citrus orchard owner lining a single solar-pumped storage pit or an EPC contractor executing multi-acre wastewater lagoons, contact our Lahore office to book material supply and our field installation crew together.',
+        ],
+      },
+    ],
+    pakistanServiceRegions: [
+      {
+        city: 'Lahore, Sheikhupura & Kasur',
+        context:
+          'Fastest dispatch of installation technicians from our Model Town Link Road headquarters.',
+      },
+      {
+        city: 'Multan, Sargodha, Bahawalpur & Faisalabad',
+        context:
+          'Experienced farm pond, fish farm, canal, and factory effluent liner installers.',
+      },
+      {
+        city: 'Islamabad, Rawalpindi, Karachi, Peshawar & Quetta',
+        context:
+          'Mobile crew deployment across provinces for reservoirs, basements, and civil infrastructure.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can I book ENVIRO ENGINEERS solely as a geomembrane installer?',
+        answer:
+          'Our preferred model is complete supply-and-installation for full quality control, though we also support installation-only contracts once the existing material type and site readiness are verified.',
+      },
+      {
+        question: 'Do your installers bring their own hot-wedge and extrusion welding machines?',
+        answer:
+          'Yes. Our field teams mobilize with automated hot-wedge welders, extrusion welders, hot-air tools, and seam air-pressure / vacuum testing instruments.',
+      },
+      {
+        question: 'How soon should I contact an installer before excavating a pond?',
+        answer:
+          'Contact us before excavation begins so we can review safe side-slope gradients, anchor trench dimensions, and pipe routing to avoid costly earthwork rework.',
+      },
+    ],
+    relatedPaths: [
+      '/services/geomembrane-installation',
+      '/hdpe-geomembrane-suppliers-pakistan',
+      '/products/hdpe-geomembrane',
+      '/products/pit-liner',
+      '/solutions/pvc-waterproofing-membrane',
+      '/guides/geomembrane-installation-planning-qa',
     ],
   },
 ];
@@ -529,7 +1589,7 @@ export const GUIDE_ARTICLES: GuideArticleData[] = [
       'Dual-track thermal welding enables pressure testing of field seams before water filling.',
       'Smooth and slope-textured finishes match flat floors and inclined embankments.',
     ],
-    relatedServicePath: '/hdpe-geomembrane',
+    relatedServicePath: '/products/hdpe-geomembrane',
     relatedServiceLabel: 'Explore HDPE Geomembrane Supply & Specs',
   },
   {
@@ -571,7 +1631,7 @@ export const GUIDE_ARTICLES: GuideArticleData[] = [
       'Use pliable PVC for concrete basements, underground tanks, and covered civil works.',
       'Consider LLDPE when differential soil settlement or contoured slopes are expected.',
     ],
-    relatedServicePath: '/pvc-geomembrane',
+    relatedServicePath: '/products/pvc-geomembrane',
     relatedServiceLabel: 'Compare PVC & HDPE Containment Systems',
   },
   {
@@ -607,7 +1667,7 @@ export const GUIDE_ARTICLES: GuideArticleData[] = [
       'Always factor perimeter anchor trench run-out into sheet area calculations.',
       'Use welded pipe boots wherever pump suction or inlet pipes cross the liner.',
     ],
-    relatedServicePath: '/pit-pond-liner',
+    relatedServicePath: '/products/pit-liner',
     relatedServiceLabel: 'Explore Pit Liner & Pond Liner Solutions',
   },
   {
@@ -643,7 +1703,7 @@ export const GUIDE_ARTICLES: GuideArticleData[] = [
       'Concrete headwalls and culverts require mechanical Poly Lock transitions.',
       'Consistent anchor trench backfilling secures slopes against wind uplift.',
     ],
-    relatedServicePath: '/geomembrane-installation',
+    relatedServicePath: '/services/geomembrane-installation',
     relatedServiceLabel: 'View Reservoir & Canal Installation Services',
   },
   {
@@ -679,7 +1739,7 @@ export const GUIDE_ARTICLES: GuideArticleData[] = [
       'Continuous overlap and sewing/tacking prevents gaps during liner unrolling.',
       'Covering geotextile promptly protects polymer fibers from UV exposure.',
     ],
-    relatedServicePath: '/geotextile',
+    relatedServicePath: '/products/nonwoven-geotextile',
     relatedServiceLabel: 'Explore Nonwoven Geotextile Specifications',
   },
   {
@@ -715,7 +1775,7 @@ export const GUIDE_ARTICLES: GuideArticleData[] = [
       'Minimize horizontal T-seams on steep slopes through smart panel layout.',
       'Document seam tests prior to backfilling anchor trenches or filling the basin.',
     ],
-    relatedServicePath: '/geomembrane-installation',
+    relatedServicePath: '/services/geomembrane-installation',
     relatedServiceLabel: 'Request Geomembrane Installation Support',
   },
   {
@@ -751,7 +1811,7 @@ export const GUIDE_ARTICLES: GuideArticleData[] = [
       'Overlap seams generously inside drainage trenches to prevent soil intrusion.',
       'Combine geotextile relief layers with geomembranes in high-water-table zones.',
     ],
-    relatedServicePath: '/geotextile',
+    relatedServicePath: '/products/geotextile',
     relatedServiceLabel: 'View Geotextile Fabric Options',
   },
   {
@@ -775,7 +1835,7 @@ export const GUIDE_ARTICLES: GuideArticleData[] = [
           'Well-planned excavation saves material waste and simplifies field welding. Before excavating, determine required storage volume, water depth, safe side-slope gradient, and pump suction placement.',
         ],
         bullets: [
-          '1. Geometry & Side Slopes: Stable embankment slopes (typically 1V:2H to 1V:3H depending on soil) prevent slumping and make liner installation safer.',
+          '1. Geometry & Side Slopes: Stable embankment slopes (typically gentle compacted slopes matched to site soil) prevent slumping and make liner installation safer.',
           '2. Anchor Trench Allowance: Allow an extra run-out around the perimeter crest to tuck and backfill the liner securely.',
           '3. Inlet & Suction Detailing: Route pump suction lines over the berm crest or through custom welded HDPE pipe boots rather than cutting unsealed holes.',
           '4. Pre-Commissioning Inspection: Inspect every seam and remove tools before opening the canal or tubewell inflow.',
@@ -787,7 +1847,7 @@ export const GUIDE_ARTICLES: GuideArticleData[] = [
       'Over-the-crest suction piping avoids unnecessary below-waterline penetrations.',
       'Fencing around lined farm ponds protects the barrier from livestock hooves.',
     ],
-    relatedServicePath: '/pit-pond-liner',
+    relatedServicePath: '/products/pit-liner',
     relatedServiceLabel: 'Plan Your Pond Liner Project With Us',
   },
   {
@@ -823,7 +1883,7 @@ export const GUIDE_ARTICLES: GuideArticleData[] = [
       'Detail concrete inlet headwalls with Poly Lock embed profiles during civil pouring.',
       'Include perimeter monitoring and surface-water diversion berms around lagoons.',
     ],
-    relatedServicePath: '/hdpe-geomembrane',
+    relatedServicePath: '/solutions/hdpe-waterproof-geomembrane',
     relatedServiceLabel: 'Explore Industrial & Wastewater HDPE Liners',
   },
   {
@@ -859,20 +1919,20 @@ export const GUIDE_ARTICLES: GuideArticleData[] = [
       'Include perimeter crest anchor trenches when measuring total liner area.',
       'Insist on dual-track air-channel pressure checks and vacuum-box QA on field welds.',
     ],
-    relatedServicePath: '/hdpe-geomembrane',
+    relatedServicePath: '/hdpe-geomembrane-suppliers-pakistan',
     relatedServiceLabel: 'Request Material Guidance & Project Quote',
   },
 ];
 
 export const ALL_INDEXABLE_ROUTES = [
-  { path: '/', lastmod: '2026-12-07', changefreq: 'weekly', priority: '1.0' },
+  { path: '/', lastmod: '2026-12-10', changefreq: 'weekly', priority: '1.0' },
   ...SEO_LANDING_PAGES.map((p) => ({
     path: p.path,
-    lastmod: '2026-12-07',
+    lastmod: '2026-12-10',
     changefreq: 'weekly',
-    priority: '0.9',
+    priority: p.path === '/hdpe-geomembrane-suppliers-pakistan' ? '0.95' : '0.9',
   })),
-  { path: '/guides', lastmod: '2026-12-07', changefreq: 'weekly', priority: '0.8' },
+  { path: '/guides', lastmod: '2026-12-10', changefreq: 'weekly', priority: '0.8' },
   ...GUIDE_ARTICLES.map((g) => ({
     path: g.path,
     lastmod: g.dateModified,

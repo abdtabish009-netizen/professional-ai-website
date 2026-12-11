@@ -14,29 +14,36 @@ import { GuideArticleRouteBySlug, GuidesIndexPage } from './components/pages/Gui
 import { NAV_ITEMS, SECTION_SEO_META } from './data/siteConfig';
 import { initAnalytics, trackPageView, trackQuoteRequest } from './utils/analytics';
 
+import { SEO_LANDING_PAGES } from './data/seoRoutes';
+
 const FALLBACK_LANDING_LINKS = [
   {
-    path: '/hdpe-geomembrane',
+    path: '/products/hdpe-geomembrane',
     navLabel: 'HDPE Geomembrane',
     description: 'High-density polyethylene liners for reservoirs, canals & containment.',
   },
   {
-    path: '/pvc-geomembrane',
+    path: '/products/pvc-geomembrane',
     navLabel: 'PVC Geomembrane',
     description: 'Pliable structural waterproofing membranes for tanks & basements.',
   },
   {
-    path: '/pit-pond-liner',
-    navLabel: 'Pit & Pond Liners',
+    path: '/products/pit-liner',
+    navLabel: 'Pit Liner & Pond Liner',
     description: 'Seepage-proof agricultural, orchard & farm pond containment liners.',
   },
   {
-    path: '/geotextile',
-    navLabel: 'Geotextile',
-    description: 'Needle-punched non-woven cushioning, filtration & separation fabric.',
+    path: '/products/nonwoven-geotextile',
+    navLabel: 'Nonwoven Geotextile',
+    description: 'Needle-punched cushioning, filtration & soil separation fabric.',
   },
   {
-    path: '/geomembrane-installation',
+    path: '/hdpe-geomembrane-suppliers-pakistan',
+    navLabel: 'HDPE Suppliers Pakistan',
+    description: 'Direct Lahore dispatch & project supply quotes across Pakistan.',
+  },
+  {
+    path: '/services/geomembrane-installation',
     navLabel: 'Geomembrane Installation',
     description: 'Hot-wedge thermal welding, extrusion sealing & QA seam testing.',
   },
@@ -134,7 +141,7 @@ function NotFoundPage() {
               className="p-4 rounded-xl bg-white border border-slate-200 hover:border-[#176B87] transition-colors"
             >
               <p className="font-display text-sm font-bold text-[#102B3F]">{page.navLabel}</p>
-              <p className="mt-1 text-xs text-[#667784] line-clamp-2">{page.description}</p>
+              <p className="mt-1 text-xs text-[#516270] line-clamp-2">{page.description}</p>
             </Link>
           ))}
         </div>
@@ -276,51 +283,18 @@ export default function App() {
                 />
               }
             />
-            <Route
-              path="/hdpe-geomembrane"
-              element={
-                <SeoLandingRouteByPath
-                  routePath="/hdpe-geomembrane"
-                  onInquireTopic={handleInquireTopic}
-                />
-              }
-            />
-            <Route
-              path="/pvc-geomembrane"
-              element={
-                <SeoLandingRouteByPath
-                  routePath="/pvc-geomembrane"
-                  onInquireTopic={handleInquireTopic}
-                />
-              }
-            />
-            <Route
-              path="/pit-pond-liner"
-              element={
-                <SeoLandingRouteByPath
-                  routePath="/pit-pond-liner"
-                  onInquireTopic={handleInquireTopic}
-                />
-              }
-            />
-            <Route
-              path="/geotextile"
-              element={
-                <SeoLandingRouteByPath
-                  routePath="/geotextile"
-                  onInquireTopic={handleInquireTopic}
-                />
-              }
-            />
-            <Route
-              path="/geomembrane-installation"
-              element={
-                <SeoLandingRouteByPath
-                  routePath="/geomembrane-installation"
-                  onInquireTopic={handleInquireTopic}
-                />
-              }
-            />
+            {SEO_LANDING_PAGES.map((landing) => (
+              <Route
+                key={landing.path}
+                path={landing.path}
+                element={
+                  <SeoLandingRouteByPath
+                    routePath={landing.path}
+                    onInquireTopic={handleInquireTopic}
+                  />
+                }
+              />
+            ))}
             <Route
               path="/guides"
               element={<GuidesIndexPage onInquireTopic={handleInquireTopic} />}
@@ -334,13 +308,13 @@ export default function App() {
                 />
               }
             />
-            <Route path="/products/hdpe-geomembrane" element={<Navigate to="/hdpe-geomembrane" replace />} />
-            <Route path="/products/pvc-geomembrane" element={<Navigate to="/pvc-geomembrane" replace />} />
-            <Route path="/products/pit-liner" element={<Navigate to="/pit-pond-liner" replace />} />
-            <Route path="/products/geotextile" element={<Navigate to="/geotextile" replace />} />
-            <Route path="/services/geomembrane-installation" element={<Navigate to="/geomembrane-installation" replace />} />
-            <Route path="/applications/pond-lining" element={<Navigate to="/pit-pond-liner" replace />} />
-            <Route path="/applications/water-reservoir-lining" element={<Navigate to="/geomembrane-installation" replace />} />
+            <Route path="/hdpe-geomembrane" element={<Navigate to="/products/hdpe-geomembrane" replace />} />
+            <Route path="/pvc-geomembrane" element={<Navigate to="/products/pvc-geomembrane" replace />} />
+            <Route path="/pit-pond-liner" element={<Navigate to="/products/pit-liner" replace />} />
+            <Route path="/geotextile" element={<Navigate to="/products/geotextile" replace />} />
+            <Route path="/geomembrane-installation" element={<Navigate to="/services/geomembrane-installation" replace />} />
+            <Route path="/applications/pond-lining" element={<Navigate to="/products/pit-liner" replace />} />
+            <Route path="/applications/water-reservoir-lining" element={<Navigate to="/services/geomembrane-installation" replace />} />
             <Route path="/projects" element={<Navigate to="/#projects" replace />} />
             <Route path="/about" element={<Navigate to="/#about" replace />} />
             <Route path="/contact" element={<Navigate to="/#contact" replace />} />

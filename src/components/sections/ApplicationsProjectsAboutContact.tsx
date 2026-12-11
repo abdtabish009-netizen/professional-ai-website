@@ -200,6 +200,12 @@ export function ApplicationsProjectsAboutContact({
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
       setActionNotice(null);
+      const firstErrorField = ['name', 'phone', 'email', 'location', 'message'].find(
+        (key) => nextErrors[key]
+      );
+      if (firstErrorField && typeof document !== 'undefined') {
+        document.getElementById(`contact-${firstErrorField}`)?.focus();
+      }
       return null;
     }
 
@@ -273,7 +279,7 @@ export function ApplicationsProjectsAboutContact({
             <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#102B3F] text-balance">
               Solutions Across Industries &amp; Infrastructure
             </h2>
-            <p className="mt-4 text-base text-[#667784] leading-relaxed">
+            <p className="mt-4 text-base text-[#516270] leading-relaxed">
               From rural irrigation canals and fresh water reservoirs to industrial effluent lagoons
               and structural concrete foundations, see how containment engineering protects critical
               assets.
@@ -304,7 +310,7 @@ export function ApplicationsProjectsAboutContact({
                     </div>
                   </div>
 
-                  <div className="p-6 flex-1 flex flex-col justify-between space-y-4 text-sm text-[#667784]">
+                  <div className="p-6 flex-1 flex flex-col justify-between space-y-4 text-sm text-[#516270]">
                     <div className="space-y-3">
                       <div>
                         <p className="text-xs font-bold uppercase tracking-wider text-[#102B3F]">
@@ -365,7 +371,7 @@ export function ApplicationsProjectsAboutContact({
               <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#102B3F] text-balance">
                 Engineering Applications in the Real World
               </h2>
-              <p className="mt-3 text-sm sm:text-base text-[#667784]">
+              <p className="mt-3 text-sm sm:text-base text-[#516270]">
                 Illustrative system architectures demonstrating how geomembrane lining,
                 waterproofing, and containment barriers are engineered across sectors.{' '}
                 <a
@@ -391,7 +397,7 @@ export function ApplicationsProjectsAboutContact({
                 className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                   projectCategory === cat
                     ? 'bg-[#102B3F] text-white font-semibold'
-                    : 'bg-[#F4F7F8] text-[#667784] hover:text-[#102B3F] hover:bg-slate-200/70'
+                    : 'bg-[#F4F7F8] text-[#516270] hover:text-[#102B3F] hover:bg-slate-200/70'
                 }`}
               >
                 {cat}
@@ -417,14 +423,14 @@ export function ApplicationsProjectsAboutContact({
                   </div>
                   <div className="p-6 flex-1 flex flex-col justify-between">
                     <div>
-                      <p className="text-[11px] font-medium text-[#667784]">
+                      <p className="text-[11px] font-medium text-[#516270]">
                         {project.label} <span aria-hidden="true">·</span>{' '}
                         <span className="text-[#176B87] font-semibold">{project.category}</span>
                       </p>
                       <h3 className="mt-2 font-display text-lg font-bold text-[#102B3F]">
                         {project.title}
                       </h3>
-                      <p className="mt-2 text-sm text-[#667784] leading-relaxed">
+                      <p className="mt-2 text-sm text-[#516270] leading-relaxed">
                         {project.summary}
                       </p>
                     </div>
@@ -444,7 +450,7 @@ export function ApplicationsProjectsAboutContact({
             ))}
           </div>
 
-          <p className="mt-6 text-xs text-[#667784] flex items-center gap-2">
+          <p className="mt-6 text-xs text-[#516270] flex items-center gap-2">
             <Info className="w-4 h-4 text-[#176B87] shrink-0" aria-hidden="true" />
             <span>
               Shown items represent illustrative engineering configurations and sample containment
@@ -484,7 +490,7 @@ export function ApplicationsProjectsAboutContact({
               <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#102B3F] text-balance">
                 ENVIRO ENGINEERS — Protecting Water &amp; Infrastructure Across Pakistan
               </h2>
-              <p className="mt-4 text-base text-[#667784] leading-relaxed">
+              <p className="mt-4 text-base text-[#516270] leading-relaxed">
                 ENVIRO ENGINEERS — often sought as Enviro Engineers Lahore and Enviro Engineering
                 Pakistan — is an industrial equipment supplier and environmental engineering solutions
                 provider headquartered at Office #MB 80, Zainab Tower, Model Town Link Road, Lahore,
@@ -509,7 +515,7 @@ export function ApplicationsProjectsAboutContact({
                     <Target className="w-4 h-4" aria-hidden="true" />
                     <h3 className="font-display text-sm font-bold text-[#102B3F]">Our Mission</h3>
                   </div>
-                  <p className="mt-2 text-sm text-[#667784] leading-relaxed">
+                  <p className="mt-2 text-sm text-[#516270] leading-relaxed">
                     To engineer and install reliable water protection and containment barriers that
                     stop leakage, conserve scarce water, and safeguard groundwater from industrial
                     and municipal effluents.
@@ -521,7 +527,7 @@ export function ApplicationsProjectsAboutContact({
                     <Leaf className="w-4 h-4" aria-hidden="true" />
                     <h3 className="font-display text-sm font-bold text-[#102B3F]">Our Vision</h3>
                   </div>
-                  <p className="mt-2 text-sm text-[#667784] leading-relaxed">
+                  <p className="mt-2 text-sm text-[#516270] leading-relaxed">
                     To advance practical environmental engineering across agriculture, industry,
                     and civil development—building water-secure infrastructure that performs
                     dependably.
@@ -532,19 +538,19 @@ export function ApplicationsProjectsAboutContact({
               <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-slate-200 text-sm">
                 <div>
                   <p className="font-display font-bold text-[#102B3F]">Environmental Care</p>
-                  <p className="mt-1 text-xs text-[#667784]">
+                  <p className="mt-1 text-xs text-[#516270]">
                     Isolating contaminants before they reach soil or aquifers
                   </p>
                 </div>
                 <div>
                   <p className="font-display font-bold text-[#102B3F]">Engineering Rigor</p>
-                  <p className="mt-1 text-xs text-[#667784]">
+                  <p className="mt-1 text-xs text-[#516270]">
                     Subgrade prep, thermal welding &amp; seam verification
                   </p>
                 </div>
                 <div>
                   <p className="font-display font-bold text-[#102B3F]">Responsive Support</p>
-                  <p className="mt-1 text-xs text-[#667784]">
+                  <p className="mt-1 text-xs text-[#516270]">
                     Clear guidance from site planning through execution
                   </p>
                 </div>
@@ -585,7 +591,7 @@ export function ApplicationsProjectsAboutContact({
                     <h3 className="mt-4 font-display text-lg font-bold text-[#102B3F]">
                       {item.title}
                     </h3>
-                    <p className="mt-2 text-sm text-[#667784] leading-relaxed">
+                    <p className="mt-2 text-sm text-[#516270] leading-relaxed">
                       {item.description}
                     </p>
                   </div>
@@ -611,7 +617,7 @@ export function ApplicationsProjectsAboutContact({
                 <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#102B3F] text-balance">
                   Let&apos;s Build Your Next Water Protection Solution.
                 </h2>
-                <p className="mt-4 text-base text-[#667784] leading-relaxed">
+                <p className="mt-4 text-base text-[#516270] leading-relaxed">
                   Have a project involving geomembrane lining, water conservation, wastewater
                   containment, waterproofing, fresh water storage, or environmental infrastructure?
                   Connect with ENVIRO ENGINEERS to discuss your requirements.
@@ -739,7 +745,7 @@ export function ApplicationsProjectsAboutContact({
                           ? 'Product Order & Report Request'
                           : 'Project Consultation Form'}
                       </h3>
-                      <p className="mt-1 text-xs sm:text-sm text-[#667784]">
+                      <p className="mt-1 text-xs sm:text-sm text-[#516270]">
                         Fill out your requirements below and send directly via WhatsApp (
                         <strong className="text-[#102B3F]">{SITE_CONFIG.whatsappDisplay}</strong>) or Email (
                         <strong className="text-[#102B3F]">{SITE_CONFIG.email}</strong> /{' '}
@@ -757,7 +763,7 @@ export function ApplicationsProjectsAboutContact({
                         className={`px-3.5 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                           submissionMode === 'consultation'
                             ? 'bg-[#102B3F] text-white'
-                            : 'text-[#667784] hover:text-[#102B3F]'
+                            : 'text-[#516270] hover:text-[#102B3F]'
                         }`}
                       >
                         Project Consultation
@@ -771,7 +777,7 @@ export function ApplicationsProjectsAboutContact({
                         className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                           submissionMode === 'product-report'
                             ? 'bg-[#176B87] text-white'
-                            : 'text-[#667784] hover:text-[#102B3F]'
+                            : 'text-[#516270] hover:text-[#102B3F]'
                         }`}
                       >
                         <FileText className="w-3.5 h-3.5" aria-hidden="true" />
@@ -811,7 +817,7 @@ export function ApplicationsProjectsAboutContact({
                           htmlFor="contact-company"
                           className="block text-sm font-semibold text-[#102B3F] mb-1.5"
                         >
-                          Company / Farm <span className="text-[#667784] font-normal">(optional)</span>
+                          Company / Farm <span className="text-[#516270] font-normal">(optional)</span>
                         </label>
                         <input
                           id="contact-company"
@@ -856,7 +862,7 @@ export function ApplicationsProjectsAboutContact({
                           htmlFor="contact-email"
                           className="block text-sm font-semibold text-[#102B3F] mb-1.5"
                         >
-                          Email <span className="text-[#667784] font-normal">(optional)</span>
+                          Email <span className="text-[#516270] font-normal">(optional)</span>
                         </label>
                         <input
                           id="contact-email"
@@ -957,7 +963,7 @@ export function ApplicationsProjectsAboutContact({
                           className="block text-sm font-semibold text-[#102B3F] mb-1.5"
                         >
                           Pond / Canal Dimensions or Roll Quantity{' '}
-                          <span className="text-[#667784] font-normal">(optional)</span>
+                          <span className="text-[#516270] font-normal">(optional)</span>
                         </label>
                         <input
                           id="contact-quantity"
@@ -1023,7 +1029,7 @@ export function ApplicationsProjectsAboutContact({
                               className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                                 emailRecipientChoice === opt.id
                                   ? 'bg-[#102B3F] text-white font-semibold'
-                                  : 'text-[#667784] hover:text-[#102B3F]'
+                                  : 'text-[#516270] hover:text-[#102B3F]'
                               }`}
                             >
                               {opt.label}
@@ -1032,7 +1038,7 @@ export function ApplicationsProjectsAboutContact({
                         </div>
                       </div>
 
-                      <p className="text-xs sm:text-sm text-[#667784]">
+                      <p className="text-xs sm:text-sm text-[#516270]">
                         Choose WhatsApp or Email to send your request directly to our business.
                       </p>
 
@@ -1119,7 +1125,7 @@ export function ApplicationsProjectsAboutContact({
                 <h3 className="mt-1 font-display text-xl font-bold text-[#102B3F]">
                   Zainab Tower, Model Town Link Road, Lahore
                 </h3>
-                <p className="mt-0.5 text-sm text-[#667784]">{SITE_CONFIG.address}</p>
+                <p className="mt-0.5 text-sm text-[#516270]">{SITE_CONFIG.address}</p>
               </div>
               <a
                 href={SITE_CONFIG.mapDirectionsUrl}
@@ -1180,7 +1186,7 @@ export function ApplicationsProjectsAboutContact({
               </div>
             </div>
 
-            <div className="p-6 sm:p-8 overflow-y-auto space-y-5 text-sm text-[#667784]">
+            <div className="p-6 sm:p-8 overflow-y-auto space-y-5 text-sm text-[#516270]">
               <p className="text-base text-[#102B3F] leading-relaxed">
                 {activeProject.scopeDetails}
               </p>

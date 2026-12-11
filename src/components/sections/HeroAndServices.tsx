@@ -724,7 +724,7 @@ export function HeroAndServices({
                 Engineering Water Protection Across Canals, Farms &amp; Villages in Pakistan
               </h2>
 
-              <div className="mt-6 space-y-4 text-base text-[#667784] leading-relaxed">
+              <div className="mt-6 space-y-4 text-base text-[#516270] leading-relaxed">
                 <p>
                   <strong className="text-[#102B3F]">ENVIRO ENGINEERS</strong> (Model Town Link Road,
                   Lahore) helps farmers, rural village communities, orchards, fisheries, and factories
@@ -761,18 +761,18 @@ export function HeroAndServices({
                     Products &amp; Reports →
                   </a>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2 text-xs text-[#667784]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2 text-xs text-[#516270]">
                   {PRODUCTS_DATA.map((prod) => {
                     const specHref =
                       prod.id === 'hdpe'
-                        ? '/hdpe-geomembrane'
+                        ? '/products/hdpe-geomembrane'
                         : prod.id === 'lldpe'
-                          ? '/pit-pond-liner'
+                          ? '/products/pit-liner'
                           : prod.id === 'pvc'
-                            ? '/pvc-geomembrane'
+                            ? '/products/pvc-geomembrane'
                             : prod.id === 'geotextile'
-                              ? '/geotextile'
-                              : '/geomembrane-installation';
+                              ? '/products/nonwoven-geotextile'
+                              : '/services/geomembrane-installation';
                     return (
                       <div key={prod.id} className="flex items-start gap-2">
                         <CheckCircle2
@@ -828,7 +828,7 @@ export function HeroAndServices({
               <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#102B3F]">
                 Actual Pond &amp; Canal Lining Conditions on Pakistani Farms
               </h2>
-              <p className="mt-2 text-sm sm:text-base text-[#667784]">
+              <p className="mt-2 text-sm sm:text-base text-[#516270]">
                 Inspect actual field layouts showing trapezoidal earthen cuts, orchard buffer
                 ponds, and hot-wedge welding directly on rural Pakistani sites.
               </p>
@@ -860,7 +860,7 @@ export function HeroAndServices({
                         <h3 className="mt-1 font-display text-sm font-bold text-[#102B3F]">
                           {item.label}
                         </h3>
-                        <p className="mt-1.5 text-xs text-[#667784] leading-relaxed">
+                        <p className="mt-1.5 text-xs text-[#516270] leading-relaxed">
                           {item.caption}
                         </p>
                       </div>
@@ -880,7 +880,7 @@ export function HeroAndServices({
               <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#102B3F] text-balance">
                 How We Protect Water in Canals, Fields &amp; Villages Across Pakistan
               </h2>
-              <p className="mt-4 text-base text-[#667784] leading-relaxed">
+              <p className="mt-4 text-base text-[#516270] leading-relaxed">
                 Every stage below shows a different angle and purpose—explained clearly so anyone
                 managing a farm pond, village watercourse, fishery, or industrial lagoon can see
                 how seepage is eliminated.
@@ -944,7 +944,7 @@ export function HeroAndServices({
                           {point.title}
                         </h3>
 
-                        <p className="mt-3 text-sm sm:text-base text-[#667784] leading-relaxed">
+                        <p className="mt-3 text-sm sm:text-base text-[#516270] leading-relaxed">
                           {point.summary}
                         </p>
 
@@ -955,7 +955,7 @@ export function HeroAndServices({
                                 className="w-4 h-4 text-[#138A8A] shrink-0 mt-0.5"
                                 aria-hidden="true"
                               />
-                              <span className="text-[#667784] leading-relaxed">{bullet}</span>
+                              <span className="text-[#516270] leading-relaxed">{bullet}</span>
                             </li>
                           ))}
                         </ul>
@@ -1003,7 +1003,7 @@ export function HeroAndServices({
                 <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#102B3F] text-balance">
                   Matched to Pakistan&apos;s Soil Profiles, Canal Geometry &amp; Site Realities
                 </h2>
-                <p className="mt-3 text-base text-[#667784] leading-relaxed">
+                <p className="mt-3 text-base text-[#516270] leading-relaxed">
                   Simple selection criteria helping village landowners, farm managers, and plant
                   engineers pick the right lining system for every soil and water condition.
                 </p>
@@ -1064,7 +1064,7 @@ export function HeroAndServices({
                           <p className="text-xs font-bold uppercase tracking-wider text-[#102B3F]">
                             Site &amp; Soil Challenge
                           </p>
-                          <p className="mt-1 text-[#667784] leading-relaxed">
+                          <p className="mt-1 text-[#516270] leading-relaxed">
                             {item.soilChallenge}
                           </p>
                         </div>
@@ -1214,7 +1214,7 @@ export function HeroAndServices({
             <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#102B3F] text-balance">
               Complete Water Protection &amp; Environmental Engineering Solutions
             </h2>
-            <p className="mt-4 text-base text-[#667784] leading-relaxed">
+            <p className="mt-4 text-base text-[#516270] leading-relaxed">
               Explore a comprehensive range of engineering solutions designed for water storage,
               containment, waterproofing, leakage prevention, and infrastructure protection.{' '}
               <a
@@ -1265,7 +1265,7 @@ export function HeroAndServices({
                       <h3 className="mt-1.5 font-display text-lg font-bold text-[#102B3F] group-hover:text-[#176B87] transition-colors">
                         {service.title}
                       </h3>
-                      <p className="mt-2.5 text-sm text-[#667784] leading-relaxed flex-1">
+                      <p className="mt-2.5 text-sm text-[#516270] leading-relaxed flex-1">
                         {service.summary}
                       </p>
                       <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
@@ -1308,14 +1308,14 @@ export function HeroAndServices({
                 <h3 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold text-[#102B3F] text-balance">
                   Structured From Site Classification to Long-Term Containment Care
                 </h3>
-                <p className="mt-2 text-sm text-[#667784] leading-relaxed">
+                <p className="mt-2 text-sm text-[#516270] leading-relaxed">
                   Every project follows a clear five-stage engineering rhythm across material
                   classification, subgrade preparation, thermal installation, seam QA, and ongoing
                   liner maintenance.
                 </p>
               </div>
               <Link
-                to="/geomembrane-installation"
+                to="/services/geomembrane-installation"
                 className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#176B87] hover:text-[#102B3F] whitespace-nowrap shrink-0"
               >
                 <span>Full Installation &amp; QA Workflow</span>
@@ -1330,23 +1330,23 @@ export function HeroAndServices({
                   title: 'Site Classification',
                   detail:
                     'Evaluate soil angularity, groundwater pressure, slope grade, UV exposure, and stored liquid chemistry.',
-                  href: '/pit-pond-liner',
-                  linkLabel: 'Pond & Pit Liners',
+                  href: '/products/pit-liner',
+                  linkLabel: 'Pit & Pond Liners',
                 },
                 {
                   step: 'STEP 02',
                   title: 'Material Selection',
                   detail:
                     'Specify HDPE, LLDPE, or PVC geomembrane sheets paired with nonwoven geotextile cushion & Poly Lock.',
-                  href: '/hdpe-geomembrane',
-                  linkLabel: 'Compare Polymers',
+                  href: '/hdpe-geomembrane-suppliers-pakistan',
+                  linkLabel: 'Compare & Source',
                 },
                 {
                   step: 'STEP 03',
                   title: 'Subgrade & Anchoring',
                   detail:
                     'Compact stone-free earthwork, install geotextile protection, and excavate perimeter crest trenches.',
-                  href: '/geotextile',
+                  href: '/products/geotextile',
                   linkLabel: 'Geotextile Cushion',
                 },
                 {
@@ -1354,7 +1354,7 @@ export function HeroAndServices({
                   title: 'Welding & Seam QA',
                   detail:
                     'Execute dual-track hot-wedge fusion, extrusion pipe-boot seals, air-channel & vacuum-box checks.',
-                  href: '/geomembrane-installation',
+                  href: '/services/geomembrane-installation',
                   linkLabel: 'Seam Testing QA',
                 },
                 {
@@ -1362,8 +1362,8 @@ export function HeroAndServices({
                   title: 'Maintenance & Repair',
                   detail:
                     'Support periodic berm & anchor inspection, headwall re-sealing, patch repairs, and clean desilting.',
-                  href: '/guides',
-                  linkLabel: 'Technical Guides',
+                  href: '/services/geomembrane-installer',
+                  linkLabel: 'Installer Team',
                 },
               ].map((stage) => (
                 <div
@@ -1377,7 +1377,7 @@ export function HeroAndServices({
                     <h4 className="mt-1.5 font-display text-base font-bold text-[#102B3F]">
                       {stage.title}
                     </h4>
-                    <p className="mt-2 text-xs text-[#667784] leading-relaxed">{stage.detail}</p>
+                    <p className="mt-2 text-xs text-[#516270] leading-relaxed">{stage.detail}</p>
                   </div>
                   <Link
                     to={stage.href}
@@ -1441,7 +1441,7 @@ export function HeroAndServices({
               </div>
             </div>
 
-            <div className="p-6 sm:p-8 overflow-y-auto space-y-6 text-sm text-[#667784]">
+            <div className="p-6 sm:p-8 overflow-y-auto space-y-6 text-sm text-[#516270]">
               <p className="text-base text-[#102B3F] leading-relaxed">
                 {selectedService.description}
               </p>
@@ -1486,7 +1486,7 @@ export function HeroAndServices({
                 <h3 className="font-display text-xs font-bold uppercase tracking-wider text-[#102B3F]">
                   Technical Considerations
                 </h3>
-                <p className="mt-1.5 text-sm text-[#667784] leading-relaxed">
+                <p className="mt-1.5 text-sm text-[#516270] leading-relaxed">
                   {selectedService.technicalOverview}
                 </p>
               </div>

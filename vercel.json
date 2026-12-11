@@ -3,13 +3,13 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    { "source": "/products/hdpe-geomembrane", "destination": "/hdpe-geomembrane", "permanent": true },
-    { "source": "/products/pvc-geomembrane", "destination": "/pvc-geomembrane", "permanent": true },
-    { "source": "/products/pit-liner", "destination": "/pit-pond-liner", "permanent": true },
-    { "source": "/products/geotextile", "destination": "/geotextile", "permanent": true },
-    { "source": "/services/geomembrane-installation", "destination": "/geomembrane-installation", "permanent": true },
-    { "source": "/applications/pond-lining", "destination": "/pit-pond-liner", "permanent": true },
-    { "source": "/applications/water-reservoir-lining", "destination": "/geomembrane-installation", "permanent": true },
+    { "source": "/hdpe-geomembrane", "destination": "/products/hdpe-geomembrane", "permanent": true },
+    { "source": "/pvc-geomembrane", "destination": "/products/pvc-geomembrane", "permanent": true },
+    { "source": "/pit-pond-liner", "destination": "/products/pit-liner", "permanent": true },
+    { "source": "/geotextile", "destination": "/products/geotextile", "permanent": true },
+    { "source": "/geomembrane-installation", "destination": "/services/geomembrane-installation", "permanent": true },
+    { "source": "/applications/pond-lining", "destination": "/products/pit-liner", "permanent": true },
+    { "source": "/applications/water-reservoir-lining", "destination": "/services/geomembrane-installation", "permanent": true },
     { "source": "/projects", "destination": "/#projects", "permanent": true },
     { "source": "/about", "destination": "/#about", "permanent": true },
     { "source": "/contact", "destination": "/#contact", "permanent": true }
@@ -45,12 +45,6 @@
     },
     {
       "source": "/assets/(.*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
-      ]
-    },
-    {
-      "source": "/src/assets/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]

@@ -144,7 +144,7 @@ export function UrduAndFaqSections() {
               <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#102B3F] text-balance">
                 Common Questions About Geomembrane Liners &amp; Installation
               </h2>
-              <p className="mt-3 text-base text-[#667784] leading-relaxed">
+              <p className="mt-3 text-base text-[#516270] leading-relaxed">
                 Clear, practical answers in English and simple Urdu covering HDPE, LLDPE, and PVC
                 liners, seam testing, geotextile protection, and nationwide delivery across Pakistan.
               </p>

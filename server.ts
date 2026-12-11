@@ -68,13 +68,13 @@ async function startServer() {
     });
 
     const canonicalRedirects: Record<string, string> = {
-      '/products/hdpe-geomembrane': '/hdpe-geomembrane',
-      '/products/pvc-geomembrane': '/pvc-geomembrane',
-      '/products/pit-liner': '/pit-pond-liner',
-      '/products/geotextile': '/geotextile',
-      '/services/geomembrane-installation': '/geomembrane-installation',
-      '/applications/pond-lining': '/pit-pond-liner',
-      '/applications/water-reservoir-lining': '/geomembrane-installation',
+      '/hdpe-geomembrane': '/products/hdpe-geomembrane',
+      '/pvc-geomembrane': '/products/pvc-geomembrane',
+      '/pit-pond-liner': '/products/pit-liner',
+      '/geotextile': '/products/geotextile',
+      '/geomembrane-installation': '/services/geomembrane-installation',
+      '/applications/pond-lining': '/products/pit-liner',
+      '/applications/water-reservoir-lining': '/services/geomembrane-installation',
       '/projects': '/#projects',
       '/about': '/#about',
       '/contact': '/#contact',
@@ -114,7 +114,6 @@ async function startServer() {
     });
 
     app.use('/assets', express.static(path.join(distDir, 'assets'), { maxAge: '1y', immutable: true }));
-    app.use('/src/assets', express.static(path.join(distDir, 'src/assets'), { maxAge: '1y', immutable: true }));
     app.use(express.static(distDir, { extensions: ['html'], redirect: false }));
 
     app.get(['/', '/index.html'], (_req: Request, res: Response) => {
