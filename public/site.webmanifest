@@ -1,0 +1,18 @@
+{
+  "name": "ENVIRO ENGINEERS",
+  "short_name": "ENVIRO ENGINEERS",
+  "description": "ENVIRO ENGINEERS — HDPE, LLDPE & PVC geomembranes, pond liners, geotextiles, Poly Lock systems & waterproofing across Pakistan.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#102B3F",
+  "theme_color": "#102B3F",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

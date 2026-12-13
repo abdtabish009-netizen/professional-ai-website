@@ -551,7 +551,7 @@ export const ETHICAL_OUTREACH_RECOMMENDATIONS: EthicalOutreachTarget[] = [
     name: 'Google Business Profile — ENVIRO ENGINEERS (Lahore)',
     category: 'Local Business Profile',
     actionNote:
-      'Ensure exact NAP match (Office 26-27, First Floor, Zainab Tower, Model Town Link Road, Lahore; +92 300 4864923) linking to https://enviro-eng.vercel.app/.',
+      'Ensure exact NAP match (Office #MB 80, Zainab Tower, Model Town Link Road, Lahore; +92 300 4864923) linking to https://enviro-eng.vercel.app/.',
     priority: 'high',
   },
   {

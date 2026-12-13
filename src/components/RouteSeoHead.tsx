@@ -128,9 +128,6 @@ export function RouteSeoHead({
         inLanguage: 'en-PK',
         isPartOf: {
           '@id': `${CANONICAL_ORIGIN}/#website`,
-          '@type': 'WebSite',
-          name: 'ENVIRO ENGINEERS',
-          url: `${CANONICAL_ORIGIN}/`,
         },
         about: {
           '@id': `${CANONICAL_ORIGIN}/#organization`,
