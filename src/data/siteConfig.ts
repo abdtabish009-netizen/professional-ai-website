@@ -110,7 +110,7 @@ export interface SectionSeoMetadata {
 
 export const SECTION_SEO_META: Record<string, SectionSeoMetadata> = {
   home: {
-    title: 'Enviro Engineers | HDPE Geomembrane & Pond Liner Pakistan',
+    title: 'ENVIRO ENGINEERS | Geomembrane & Pond Lining Pakistan',
     description:
       'ENVIRO ENGINEERS in Lahore supplies and installs HDPE, LLDPE & PVC geomembranes, pond liners, geotextiles, Poly Lock & waterproofing across Pakistan.',
   },
