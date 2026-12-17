@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
-import { X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Cookie, X } from 'lucide-react';
 import { SITE_CONFIG } from '../data/siteConfig';
+import { requestOpenCookieSettings } from '../utils/consent';
 
 interface PrivacyModalProps {
   open: boolean;
@@ -52,31 +54,30 @@ export function PrivacyModal({ open, onClose }: PrivacyModalProps) {
 
         <div className="mt-5 space-y-4 text-sm text-slate-600 leading-relaxed">
           <p>
-            ENVIRO ENGINEERS respects your privacy and handles project inquiry details solely for
-            engineering consultation, material guidance, and quotation follow-up.
+            ENVIRO ENGINEERS respects your privacy under Pakistani law (PECA 2016 &amp; ETO 2002)
+            and handles essential project inquiry details solely for engineering consultation,
+            itemized quotation preparation, and material support.
           </p>
           <div>
-            <h3 className="font-semibold text-slate-900">Information You Provide</h3>
+            <h3 className="font-semibold text-slate-900">Essential Information Only</h3>
             <p className="mt-1">
-              When you submit an inquiry via our contact page or initiate communication over phone,
-              email ({SITE_CONFIG.email} or {SITE_CONFIG.secondaryEmail}), or WhatsApp (
-              {SITE_CONFIG.whatsappDisplay}), we use your name, contact details, project location,
-              and technical requirements exclusively to respond to your request.
+              We ask only for your name, phone/WhatsApp, site location, optional email/company, and
+              basin specifications—never CNIC or financial card details. Inquiries send directly
+              through WhatsApp ({SITE_CONFIG.whatsappDisplay}), {SITE_CONFIG.email}, or{' '}
+              {SITE_CONFIG.secondaryEmail}.
             </p>
           </div>
           <div>
-            <h3 className="font-semibold text-slate-900">Data Sharing &amp; Storage</h3>
+            <h3 className="font-semibold text-slate-900">Analytics &amp; Third-Party Maps</h3>
             <p className="mt-1">
-              We do not sell, rent, or distribute client project information to third-party
-              marketers. On-site inquiry forms in this web portal prepare your inquiry summary for
-              direct transmission through your chosen communication channel (WhatsApp, Yahoo Mail,
-              or Gmail).
+              Optional analytics and Google Maps iframes stay disabled unless you grant consent or
+              explicitly click to load the map. You can update your choices anytime below.
             </p>
           </div>
           <div>
-            <h3 className="font-semibold text-slate-900">Contact Regarding Privacy</h3>
+            <h3 className="font-semibold text-slate-900">Grievance &amp; Compliance Desk</h3>
             <p className="mt-1">
-              For questions about your inquiry information, contact us at{' '}
+              Contact our Grievance &amp; Compliance Desk at{' '}
               <a href={SITE_CONFIG.emailHref} className="text-sky-700 underline hover:text-sky-900">
                 {SITE_CONFIG.email}
               </a>{' '}
@@ -86,13 +87,47 @@ export function PrivacyModal({ open, onClose }: PrivacyModalProps) {
                 className="text-sky-700 underline hover:text-sky-900"
               >
                 {SITE_CONFIG.secondaryEmail}
-              </a>{' '}
-              or visit {SITE_CONFIG.address}
+              </a>
+              , phone +92 300 4864923, or {SITE_CONFIG.address}
             </p>
           </div>
         </div>
 
-        <div className="mt-6 pt-4 border-t border-slate-200 flex justify-end">
+        <div className="mt-6 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
+            <Link
+              to="/privacy-policy"
+              onClick={onClose}
+              className="text-[#176B87] underline hover:text-[#102B3F]"
+            >
+              Full Privacy Policy
+            </Link>
+            <Link
+              to="/terms-and-conditions"
+              onClick={onClose}
+              className="text-[#176B87] underline hover:text-[#102B3F]"
+            >
+              Terms &amp; Conditions
+            </Link>
+            <Link
+              to="/refund-policy"
+              onClick={onClose}
+              className="text-[#176B87] underline hover:text-[#102B3F]"
+            >
+              Refund Policy
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                requestOpenCookieSettings();
+              }}
+              className="inline-flex items-center gap-1 text-[#102B3F] underline hover:text-[#176B87] cursor-pointer"
+            >
+              <Cookie className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Cookie Settings</span>
+            </button>
+          </div>
           <button
             type="button"
             onClick={onClose}

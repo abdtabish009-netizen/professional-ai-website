@@ -192,6 +192,66 @@ function buildPrerenderRoutes(): PrerenderRouteConfig[] {
     });
   }
 
+  const legalPages = [
+    {
+      path: '/privacy-policy',
+      label: 'Privacy Policy',
+      title: 'Privacy Policy & Data Protection | ENVIRO ENGINEERS Pakistan',
+      description:
+        'Privacy Policy for ENVIRO ENGINEERS (Lahore, Pakistan) covering essential inquiry data minimization, cookie consent, third-party embeds, and Pakistani legal compliance.',
+      keywords:
+        'ENVIRO ENGINEERS Privacy Policy, Pakistan Data Privacy, PECA 2016 Compliance, Cookie Preferences',
+    },
+    {
+      path: '/terms-and-conditions',
+      label: 'Terms & Conditions',
+      title: 'Terms & Conditions | ENVIRO ENGINEERS Pakistan',
+      description:
+        'Terms & Conditions governing website use, itemized pricing transparency (no hidden charges), engineering specifications, intellectual property, and Pakistani governing law for ENVIRO ENGINEERS.',
+      keywords:
+        'ENVIRO ENGINEERS Terms and Conditions, Contract Act 1872 Pakistan, Sale of Goods Act 1930, No Hidden Charges',
+    },
+    {
+      path: '/refund-policy',
+      label: 'Refund & Cancellation Policy',
+      title: 'Refund & Cancellation Policy | ENVIRO ENGINEERS Pakistan',
+      description:
+        'Transparent Refund, Return & Cancellation Policy for HDPE/LLDPE/PVC geomembrane rolls, custom-cut liners, defective delivery claims, and field installation in Pakistan.',
+      keywords:
+        'ENVIRO ENGINEERS Refund Policy, Geomembrane Cancellation Pakistan, Return Policy Lahore, No Hidden Deductions',
+    },
+  ];
+
+  for (const legal of legalPages) {
+    const canonicalUrl = `${CANONICAL_ORIGIN}${legal.path}`;
+    routes.push({
+      path: legal.path,
+      title: legal.title,
+      description: legal.description,
+      keywords: legal.keywords,
+      image: `${CANONICAL_ORIGIN}/assets/opt/hdpe-water-reservoir-pakistan.webp`,
+      jsonLdGraph: [
+        {
+          '@type': 'WebPage',
+          '@id': `${canonicalUrl}#webpage`,
+          name: legal.title,
+          url: canonicalUrl,
+          description: legal.description,
+          inLanguage: 'en-PK',
+          isPartOf: { '@id': `${CANONICAL_ORIGIN}/#website` },
+          about: { '@id': `${CANONICAL_ORIGIN}/#organization` },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${CANONICAL_ORIGIN}/` },
+            { '@type': 'ListItem', position: 2, name: legal.label, item: canonicalUrl },
+          ],
+        },
+      ],
+    });
+  }
+
   return routes;
 }
 

@@ -102,6 +102,7 @@ export function TechnologyAndProducts({
   const [reportLocation, setReportLocation] = useState('');
   const [reportMessage, setReportMessage] = useState('');
   const [reportEmailChoice, setReportEmailChoice] = useState<EmailRecipientChoice>('both');
+  const [reportConsentAccepted, setReportConsentAccepted] = useState(false);
   const [reportErrors, setReportErrors] = useState<Record<string, string>>({});
   const reportActionLockRef = useRef(false);
   const [reportActionNotice, setReportActionNotice] = useState<{
@@ -128,6 +129,7 @@ export function TechnologyAndProducts({
     setActiveProduct(null);
     setReportProductName(productName);
     setReportActionNotice(null);
+    setReportConsentAccepted(false);
     setReportErrors({});
     setReportModalOpen(true);
   };
@@ -151,11 +153,15 @@ export function TechnologyAndProducts({
     if (!reportMessage.trim() || reportMessage.trim().length < 10) {
       nextErrors.message = 'Please describe your site, pond size, or product requirement (min 10 chars).';
     }
+    if (!reportConsentAccepted) {
+      nextErrors.consent =
+        'Please confirm consent to our Privacy Policy, Terms & Conditions, and Refund Policy before submitting.';
+    }
 
     setReportErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
       setReportActionNotice(null);
-      const firstErrorField = ['name', 'phone', 'email', 'location', 'message'].find(
+      const firstErrorField = ['name', 'phone', 'email', 'location', 'message', 'consent'].find(
         (key) => nextErrors[key]
       );
       if (firstErrorField && typeof document !== 'undefined') {
@@ -1054,6 +1060,59 @@ export function TechnologyAndProducts({
                     />
                     {reportErrors.message && (
                       <p className="mt-1 text-xs text-red-600">{reportErrors.message}</p>
+                    )}
+                  </div>
+
+                  <div className="p-3.5 rounded-xl bg-[#F4F7F8] border border-slate-200 text-xs text-[#516270] space-y-2.5">
+                    <p className="text-[#102B3F] leading-relaxed">
+                      <strong className="font-semibold">No Hidden Charges · Essential Details Only:</strong>{' '}
+                      Quotations itemize roll area, thickness grade, freight, installation, and taxes upfront.
+                    </p>
+                    <label htmlFor="report-consent" className="flex items-start gap-2.5 cursor-pointer text-[#102B3F]">
+                      <input
+                        id="report-consent"
+                        type="checkbox"
+                        checked={reportConsentAccepted}
+                        onChange={(e) => {
+                          setReportConsentAccepted(e.target.checked);
+                          if (reportErrors.consent) {
+                            setReportErrors((prev) => ({ ...prev, consent: '' }));
+                          }
+                        }}
+                        aria-invalid={Boolean(reportErrors.consent)}
+                        className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#176B87] focus:ring-[#176B87] shrink-0 cursor-pointer"
+                      />
+                      <span className="leading-relaxed">
+                        I consent to ENVIRO ENGINEERS processing these project details to reply with a quote,
+                        and acknowledge the{' '}
+                        <Link
+                          to="/privacy-policy"
+                          onClick={() => setReportModalOpen(false)}
+                          className="text-[#176B87] font-semibold underline hover:text-[#102B3F]"
+                        >
+                          Privacy Policy
+                        </Link>
+                        ,{' '}
+                        <Link
+                          to="/terms-and-conditions"
+                          onClick={() => setReportModalOpen(false)}
+                          className="text-[#176B87] font-semibold underline hover:text-[#102B3F]"
+                        >
+                          Terms &amp; Conditions
+                        </Link>
+                        , and{' '}
+                        <Link
+                          to="/refund-policy"
+                          onClick={() => setReportModalOpen(false)}
+                          className="text-[#176B87] font-semibold underline hover:text-[#102B3F]"
+                        >
+                          Refund Policy
+                        </Link>
+                        . <span className="text-red-600">*</span>
+                      </span>
+                    </label>
+                    {reportErrors.consent && (
+                      <p className="text-xs text-red-600 pl-6">{reportErrors.consent}</p>
                     )}
                   </div>
 

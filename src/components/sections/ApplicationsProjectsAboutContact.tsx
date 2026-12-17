@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -137,6 +138,7 @@ export function ApplicationsProjectsAboutContact({
   const [location, setLocation] = useState('');
   const [message, setMessage] = useState('');
   const [emailRecipientChoice, setEmailRecipientChoice] = useState<EmailRecipientChoice>('both');
+  const [consentAccepted, setConsentAccepted] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const actionLockRef = useRef(false);
   const [actionNotice, setActionNotice] = useState<{
@@ -196,11 +198,15 @@ export function ApplicationsProjectsAboutContact({
     if (!message.trim() || message.trim().length < 10) {
       nextErrors.message = 'Please describe your project scope or order details (at least 10 characters).';
     }
+    if (!consentAccepted) {
+      nextErrors.consent =
+        'Please confirm consent to our Privacy Policy, Terms & Conditions, and Refund Policy before submitting.';
+    }
 
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
       setActionNotice(null);
-      const firstErrorField = ['name', 'phone', 'email', 'location', 'message'].find(
+      const firstErrorField = ['name', 'phone', 'email', 'location', 'message', 'consent'].find(
         (key) => nextErrors[key]
       );
       if (firstErrorField && typeof document !== 'undefined') {
@@ -1005,6 +1011,44 @@ export function ApplicationsProjectsAboutContact({
                       {errors.message && (
                         <p className="mt-1 text-xs text-red-600">{errors.message}</p>
                       )}
+                    </div>
+
+                    <div className="p-3.5 rounded-xl bg-[#F4F7F8] border border-slate-200 text-xs text-[#516270] space-y-2.5">
+                      <p className="text-[#102B3F] leading-relaxed">
+                        <strong className="font-semibold">Transparent Itemized Quote · No Hidden Charges:</strong>{' '}
+                        We collect only essential contact and site details—never CNIC or card details. Written
+                        quotations itemize liner grade, installation, freight, and applicable Pakistani taxes upfront.
+                      </p>
+                      <label htmlFor="contact-consent" className="flex items-start gap-2.5 cursor-pointer text-[#102B3F]">
+                        <input
+                          id="contact-consent"
+                          type="checkbox"
+                          checked={consentAccepted}
+                          onChange={(e) => {
+                            setConsentAccepted(e.target.checked);
+                            if (errors.consent) setErrors((prev) => ({ ...prev, consent: '' }));
+                          }}
+                          aria-invalid={Boolean(errors.consent)}
+                          className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#176B87] focus:ring-[#176B87] shrink-0 cursor-pointer"
+                        />
+                        <span className="leading-relaxed">
+                          I agree to share only these essential project details with ENVIRO ENGINEERS for
+                          quotation and follow-up, and acknowledge the{' '}
+                          <Link to="/privacy-policy" className="text-[#176B87] font-semibold underline hover:text-[#102B3F]">
+                            Privacy Policy
+                          </Link>
+                          ,{' '}
+                          <Link to="/terms-and-conditions" className="text-[#176B87] font-semibold underline hover:text-[#102B3F]">
+                            Terms &amp; Conditions
+                          </Link>
+                          , and{' '}
+                          <Link to="/refund-policy" className="text-[#176B87] font-semibold underline hover:text-[#102B3F]">
+                            Refund Policy
+                          </Link>
+                          . <span className="text-red-600">*</span>
+                        </span>
+                      </label>
+                      {errors.consent && <p className="text-xs text-red-600 pl-6">{errors.consent}</p>}
                     </div>
 
                     <div className="pt-1 space-y-3">

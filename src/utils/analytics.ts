@@ -1,8 +1,15 @@
+import {
+  CONSENT_UPDATED_EVENT,
+  ConsentPreferences,
+  hasAnalyticsConsent,
+} from './consent';
+
 declare global {
   interface Window {
     dataLayer?: unknown[];
     gtag?: (...args: unknown[]) => void;
     __eeAnalyticsInitialized?: boolean;
+    [key: string]: unknown;
   }
 }
 
@@ -16,12 +23,24 @@ export function isAnalyticsConfigured(): boolean {
   return IS_VALID_GA_ID;
 }
 
-export function initAnalytics(): () => void {
-  if (typeof window === 'undefined' || typeof document === 'undefined') {
-    return () => {};
+function setGaDisableFlag(disabled: boolean): void {
+  if (typeof window === 'undefined' || !IS_VALID_GA_ID) return;
+  window[`ga-disable-${GA_MEASUREMENT_ID}`] = disabled;
+}
+
+function bootstrapGoogleAnalytics(): void {
+  if (
+    typeof window === 'undefined' ||
+    typeof document === 'undefined' ||
+    !IS_VALID_GA_ID ||
+    !hasAnalyticsConsent()
+  ) {
+    return;
   }
 
-  if (IS_VALID_GA_ID && !window.__eeAnalyticsInitialized) {
+  setGaDisableFlag(false);
+
+  if (!window.__eeAnalyticsInitialized) {
     window.__eeAnalyticsInitialized = true;
     window.dataLayer = window.dataLayer || [];
     window.gtag = function gtag(...args: unknown[]) {
@@ -40,9 +59,32 @@ export function initAnalytics(): () => void {
       document.head.appendChild(script);
     }
   }
+}
+
+export function initAnalytics(): () => void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return () => {};
+  }
+
+  if (hasAnalyticsConsent()) {
+    bootstrapGoogleAnalytics();
+  } else {
+    setGaDisableFlag(true);
+  }
+
+  const handleConsentChange = (event: Event) => {
+    const detail = (event as CustomEvent<ConsentPreferences>).detail;
+    if (detail?.analytics) {
+      bootstrapGoogleAnalytics();
+      trackPageView(`${window.location.pathname}${window.location.hash}`);
+    } else {
+      setGaDisableFlag(true);
+    }
+  };
 
   // Delegated click listener for WhatsApp, Phone, and Email conversions across all pages
   const handleDelegatedClick = (event: MouseEvent) => {
+    if (!hasAnalyticsConsent()) return;
     const target = event.target as HTMLElement | null;
     const anchor = target?.closest('a') as HTMLAnchorElement | null;
     if (!anchor) return;
@@ -76,14 +118,21 @@ export function initAnalytics(): () => void {
     }
   };
 
+  window.addEventListener(CONSENT_UPDATED_EVENT, handleConsentChange);
   document.addEventListener('click', handleDelegatedClick, { passive: true });
   return () => {
+    window.removeEventListener(CONSENT_UPDATED_EVENT, handleConsentChange);
     document.removeEventListener('click', handleDelegatedClick);
   };
 }
 
 export function trackEvent(eventName: string, params: Record<string, unknown> = {}): void {
-  if (typeof window === 'undefined' || typeof window.gtag !== 'function' || !IS_VALID_GA_ID) {
+  if (
+    typeof window === 'undefined' ||
+    typeof window.gtag !== 'function' ||
+    !IS_VALID_GA_ID ||
+    !hasAnalyticsConsent()
+  ) {
     return;
   }
   window.gtag('event', eventName, params);

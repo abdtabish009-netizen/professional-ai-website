@@ -713,7 +713,7 @@ export const SEO_LANDING_PAGES: SeoLandingPageData[] = [
     },
     keyCharacteristics: [
       'Engineered multi-layer containment integrating subgrade prep, geotextile cushion, HDPE liner, and anchor trenching.',
-      'Dual-track hot-wedge thermal welds create a sealed central air channel for 100% seam pressure testing.',
+      'Dual-track hot-wedge thermal welds create a sealed central air channel for continuous non-destructive seam pressure testing.',
       'Cast-in-place HDPE Poly Lock strips seal flexible HDPE liners watertight against concrete headwalls and sluice gates.',
       'Resists hydrostatic head, UV exposure, soil salts, and industrial chemical streams simultaneously.',
       'Custom extrusion-welded pipe boots eliminate seepage at intake, drain, and overflow penetrations.',
@@ -2169,4 +2169,7 @@ export const ALL_INDEXABLE_ROUTES = [
     changefreq: 'monthly',
     priority: '0.7',
   })),
+  { path: '/privacy-policy', lastmod: '2026-12-17', changefreq: 'monthly', priority: '0.5' },
+  { path: '/terms-and-conditions', lastmod: '2026-12-17', changefreq: 'monthly', priority: '0.5' },
+  { path: '/refund-policy', lastmod: '2026-12-17', changefreq: 'monthly', priority: '0.5' },
 ];

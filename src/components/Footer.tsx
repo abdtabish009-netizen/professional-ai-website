@@ -1,10 +1,10 @@
-import { MouseEvent, useState } from 'react';
+import { MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUp, ArrowUpRight, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, Mail, MapPin, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
-import { PrivacyModal } from './PrivacyModal';
 import { NAV_ITEMS, SITE_CONFIG } from '../data/siteConfig';
 import { APPLICATIONS_DATA, PRODUCTS_DATA, SERVICES_DATA } from '../data/engineeringData';
+import { requestOpenCookieSettings } from '../utils/consent';
 
 const PRODUCT_ROUTE_MAP: Record<string, string> = {
   hdpe: '/products/hdpe-geomembrane',
@@ -19,15 +19,12 @@ interface FooterProps {
 }
 
 export function Footer({ onNavigateSection }: FooterProps) {
-  const [privacyOpen, setPrivacyOpen] = useState(false);
-
   const handleAnchor = (e: MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
     onNavigateSection(id);
   };
 
   return (
-    <>
       <footer className="relative bg-[#102B3F] text-slate-300 overflow-hidden border-t border-white/10">
         <div className="bg-engineering-grid-dark absolute inset-0 pointer-events-none opacity-65" />
 
@@ -214,7 +211,8 @@ export function Footer({ onNavigateSection }: FooterProps) {
                 <div className="flex items-start gap-3">
                   <MapPin className="w-4 h-4 text-[#7DD3FC] shrink-0 mt-1" aria-hidden="true" />
                   <div>
-                    <p className="text-slate-200 leading-relaxed">{SITE_CONFIG.address}</p>
+                    <p className="font-semibold text-white">{SITE_CONFIG.companyName}</p>
+                    <p className="mt-0.5 text-slate-200 leading-relaxed">{SITE_CONFIG.address}</p>
                     <a
                       href={SITE_CONFIG.mapDirectionsUrl}
                       target="_blank"
@@ -256,54 +254,62 @@ export function Footer({ onNavigateSection }: FooterProps) {
                     ))}
                   </div>
                 </div>
+                <div className="flex items-start gap-3 pt-2 border-t border-white/10">
+                  <ShieldCheck className="w-4 h-4 text-[#7DD3FC] shrink-0 mt-0.5" aria-hidden="true" />
+                  <div className="text-xs text-slate-300 leading-relaxed space-y-0.5">
+                    <p className="font-semibold text-white">Grievance &amp; Compliance Officer Desk</p>
+                    <p>
+                      +92 300 4864923 · {SITE_CONFIG.email}
+                    </p>
+                    <Link
+                      to="/privacy-policy"
+                      className="inline-block text-[#7DD3FC] hover:text-white underline transition-colors"
+                    >
+                      View Privacy &amp; Grievance Notice
+                    </Link>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
           <p className="pt-6 text-xs text-slate-400 text-center sm:text-left leading-relaxed border-b border-white/10 pb-5">
             Talab ki lining · Khala aur nehar seepage control · Pani ka tank waterproofing · Fish
-            farm pond liner · HDPE geomembrane Lahore &amp; Pakistan
+            farm pond liner · HDPE geomembrane Lahore &amp; Pakistan · No hidden charges — itemized
+            written quotes
           </p>
 
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-            <p>
-              &copy; {new Date().getFullYear()} {SITE_CONFIG.companyName} — Official Website ·
-              Lahore, Pakistan. All rights reserved.
+          <div className="pt-6 flex flex-col lg:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <p className="text-center lg:text-left">
+              &copy; {new Date().getFullYear()} {SITE_CONFIG.companyName} — {SITE_CONFIG.address} All
+              website content, engineering schematics &amp; media reserved.
             </p>
-            <div className="flex flex-wrap items-center gap-5 sm:gap-6">
-              <Link to="/guides" className="hover:text-slate-200 transition-colors">
-                Guides
+            <div className="flex flex-wrap items-center justify-center lg:justify-end gap-x-5 gap-y-2">
+              <Link to="/privacy-policy" className="hover:text-slate-200 transition-colors">
+                Privacy Policy
               </Link>
-              <a
-                href="/#projects"
-                onClick={(e) => handleAnchor(e, 'projects')}
-                className="hover:text-slate-200 transition-colors"
-              >
-                Projects
-              </a>
-              <a
-                href="/#contact"
-                onClick={(e) => handleAnchor(e, 'contact')}
-                className="hover:text-slate-200 transition-colors"
-              >
-                Contact
-              </a>
-              <Link to="/seo-intelligence" className="hover:text-slate-200 transition-colors">
-                SEO Intelligence
+              <Link to="/terms-and-conditions" className="hover:text-slate-200 transition-colors">
+                Terms &amp; Conditions
+              </Link>
+              <Link to="/refund-policy" className="hover:text-slate-200 transition-colors">
+                Refund Policy
               </Link>
               <button
                 type="button"
-                onClick={() => setPrivacyOpen(true)}
+                onClick={requestOpenCookieSettings}
                 className="hover:text-slate-200 transition-colors cursor-pointer"
               >
-                Privacy Policy
+                Cookie Settings
               </button>
+              <Link to="/guides" className="hover:text-slate-200 transition-colors">
+                Guides
+              </Link>
+              <Link to="/seo-intelligence" className="hover:text-slate-200 transition-colors">
+                SEO Intelligence
+              </Link>
             </div>
           </div>
         </div>
       </footer>
-
-      <PrivacyModal open={privacyOpen} onClose={() => setPrivacyOpen(false)} />
-    </>
   );
 }

@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, MapPin } from 'lucide-react';
 import { SITE_CONFIG } from '../data/siteConfig';
+import {
+  CONSENT_UPDATED_EVENT,
+  ConsentPreferences,
+  hasFunctionalConsent,
+} from '../utils/consent';
 
 interface LazyGoogleMapProps {
   className?: string;
@@ -10,10 +15,29 @@ export function LazyGoogleMap({
   className = 'rounded-xl overflow-hidden border border-slate-200 bg-[#F4F7F8] h-[340px] sm:h-[400px]',
 }: LazyGoogleMapProps) {
   const [shouldLoad, setShouldLoad] = useState(false);
+  const [functionalAllowed, setFunctionalAllowed] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (shouldLoad || typeof window === 'undefined') return;
+    setFunctionalAllowed(hasFunctionalConsent());
+
+    const handleConsentChange = (event: Event) => {
+      const detail = (event as CustomEvent<ConsentPreferences>).detail;
+      const next = Boolean(detail?.functional);
+      setFunctionalAllowed(next);
+      if (!next) {
+        setShouldLoad(false);
+      }
+    };
+
+    window.addEventListener(CONSENT_UPDATED_EVENT, handleConsentChange);
+    return () => {
+      window.removeEventListener(CONSENT_UPDATED_EVENT, handleConsentChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (shouldLoad || !functionalAllowed || typeof window === 'undefined') return;
     const el = containerRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
 
@@ -29,7 +53,7 @@ export function LazyGoogleMap({
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [shouldLoad]);
+  }, [shouldLoad, functionalAllowed]);
 
   return (
     <div ref={containerRef} className={className}>
@@ -51,7 +75,11 @@ export function LazyGoogleMap({
             Zainab Tower, Model Town Link Road, Lahore
           </p>
           <p className="mt-1 text-xs sm:text-sm text-[#475569] max-w-md">{SITE_CONFIG.address}</p>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+          <p className="mt-2 text-[11px] text-[#516270] max-w-md">
+            Loading the interactive map connects to Google Maps. Click below to load on demand or
+            open directions externally.
+          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={() => setShouldLoad(true)}

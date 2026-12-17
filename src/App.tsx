@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { WhatsAppFloating } from './components/WhatsAppFloating';
+import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { RouteSeoHead } from './components/RouteSeoHead';
 import { HeroAndServices } from './components/sections/HeroAndServices';
@@ -11,6 +12,11 @@ import { TechnologyAndProducts } from './components/sections/TechnologyAndProduc
 import { ApplicationsProjectsAboutContact } from './components/sections/ApplicationsProjectsAboutContact';
 import { SeoLandingRouteByPath } from './components/pages/SeoLandingPage';
 import { GuideArticleRouteBySlug, GuidesIndexPage } from './components/pages/GuidesPages';
+import {
+  PrivacyPolicyPage,
+  RefundCancellationPage,
+  TermsConditionsPage,
+} from './components/pages/LegalPages';
 import { NAV_ITEMS, SECTION_SEO_META } from './data/siteConfig';
 import { initAnalytics, trackPageView, trackQuoteRequest } from './utils/analytics';
 
@@ -329,6 +335,9 @@ export default function App() {
                 </Suspense>
               }
             />
+            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+            <Route path="/terms-and-conditions" element={<TermsConditionsPage />} />
+            <Route path="/refund-policy" element={<RefundCancellationPage />} />
             <Route path="/hdpe-geomembrane" element={<Navigate to="/products/hdpe-geomembrane" replace />} />
             <Route path="/lldpe-geomembrane" element={<Navigate to="/products/lldpe-geomembrane" replace />} />
             <Route path="/pvc-geomembrane" element={<Navigate to="/products/pvc-geomembrane" replace />} />
@@ -346,6 +355,7 @@ export default function App() {
 
         <Footer onNavigateSection={scrollToSection} />
         <WhatsAppFloating />
+        <CookieConsentBanner />
       </div>
   );
 }
