@@ -115,6 +115,7 @@ export function TechnologyAndProducts({
 
   useEffect(() => {
     if (!activeProduct && !reportModalOpen) return;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setActiveProduct(null);
@@ -122,7 +123,10 @@ export function TechnologyAndProducts({
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [activeProduct, reportModalOpen]);
 
   const openReportModalForProduct = (productName: string) => {
@@ -238,7 +242,7 @@ export function TechnologyAndProducts({
       {/* 04. TECHNOLOGY SECTION */}
       <section
         id="technology"
-        className="py-20 lg:py-28 bg-[#102B3F] text-white relative overflow-hidden"
+        className="perf-section py-20 lg:py-28 bg-[#102B3F] text-white relative overflow-hidden"
       >
         <div className="bg-engineering-grid-dark absolute inset-0 pointer-events-none" />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -279,11 +283,11 @@ export function TechnologyAndProducts({
                 })}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div key={activeTechTab} className="ee-panel-swap grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {currentTab.items.map((item) => (
                   <div
                     key={item.name}
-                    className="p-5 rounded-xl border border-white/10 bg-white/5 hover:border-[#7DD3FC]/40 transition-colors"
+                    className="ee-card-lift p-5 rounded-xl border border-white/10 bg-white/5 hover:border-[#7DD3FC]/40"
                   >
                     <h3 className="font-display text-base font-bold text-[#7DD3FC]">
                       {item.name}
@@ -295,8 +299,8 @@ export function TechnologyAndProducts({
 
               {/* Technical Field Photography Pair */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                <div className="rounded-xl overflow-hidden border border-white/15 bg-[#0B1E2E]">
-                  <div className="aspect-[4/3]">
+                <div className="group ee-card-lift rounded-xl overflow-hidden border border-white/15 bg-[#0B1E2E]">
+                  <div className="aspect-[4/3] overflow-hidden">
                     <img
                       src={MEDIA_REGISTRY.images.leakageTestingQa}
                       alt="Quality control technician testing dual-track HDPE geomembrane seam with air pressure gauge"
@@ -305,15 +309,15 @@ export function TechnologyAndProducts({
                       referrerPolicy="no-referrer"
                       loading="lazy"
                       decoding="async"
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
                   <p className="px-4 py-2.5 text-xs text-slate-300">
                     Dual-track air-channel pressure verification for seam integrity
                   </p>
                 </div>
-                <div className="rounded-xl overflow-hidden border border-white/15 bg-[#0B1E2E]">
-                  <div className="aspect-[4/3]">
+                <div className="group ee-card-lift rounded-xl overflow-hidden border border-white/15 bg-[#0B1E2E]">
+                  <div className="aspect-[4/3] overflow-hidden">
                     <img
                       src={MEDIA_REGISTRY.images.extrusionWeldingDetail}
                       alt="Extrusion fillet welding around HDPE pipe penetration boot and Poly Lock junction"
@@ -322,7 +326,7 @@ export function TechnologyAndProducts({
                       referrerPolicy="no-referrer"
                       loading="lazy"
                       decoding="async"
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
                   <p className="px-4 py-2.5 text-xs text-slate-300">
@@ -350,15 +354,15 @@ export function TechnologyAndProducts({
                         key={layer.id}
                         type="button"
                         onClick={() => setActiveLayer(layer.id)}
-                        className={`w-full text-left px-3.5 py-3 rounded-lg border transition-colors cursor-pointer flex items-center justify-between gap-3 ${
+                        className={`w-full text-left px-3.5 py-3 rounded-lg border transition-all duration-200 cursor-pointer flex items-center justify-between gap-3 ${
                           isSelected
-                            ? 'border-[#138A8A] bg-[#138A8A]/20 text-white'
-                            : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
+                            ? 'border-[#138A8A] bg-[#138A8A]/20 text-white shadow-xs'
+                            : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:border-white/25'
                         }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <span
-                            className={`font-mono-tech text-xs px-2 py-0.5 rounded ${
+                            className={`font-mono-tech text-xs px-2 py-0.5 rounded transition-colors duration-200 ${
                               isSelected
                                 ? 'bg-[#138A8A] text-white font-semibold'
                                 : 'bg-white/10 text-slate-300'
@@ -372,13 +376,21 @@ export function TechnologyAndProducts({
                             </p>
                           </div>
                         </div>
-                        <ChevronRight className="w-4 h-4 shrink-0 text-[#7DD3FC]" aria-hidden="true" />
+                        <ChevronRight
+                          className={`w-4 h-4 shrink-0 text-[#7DD3FC] transition-transform duration-200 ${
+                            isSelected ? 'translate-x-0.5' : ''
+                          }`}
+                          aria-hidden="true"
+                        />
                       </button>
                     );
                   })}
                 </div>
 
-                <div className="mt-4 p-4 rounded-lg bg-[#102B3F] border border-white/10">
+                <div
+                  key={selectedLayer.id}
+                  className="ee-panel-swap mt-4 p-4 rounded-lg bg-[#102B3F] border border-white/10"
+                >
                   <p className="font-mono-tech text-xs text-[#7DD3FC]">
                     {selectedLayer.code} · {selectedLayer.subtitle}
                   </p>
@@ -411,9 +423,16 @@ export function TechnologyAndProducts({
                     stroke="#E2E8F0"
                     strokeWidth="3"
                     strokeDasharray="5 3"
+                    className="ee-flow-dash"
                   />
                   <path d="M97 45V72H114V35H180L330 138" stroke="#7DD3FC" strokeWidth="3" />
-                  <path d="M248 102H330" stroke="#138A8A" strokeWidth="2" strokeDasharray="4 4" />
+                  <path
+                    d="M248 102H330"
+                    stroke="#138A8A"
+                    strokeWidth="2"
+                    strokeDasharray="4 4"
+                    className="ee-flow-dash"
+                  />
                   <text x="16" y="30" fill="#94A3B8" fontSize="9.5" fontFamily="monospace">
                     Compacted Berm
                   </text>
@@ -489,7 +508,7 @@ export function TechnologyAndProducts({
       </section>
 
       {/* 05. PRODUCTS SECTION (Material Catalog + Client Product Reports) */}
-      <section id="products" className="py-20 lg:py-28 bg-white border-b border-slate-200/80">
+      <section id="products" className="perf-section py-20 lg:py-28 bg-white border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
             <div className="max-w-2xl">
@@ -579,8 +598,8 @@ export function TechnologyAndProducts({
               );
 
               return (
-                <Reveal key={product.id} delayMs={idx * 40}>
-                  <article className="rounded-2xl border border-slate-200 bg-[#F4F7F8]/60 overflow-hidden hover:border-[#176B87]/40 transition-colors">
+                <Reveal key={product.id} delayMs={idx * 40} variant="scale">
+                  <article className="ee-card-lift rounded-2xl border border-slate-200 bg-[#F4F7F8]/60 overflow-hidden hover:border-[#176B87]/40 hover:shadow-md">
                     <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
                       <div className="lg:col-span-5 min-h-[250px] lg:min-h-[340px]">
                         <ProductSchematic product={product} className="h-full w-full" />
@@ -709,7 +728,7 @@ export function TechnologyAndProducts({
           onClick={() => setActiveProduct(null)}
         >
           <div
-            className="w-full max-w-3xl rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+            className="ee-modal-enter w-full max-w-3xl rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-6 py-5 bg-[#102B3F] text-white flex items-start justify-between gap-4">
@@ -841,7 +860,7 @@ export function TechnologyAndProducts({
           onClick={() => setReportModalOpen(false)}
         >
           <div
-            className="w-full max-w-2xl rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col"
+            className="ee-modal-enter w-full max-w-2xl rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-6 py-5 bg-[#102B3F] text-white flex items-start justify-between gap-4">

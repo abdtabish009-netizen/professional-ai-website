@@ -85,6 +85,7 @@ export function HeroAndServices({
   const [videoPlaying, setVideoPlaying] = useState(false);
   const [reelSlideIndex, setReelSlideIndex] = useState(0);
   const [reelAutoPlaying, setReelAutoPlaying] = useState(true);
+  const [videoError, setVideoError] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const activeReel = videoReels[activeReelIndex] ?? videoReels[0];
 
@@ -96,16 +97,28 @@ export function HeroAndServices({
   }, [slides.length]);
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const nextIdx = (activeSlide + 1) % slides.length;
+    const preloadNext = new window.Image();
+    preloadNext.src = slides[nextIdx].src;
+  }, [activeSlide, slides]);
+
+  useEffect(() => {
     if (!selectedService) return;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setSelectedService(null);
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [selectedService]);
 
   useEffect(() => {
     setVideoPlaying(false);
+    setVideoError(false);
     setReelSlideIndex(0);
     setReelAutoPlaying(true);
   }, [activeReelIndex]);
@@ -121,6 +134,7 @@ export function HeroAndServices({
   }, [activeReel, reelAutoPlaying]);
 
   const handlePlayVideo = () => {
+    setVideoError(false);
     setVideoPlaying(true);
     window.setTimeout(() => {
       videoRef.current?.play().catch(() => {
@@ -178,12 +192,12 @@ export function HeroAndServices({
 
         <div className="relative z-20 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 pb-20 lg:pt-32 lg:pb-24">
           <div className="max-w-4xl">
-            <p className="text-[11px] sm:text-xs font-semibold tracking-[0.2em] text-[#7DD3FC] uppercase">
+            <p className="ee-hero-enter text-[11px] sm:text-xs font-semibold tracking-[0.2em] text-[#7DD3FC] uppercase">
               ENVIRO ENGINEERS · Official Website · Lahore, Pakistan
             </p>
 
             {/* Stylish Editorial Hero Headline */}
-            <h1 className="mt-5 font-display text-4xl sm:text-5xl lg:text-[4rem] font-extrabold tracking-tight text-white leading-[1.06] text-balance">
+            <h1 className="ee-hero-enter ee-hero-delay-1 mt-5 font-display text-4xl sm:text-5xl lg:text-[4rem] font-extrabold tracking-tight text-white leading-[1.06] text-balance">
               <span className="block text-sm sm:text-base font-bold tracking-[0.14em] text-[#BAE6FD] uppercase mb-3">
                 ENVIRO ENGINEERS — Industrial &amp; Environmental Engineering Supplier
               </span>
@@ -216,7 +230,7 @@ export function HeroAndServices({
               .
             </h1>
 
-            <p className="mt-7 text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl">
+            <p className="ee-hero-enter ee-hero-delay-2 mt-7 text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl">
               ENVIRO ENGINEERS (Enviro Engineers Pakistan) is an industrial equipment supplier and
               environmental engineering solutions provider based on Model Town Link Road,
               Lahore—delivering HDPE, LLDPE, and PVC geomembranes, geotextiles, Poly Lock systems,
@@ -224,17 +238,17 @@ export function HeroAndServices({
               waterproofing, and fresh water storage nationwide.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3 sm:gap-3.5">
+            <div className="ee-hero-enter ee-hero-delay-3 mt-8 flex flex-wrap items-center gap-3 sm:gap-3.5">
               <a
                 href="#services"
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigateSection('services');
                 }}
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-lg bg-[#176B87] hover:bg-[#138A8A] text-white text-sm font-semibold shadow-lg shadow-[#0B1E2E]/40 transition-all duration-200 cursor-pointer whitespace-nowrap"
+                className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-lg bg-[#176B87] hover:bg-[#138A8A] text-white text-sm font-semibold shadow-lg shadow-[#0B1E2E]/40 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer whitespace-nowrap"
               >
                 <span>Explore Our Solutions</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
               </a>
               <a
                 href="#contact"
@@ -242,7 +256,7 @@ export function HeroAndServices({
                   e.preventDefault();
                   onNavigateSection('contact');
                 }}
-                className="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-lg bg-white/12 hover:bg-white/22 border border-white/30 backdrop-blur-xs text-white text-sm font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-lg bg-white/12 hover:bg-white/22 border border-white/30 backdrop-blur-xs text-white text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer whitespace-nowrap"
               >
                 <span>Discuss Your Project</span>
                 <ArrowUpRight className="w-4 h-4 text-[#7DD3FC]" aria-hidden="true" />
@@ -253,7 +267,7 @@ export function HeroAndServices({
                   e.preventDefault();
                   onNavigateSection('office-location');
                 }}
-                className="inline-flex items-center gap-2 px-4 py-3.5 rounded-lg bg-white/8 hover:bg-white/18 border border-white/20 backdrop-blur-xs text-slate-100 text-sm font-medium transition-all duration-200 cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-4 py-3.5 rounded-lg bg-white/8 hover:bg-white/18 border border-white/20 backdrop-blur-xs text-slate-100 text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
               >
                 <MapPin className="w-4 h-4 text-[#7DD3FC]" aria-hidden="true" />
                 <span>Lahore Office &amp; Map</span>
@@ -262,7 +276,7 @@ export function HeroAndServices({
                 href={SITE_CONFIG.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-3.5 rounded-lg bg-[#236B50] hover:bg-[#1b543f] text-white text-sm font-semibold shadow-md transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-4 py-3.5 rounded-lg bg-[#236B50] hover:bg-[#1b543f] text-white text-sm font-semibold shadow-md transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] whitespace-nowrap"
               >
                 <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>WhatsApp · {SITE_CONFIG.whatsappDisplay}</span>
@@ -322,8 +336,8 @@ export function HeroAndServices({
               </a>
             </div>
             {/* Business Classification & Operational Standards Strip */}
-            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="rounded-xl border border-white/15 bg-[#081725]/65 backdrop-blur-xs px-4 py-3">
+            <div className="ee-hero-enter ee-hero-delay-4 mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="ee-card-lift rounded-xl border border-white/15 hover:border-[#7DD3FC]/45 bg-[#081725]/65 backdrop-blur-xs px-4 py-3">
                 <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[#7DD3FC]">
                   01 · Material Supply
                 </p>
@@ -331,7 +345,7 @@ export function HeroAndServices({
                   HDPE · LLDPE · PVC · Geotextile · Poly Lock
                 </p>
               </div>
-              <div className="rounded-xl border border-white/15 bg-[#081725]/65 backdrop-blur-xs px-4 py-3">
+              <div className="ee-card-lift rounded-xl border border-white/15 hover:border-[#4FD1C5]/45 bg-[#081725]/65 backdrop-blur-xs px-4 py-3">
                 <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[#4FD1C5]">
                   02 · Field Installation
                 </p>
@@ -339,7 +353,7 @@ export function HeroAndServices({
                   Hot-Wedge &amp; Extrusion Seam Welding
                 </p>
               </div>
-              <div className="rounded-xl border border-white/15 bg-[#081725]/65 backdrop-blur-xs px-4 py-3">
+              <div className="ee-card-lift rounded-xl border border-white/15 hover:border-[#86EFAC]/45 bg-[#081725]/65 backdrop-blur-xs px-4 py-3">
                 <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[#86EFAC]">
                   03 · Seam Inspection QA
                 </p>
@@ -347,7 +361,7 @@ export function HeroAndServices({
                   Air-Channel Pressure &amp; Vacuum-Box Tests
                 </p>
               </div>
-              <div className="rounded-xl border border-white/15 bg-[#081725]/65 backdrop-blur-xs px-4 py-3">
+              <div className="ee-card-lift rounded-xl border border-white/15 hover:border-[#BAE6FD]/45 bg-[#081725]/65 backdrop-blur-xs px-4 py-3">
                 <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[#BAE6FD]">
                   04 · Maintenance Care
                 </p>
@@ -360,14 +374,22 @@ export function HeroAndServices({
 
           {/* Slideshow Navigation Bar */}
           <div className="mt-12 pt-6 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3 text-xs sm:text-sm text-slate-200">
-              <span className="font-mono-tech text-[#7DD3FC]">
-                0{activeSlide + 1} / 0{slides.length}
-              </span>
-              <span className="text-slate-400" aria-hidden="true">
-                ·
-              </span>
-              <span className="font-medium text-white">{slides[activeSlide].caption}</span>
+            <div className="space-y-2 max-w-md">
+              <div className="flex items-center gap-3 text-xs sm:text-sm text-slate-200">
+                <span className="font-mono-tech text-[#7DD3FC]">
+                  0{activeSlide + 1} / 0{slides.length}
+                </span>
+                <span className="text-slate-400" aria-hidden="true">
+                  ·
+                </span>
+                <span className="font-medium text-white">{slides[activeSlide].caption}</span>
+              </div>
+              <div className="h-[2px] w-48 rounded-full bg-white/15 overflow-hidden" aria-hidden="true">
+                <div
+                  key={activeSlide}
+                  className="ee-slide-progress h-full w-full bg-gradient-to-r from-[#38BDF8] to-[#2DD4BF]"
+                />
+              </div>
             </div>
 
             <div className="flex items-center gap-4">
@@ -418,7 +440,7 @@ export function HeroAndServices({
             onNavigateSection('capabilities');
           }}
           aria-label="Scroll to engineering capabilities and field videos"
-          className="hidden md:inline-flex items-center gap-2 absolute bottom-6 left-1/2 -translate-x-1/2 z-20 text-xs font-medium text-slate-300 hover:text-white transition-colors cursor-pointer"
+          className="ee-float-slow hidden md:inline-flex items-center gap-2 absolute bottom-6 left-1/2 -translate-x-1/2 z-20 text-xs font-medium text-slate-300 hover:text-white transition-colors cursor-pointer"
         >
           <span>Scroll</span>
           <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
@@ -429,7 +451,7 @@ export function HeroAndServices({
       <CapabilitiesMarquee onNavigateSection={onNavigateSection} />
 
       {/* 02. EARLY FIELD VIDEO & ENGINEERING REELS SHOWCASE (Positioned right after Capabilities) */}
-      <section id="video" className="py-20 lg:py-24 bg-[#102B3F] text-white relative overflow-hidden">
+      <section id="video" className="perf-section py-20 lg:py-24 bg-[#102B3F] text-white relative overflow-hidden">
         <div className="bg-engineering-grid-dark absolute inset-0 pointer-events-none" />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mb-10">
@@ -450,7 +472,7 @@ export function HeroAndServices({
               {/* Main 16:9 Video / Visual Walkthrough Player */}
               <div className="lg:col-span-8 rounded-2xl overflow-hidden border border-white/15 bg-[#0B1E2E] shadow-2xl flex flex-col">
                 <div className="relative aspect-video bg-black overflow-hidden">
-                  {activeReel.videoSrc ? (
+                  {activeReel.videoSrc && !videoError ? (
                     !videoPlaying ? (
                       <>
                         <img
@@ -459,7 +481,7 @@ export function HeroAndServices({
                           width={1376}
                           height={768}
                           referrerPolicy="no-referrer"
-                          loading="lazy"
+                          loading="eager"
                           decoding="async"
                           className="w-full h-full object-cover object-top scale-105 opacity-85"
                         />
@@ -488,6 +510,10 @@ export function HeroAndServices({
                         poster={activeReel.posterSrc}
                         controls
                         playsInline
+                        onError={() => {
+                          setVideoError(true);
+                          setVideoPlaying(false);
+                        }}
                         className="w-full h-full object-contain bg-black"
                       >
                         Your browser does not support video playback.
@@ -688,7 +714,7 @@ export function HeroAndServices({
       </section>
 
       {/* 03. HOMEPAGE STORY, REAL PAKISTANI VILLAGE FIELD VIEWS, 8-POINT GUIDE & LAHORE MAP */}
-      <section id="brand-intro" className="py-20 lg:py-28 bg-white border-b border-slate-200/80">
+      <section id="brand-intro" className="perf-section py-20 lg:py-28 bg-white border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20 lg:space-y-24">
           {/* Part A: Simple, Clear Village-to-Industry Introduction */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch">
@@ -836,8 +862,8 @@ export function HeroAndServices({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {UPLOADED_FIELD_GALLERY.map((item, idx) => (
-                <Reveal key={item.id} delayMs={idx * 40}>
-                  <figure className="h-full flex flex-col rounded-xl border border-slate-200 bg-[#F4F7F8] overflow-hidden">
+                <Reveal key={item.id} delayMs={idx * 45} variant="scale">
+                  <figure className="group ee-card-lift h-full flex flex-col rounded-xl border border-slate-200 bg-[#F4F7F8] overflow-hidden hover:border-[#176B87]/50 hover:shadow-md">
                     <div className="aspect-[4/3] overflow-hidden bg-[#102B3F]">
                       <img
                         src={item.src}
@@ -847,7 +873,7 @@ export function HeroAndServices({
                         referrerPolicy="no-referrer"
                         loading="lazy"
                         decoding="async"
-                        className={`w-full h-full object-cover ${
+                        className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${
                           item.cropTop ? 'object-top scale-105' : 'object-center'
                         }`}
                       />
@@ -891,8 +917,8 @@ export function HeroAndServices({
               {PAKISTAN_WATER_PROTECTION_POINTS.map((point, idx) => {
                 const isReversed = idx % 2 === 1;
                 return (
-                  <Reveal key={point.number} delayMs={40}>
-                    <article className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center rounded-2xl border border-slate-200 bg-[#F4F7F8]/55 p-5 sm:p-7 lg:p-9">
+                  <Reveal key={point.number} delayMs={40} variant={isReversed ? 'right' : 'left'}>
+                    <article className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center rounded-2xl border border-slate-200 bg-[#F4F7F8]/55 hover:border-[#176B87]/35 transition-colors p-5 sm:p-7 lg:p-9">
                       {/* Different-View Photograph */}
                       <div
                         className={`lg:col-span-6 ${
@@ -1023,8 +1049,8 @@ export function HeroAndServices({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
               {PAKISTAN_TERRAIN_CRITERIA.map((item, idx) => (
-                <Reveal key={item.code} delayMs={idx * 45}>
-                  <article className="group h-full flex flex-col rounded-2xl border border-slate-200 bg-white overflow-hidden hover:border-[#176B87]/50 hover:shadow-md transition-all duration-200">
+                <Reveal key={item.code} delayMs={(idx % 2) * 50} variant="scale">
+                  <article className="ee-card-lift group h-full flex flex-col rounded-2xl border border-slate-200 bg-white overflow-hidden hover:border-[#176B87]/50 hover:shadow-md">
                     {item.image ? (
                       <div className="relative aspect-[16/9] overflow-hidden bg-[#102B3F]">
                         <img
@@ -1204,7 +1230,7 @@ export function HeroAndServices({
       {/* 04. SERVICES SECTION */}
       <section
         id="services"
-        className="py-20 lg:py-28 bg-[#F4F7F8] bg-engineering-grid border-b border-slate-200/80"
+        className="perf-section py-20 lg:py-28 bg-[#F4F7F8] bg-engineering-grid border-b border-slate-200/80"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mb-12">
@@ -1244,8 +1270,8 @@ export function HeroAndServices({
               )}`;
 
               return (
-                <Reveal key={service.id} delayMs={idx * 35}>
-                  <article className="group h-full flex flex-col bg-white rounded-xl border border-slate-200 overflow-hidden hover:border-[#176B87]/50 hover:shadow-md transition-all duration-200">
+                <Reveal key={service.id} delayMs={(idx % 4) * 40} variant="scale">
+                  <article className="ee-card-lift group h-full flex flex-col bg-white rounded-xl border border-slate-200 overflow-hidden hover:border-[#176B87]/50 hover:shadow-lg">
                     <div className="aspect-[4/3] overflow-hidden bg-[#102B3F]">
                       <img
                         src={service.image}
@@ -1408,7 +1434,7 @@ export function HeroAndServices({
           onClick={() => setSelectedService(null)}
         >
           <div
-            className="w-full max-w-3xl rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+            className="ee-modal-enter w-full max-w-3xl rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative h-48 sm:h-56 bg-[#102B3F] shrink-0">

@@ -126,10 +126,10 @@ export function CapabilitiesMarquee({ onNavigateSection }: CapabilitiesMarqueePr
           e.preventDefault();
           onNavigateSection(item.targetSection);
         }}
-        className="group w-[300px] sm:w-[320px] shrink-0 rounded-2xl border border-slate-200/90 bg-white px-4 py-3.5 shadow-[0_2px_10px_rgba(16,43,63,0.03)] hover:border-[#176B87]/50 hover:shadow-md transition-all duration-200 flex items-center justify-between gap-3.5 text-left cursor-pointer"
+        className="group ee-card-lift w-[300px] sm:w-[320px] shrink-0 rounded-2xl border border-slate-200/90 bg-white px-4 py-3.5 shadow-[0_2px_10px_rgba(16,43,63,0.03)] hover:border-[#176B87]/50 hover:shadow-md flex items-center justify-between gap-3.5 text-left cursor-pointer"
       >
         <div className="flex items-center gap-3.5 min-w-0">
-          <span className="w-11 h-11 rounded-xl bg-[#0A1F33] text-[#7DD3FC] flex items-center justify-center shrink-0 group-hover:bg-[#176B87] group-hover:text-white transition-colors">
+          <span className="w-11 h-11 rounded-xl bg-[#0A1F33] text-[#7DD3FC] flex items-center justify-center shrink-0 group-hover:bg-[#176B87] group-hover:text-white group-hover:scale-105 transition-all duration-200">
             <Icon className="w-5 h-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
@@ -176,8 +176,16 @@ export function CapabilitiesMarquee({ onNavigateSection }: CapabilitiesMarqueePr
         </div>
       </div>
 
-      {/* Dual-row pause-on-hover horizontal marquee */}
-      <div className="marquee-group space-y-4">
+      {/* Dual-row pause-on-hover horizontal marquee with smooth mist edge fades */}
+      <div className="marquee-group relative space-y-4">
+        <div
+          aria-hidden="true"
+          className="hidden sm:block pointer-events-none absolute inset-y-0 left-0 w-16 lg:w-28 z-10 bg-gradient-to-r from-[#F4F7F8] to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="hidden sm:block pointer-events-none absolute inset-y-0 right-0 w-16 lg:w-28 z-10 bg-gradient-to-l from-[#F4F7F8] to-transparent"
+        />
         <div className="flex w-max gap-4 animate-marquee-left">
           {ROW_ONE_CAPABILITIES.map((item) => renderCard(item, 'r1a'))}
           {ROW_ONE_CAPABILITIES.map((item) => renderCard(item, 'r1b'))}

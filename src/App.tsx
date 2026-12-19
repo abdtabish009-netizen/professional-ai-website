@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { Component, ErrorInfo, lazy, ReactNode, Suspense, useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Navbar } from './components/Navbar';
@@ -62,6 +62,60 @@ const FALLBACK_LANDING_LINKS = [
   },
 ] as const;
 
+interface ErrorBoundaryState {
+  hasError: boolean;
+}
+
+class AppErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryState> {
+  state: ErrorBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): ErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  componentDidCatch(_error: Error, _info: ErrorInfo): void {
+    // Prevent uncaught route errors from leaving visitors on a blank viewport
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <section className="min-h-[60vh] bg-[#F4F7F8] flex items-center justify-center px-4 py-28">
+          <div className="max-w-lg w-full rounded-2xl bg-white border border-slate-200 p-8 text-center shadow-sm space-y-4">
+            <p className="font-mono-tech text-xs font-semibold uppercase tracking-widest text-[#176B87]">
+              ENVIRO ENGINEERS
+            </p>
+            <h1 className="font-display text-2xl font-bold text-[#102B3F]">
+              Unable to Load This View
+            </h1>
+            <p className="text-sm text-[#516270] leading-relaxed">
+              A temporary display or network issue interrupted loading. Refresh the page or return
+              to the homepage to continue.
+            </p>
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="px-5 py-2.5 rounded-lg bg-[#176B87] hover:bg-[#102B3F] text-white text-xs font-semibold transition-colors cursor-pointer"
+              >
+                Reload Page
+              </button>
+              <a
+                href="/"
+                className="px-5 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-[#102B3F] text-xs font-semibold transition-colors"
+              >
+                Return to Homepage
+              </a>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    return this.props.children;
+  }
+}
+
 function scrollElementIntoView(sectionId: string): boolean {
   const el = document.getElementById(sectionId);
   if (!el) return false;
@@ -77,6 +131,21 @@ function scrollElementIntoView(sectionId: string): boolean {
     top: Math.max(0, targetTop),
     behavior: prefersReducedMotion ? 'auto' : 'smooth',
   });
+
+  // Re-align once if off-screen perf-section heights expand during smooth scrolling
+  if (!prefersReducedMotion) {
+    window.setTimeout(() => {
+      const currentEl = document.getElementById(sectionId);
+      if (!currentEl) return;
+      const drift = currentEl.getBoundingClientRect().top - headerOffset;
+      if (Math.abs(drift) > 48) {
+        window.scrollTo({
+          top: Math.max(0, window.scrollY + drift),
+          behavior: 'smooth',
+        });
+      }
+    }, 450);
+  }
   return true;
 }
 
@@ -177,6 +246,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    document.body.style.overflow = '';
     trackPageView(`${location.pathname}${location.hash}`);
   }, [location.pathname, location.hash]);
 
@@ -250,8 +320,10 @@ export default function App() {
   useEffect(() => {
     if (!isHomeRoute) return;
 
+    let rafId = 0;
     const sectionIds = NAV_ITEMS.map((item) => item.id);
-    const handleScrollSpy = () => {
+    const updateScrollSpy = () => {
+      rafId = 0;
       const scrollMarker = window.scrollY + (window.innerWidth >= 1024 ? 140 : 110);
       let current = sectionIds[0];
 
@@ -261,12 +333,21 @@ export default function App() {
           current = id;
         }
       }
-      setActiveSection(current);
+      setActiveSection((prev) => (prev === current ? prev : current));
     };
 
-    handleScrollSpy();
+    const handleScrollSpy = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateScrollSpy);
+      }
+    };
+
+    updateScrollSpy();
     window.addEventListener('scroll', handleScrollSpy, { passive: true });
-    return () => window.removeEventListener('scroll', handleScrollSpy);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', handleScrollSpy);
+    };
   }, [isHomeRoute]);
 
   return (
@@ -275,7 +356,8 @@ export default function App() {
         <Navbar activeSection={activeSection} onNavigateSection={scrollToSection} />
 
         <main className="flex-1">
-          <Routes>
+          <AppErrorBoundary key={location.pathname}>
+            <Routes>
             <Route
               path="/"
               element={
@@ -350,7 +432,8 @@ export default function App() {
             <Route path="/about" element={<Navigate to="/#about" replace />} />
             <Route path="/contact" element={<Navigate to="/#contact" replace />} />
             <Route path="*" element={<NotFoundPage />} />
-          </Routes>
+            </Routes>
+          </AppErrorBoundary>
         </main>
 
         <Footer onNavigateSection={scrollToSection} />

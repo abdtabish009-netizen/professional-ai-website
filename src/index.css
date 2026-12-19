@@ -22,7 +22,8 @@
     background-color: var(--brand-mist);
   }
 
-  section[id] {
+  section[id],
+  div[id] {
     scroll-margin-top: 4.5rem;
   }
 
@@ -79,31 +80,131 @@
   will-change: transform;
 }
 
-@keyframes marqueeLeft {
+@keyframes eeEnterUp {
   0% {
-    transform: translateX(0);
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
   }
   100% {
-    transform: translateX(-50%);
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.ee-hero-enter {
+  animation: eeEnterUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ee-hero-delay-1 {
+  animation-delay: 60ms;
+}
+
+.ee-hero-delay-2 {
+  animation-delay: 120ms;
+}
+
+.ee-hero-delay-3 {
+  animation-delay: 180ms;
+}
+
+.ee-hero-delay-4 {
+  animation-delay: 240ms;
+}
+
+@keyframes eeSlideProgress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.ee-slide-progress {
+  transform-origin: left;
+  animation: eeSlideProgress 6s linear forwards;
+  will-change: transform;
+}
+
+@keyframes eeFloatSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 5px, 0);
+  }
+}
+
+.ee-float-slow {
+  animation: eeFloatSlow 2.6s ease-in-out infinite;
+}
+
+@keyframes eePanelSwap {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.ee-panel-swap {
+  animation: eePanelSwap 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes eeModalEnter {
+  0% {
+    opacity: 0;
+    transform: scale(0.97) translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.ee-modal-enter {
+  animation: eeModalEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes eeFlowDash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.ee-flow-dash {
+  animation: eeFlowDash 2.4s linear infinite;
+}
+
+@keyframes marqueeLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
 @keyframes marqueeRight {
   0% {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
   100% {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .animate-marquee-left {
-  animation: marqueeLeft 42s linear infinite;
+  animation: marqueeLeft 40s linear infinite;
   will-change: transform;
 }
 
 .animate-marquee-right {
-  animation: marqueeRight 46s linear infinite;
+  animation: marqueeRight 44s linear infinite;
   will-change: transform;
 }
 
@@ -112,3 +213,19 @@
   animation-play-state: paused;
 }
 
+/* Skips layout & paint work for off-screen sections while preserving instant anchor jumps */
+.perf-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 850px;
+}
+
+/* Smooth engineering hover elevation for interactive showcase cards */
+.ee-card-lift {
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.2s ease;
+}
+
+.ee-card-lift:hover {
+  transform: translate3d(0, -3px, 0);
+}

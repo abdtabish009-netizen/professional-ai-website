@@ -167,11 +167,15 @@ export function ApplicationsProjectsAboutContact({
 
   useEffect(() => {
     if (!activeProject) return;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setActiveProject(null);
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [activeProject]);
 
   const filteredProjects =
@@ -276,7 +280,7 @@ export function ApplicationsProjectsAboutContact({
   return (
     <>
       {/* 06. APPLICATIONS SECTION */}
-      <section id="applications" className="py-20 lg:py-28 bg-[#F4F7F8] border-b border-slate-200/80">
+      <section id="applications" className="perf-section py-20 lg:py-28 bg-[#F4F7F8] border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mb-12">
             <p className="text-xs font-semibold tracking-wider text-[#176B87] uppercase">
@@ -294,8 +298,8 @@ export function ApplicationsProjectsAboutContact({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {APPLICATIONS_DATA.map((sector, idx) => (
-              <Reveal key={sector.id} delayMs={(idx % 2) * 50}>
-                <article className="h-full flex flex-col rounded-2xl border border-slate-200 bg-white overflow-hidden hover:border-[#176B87]/50 transition-colors">
+              <Reveal key={sector.id} delayMs={(idx % 2) * 50} variant={idx % 2 === 0 ? 'left' : 'right'}>
+                <article className="group ee-card-lift h-full flex flex-col rounded-2xl border border-slate-200 bg-white overflow-hidden hover:border-[#176B87]/50 hover:shadow-md">
                   <div className="aspect-[16/10] overflow-hidden bg-[#102B3F] relative">
                     <img
                       src={sector.image}
@@ -305,7 +309,7 @@ export function ApplicationsProjectsAboutContact({
                       referrerPolicy="no-referrer"
                       loading="lazy"
                       decoding="async"
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#102B3F]/85 via-transparent to-transparent" />
                     <div className="absolute bottom-4 left-5 right-5 text-white">
@@ -367,7 +371,7 @@ export function ApplicationsProjectsAboutContact({
       </section>
 
       {/* 08. PROJECTS SECTION (Illustrative Engineering Portfolio) */}
-      <section id="projects" className="py-20 lg:py-28 bg-white border-b border-slate-200/80">
+      <section id="projects" className="perf-section py-20 lg:py-28 bg-white border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
             <div className="max-w-2xl">
@@ -413,8 +417,8 @@ export function ApplicationsProjectsAboutContact({
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
             {filteredProjects.map((project, idx) => (
-              <Reveal key={project.id} delayMs={idx * 35}>
-                <article className="group h-full flex flex-col rounded-2xl border border-slate-200 bg-white overflow-hidden hover:border-[#176B87]/50 hover:shadow-md transition-all duration-200">
+              <Reveal key={project.id} delayMs={idx * 35} variant="scale">
+                <article className="group ee-card-lift h-full flex flex-col rounded-2xl border border-slate-200 bg-white overflow-hidden hover:border-[#176B87]/50 hover:shadow-md">
                   <div className="aspect-[16/10] overflow-hidden bg-[#102B3F]">
                     <img
                       src={project.image}
@@ -471,11 +475,11 @@ export function ApplicationsProjectsAboutContact({
       </section>
 
       {/* 09. ABOUT SECTION */}
-      <section id="about" className="py-20 lg:py-28 bg-[#F4F7F8] border-b border-slate-200/80">
+      <section id="about" className="perf-section py-20 lg:py-28 bg-[#F4F7F8] border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch">
-            <Reveal className="lg:col-span-5">
-              <div className="h-full min-h-[340px] rounded-2xl overflow-hidden border border-slate-200 bg-[#102B3F]">
+            <Reveal className="lg:col-span-5" variant="left">
+              <div className="group h-full min-h-[340px] rounded-2xl overflow-hidden border border-slate-200 bg-[#102B3F]">
                 <img
                   src={MEDIA_REGISTRY.images.aboutEngineersSite}
                   alt="Environmental civil engineers reviewing technical site plans beside a lined water reservoir"
@@ -484,12 +488,12 @@ export function ApplicationsProjectsAboutContact({
                   referrerPolicy="no-referrer"
                   loading="lazy"
                   decoding="async"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
               </div>
             </Reveal>
 
-            <Reveal className="lg:col-span-7 flex flex-col justify-center" delayMs={60}>
+            <Reveal className="lg:col-span-7 flex flex-col justify-center" delayMs={60} variant="right">
               <p className="text-xs font-semibold tracking-wider text-[#176B87] uppercase">
                 About ENVIRO ENGINEERS
               </p>
@@ -571,7 +575,7 @@ export function ApplicationsProjectsAboutContact({
       </section>
 
       {/* 10. WHY CHOOSE ENVIRO ENGINEERS */}
-      <section id="why-us" className="py-20 lg:py-28 bg-white border-b border-slate-200/80">
+      <section id="why-us" className="perf-section py-20 lg:py-28 bg-white border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mb-12">
             <p className="text-xs font-semibold tracking-wider text-[#176B87] uppercase">
@@ -586,8 +590,8 @@ export function ApplicationsProjectsAboutContact({
             {WHY_ITEMS.map((item, idx) => {
               const Icon = item.icon;
               return (
-                <Reveal key={item.number} delayMs={idx * 35}>
-                  <div className="h-full p-6 rounded-xl border border-slate-200 bg-[#F4F7F8]/65 hover:border-[#176B87]/40 transition-colors">
+                <Reveal key={item.number} delayMs={idx * 35} variant="scale">
+                  <div className="ee-card-lift h-full p-6 rounded-xl border border-slate-200 bg-[#F4F7F8]/65 hover:border-[#176B87]/40 hover:shadow-sm">
                     <div className="flex items-center justify-between">
                       <span className="font-mono-tech text-xs font-semibold text-[#176B87]">
                         {item.number}
@@ -611,7 +615,7 @@ export function ApplicationsProjectsAboutContact({
       <UrduAndFaqSections />
 
       {/* 11. CONTACT & GOOGLE MAPS SECTION */}
-      <section id="contact" className="py-20 lg:py-28 bg-[#F4F7F8]">
+      <section id="contact" className="perf-section py-20 lg:py-28 bg-[#F4F7F8]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             {/* Left Column: Contact Introduction & Office Info */}
@@ -1197,7 +1201,7 @@ export function ApplicationsProjectsAboutContact({
           onClick={() => setActiveProject(null)}
         >
           <div
-            className="w-full max-w-3xl rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+            className="ee-modal-enter w-full max-w-3xl rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative h-56 bg-[#102B3F] shrink-0">

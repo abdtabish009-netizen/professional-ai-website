@@ -14,12 +14,23 @@ export function Navbar({ activeSection, onNavigateSection }: NavbarProps) {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 36);
+    let rafId = 0;
+    const updateScrolled = () => {
+      rafId = 0;
+      const next = window.scrollY > 36;
+      setScrolled((prev) => (prev === next ? prev : next));
     };
-    onScroll();
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateScrolled);
+      }
+    };
+    updateScrolled();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -126,7 +137,7 @@ export function Navbar({ activeSection, onNavigateSection }: NavbarProps) {
               href={SITE_CONFIG.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-mono-tech font-semibold whitespace-nowrap shrink-0 transition-all duration-200 ${
+              className={`hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-mono-tech font-semibold whitespace-nowrap shrink-0 transition-all duration-200 active:scale-[0.98] ${
                 isSolid
                   ? 'bg-white border border-slate-200 text-[#102B3F] hover:border-[#236B50] hover:text-[#236B50] shadow-xs'
                   : 'bg-[#138A8A] text-white hover:bg-[#176B87] border border-white/15'

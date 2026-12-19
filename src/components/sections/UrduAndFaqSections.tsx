@@ -10,6 +10,7 @@ import {
   Sprout,
   Waves,
 } from 'lucide-react';
+import { Reveal } from '../Reveal';
 import { HOME_FAQS } from '../../data/homeFaqs';
 import { SITE_CONFIG } from '../../data/siteConfig';
 
@@ -60,7 +61,7 @@ export function UrduAndFaqSections() {
         id="urdu-guide"
         lang="ur"
         dir="rtl"
-        className="py-20 lg:py-24 bg-[#F4F7F8] border-b border-slate-200/80 font-urdu"
+        className="perf-section py-20 lg:py-24 bg-[#F4F7F8] border-b border-slate-200/80 font-urdu"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mb-12">
@@ -78,23 +79,22 @@ export function UrduAndFaqSections() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {URDU_SERVICES.map((item) => {
+            {URDU_SERVICES.map((item, idx) => {
               const Icon = item.icon;
               return (
-                <article
-                  key={item.id}
-                  className="h-full p-6 rounded-2xl bg-white border border-slate-200 hover:border-[#176B87]/50 transition-colors"
-                >
-                  <div className="w-10 h-10 rounded-lg bg-[#F4F7F8] border border-slate-200 flex items-center justify-center text-[#176B87]">
-                    <Icon className="w-5 h-5" aria-hidden="true" />
-                  </div>
-                  <h3 className="mt-4 text-lg font-bold text-[#102B3F] leading-[1.6]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2.5 text-sm sm:text-base text-[#475569] leading-[1.95]">
-                    {item.body}
-                  </p>
-                </article>
+                <Reveal key={item.id} delayMs={(idx % 3) * 45}>
+                  <article className="ee-card-lift h-full p-6 rounded-2xl bg-white border border-slate-200 hover:border-[#176B87]/50 hover:shadow-md">
+                    <div className="w-10 h-10 rounded-lg bg-[#F4F7F8] border border-slate-200 flex items-center justify-center text-[#176B87]">
+                      <Icon className="w-5 h-5" aria-hidden="true" />
+                    </div>
+                    <h3 className="mt-4 text-lg font-bold text-[#102B3F] leading-[1.6]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2.5 text-sm sm:text-base text-[#475569] leading-[1.95]">
+                      {item.body}
+                    </p>
+                  </article>
+                </Reveal>
               );
             })}
           </div>
@@ -134,7 +134,7 @@ export function UrduAndFaqSections() {
       </section>
 
       {/* FREQUENTLY ASKED QUESTIONS (Synced 1:1 with FAQPage JSON-LD) */}
-      <section id="faq" className="py-20 lg:py-24 bg-white border-b border-slate-200/80">
+      <section id="faq" className="perf-section py-20 lg:py-24 bg-white border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
             <div className="max-w-3xl">
@@ -160,29 +160,28 @@ export function UrduAndFaqSections() {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {HOME_FAQS.map((faq, idx) => (
-              <article
-                key={faq.id}
-                className="p-6 rounded-2xl border border-slate-200 bg-[#F4F7F8]/55 flex flex-col justify-between space-y-4"
-              >
-                <div>
-                  <p className="font-mono-tech text-xs font-semibold text-[#176B87]">
-                    {String(idx + 1).padStart(2, '0')}
-                  </p>
-                  <h3 className="mt-2 font-display text-lg font-bold text-[#102B3F]">
-                    {faq.question}
-                  </h3>
-                  <p className="mt-2 text-sm text-[#475569] leading-relaxed">{faq.answer}</p>
-                </div>
+              <Reveal key={faq.id} delayMs={(idx % 2) * 50}>
+                <article className="ee-card-lift h-full p-6 rounded-2xl border border-slate-200 bg-[#F4F7F8]/55 hover:border-[#176B87]/45 hover:shadow-md flex flex-col justify-between space-y-4">
+                  <div>
+                    <p className="font-mono-tech text-xs font-semibold text-[#176B87]">
+                      {String(idx + 1).padStart(2, '0')}
+                    </p>
+                    <h3 className="mt-2 font-display text-lg font-bold text-[#102B3F]">
+                      {faq.question}
+                    </h3>
+                    <p className="mt-2 text-sm text-[#475569] leading-relaxed">{faq.answer}</p>
+                  </div>
 
-                <div
-                  lang="ur"
-                  dir="rtl"
-                  className="pt-4 border-t border-slate-200/80 font-urdu text-right"
-                >
-                  <p className="text-sm font-bold text-[#102B3F] leading-[1.7]">{faq.questionUr}</p>
-                  <p className="mt-1 text-sm text-[#475569] leading-[1.9]">{faq.answerUr}</p>
-                </div>
-              </article>
+                  <div
+                    lang="ur"
+                    dir="rtl"
+                    className="pt-4 border-t border-slate-200/80 font-urdu text-right"
+                  >
+                    <p className="text-sm font-bold text-[#102B3F] leading-[1.7]">{faq.questionUr}</p>
+                    <p className="mt-1 text-sm text-[#475569] leading-[1.9]">{faq.answerUr}</p>
+                  </div>
+                </article>
+              </Reveal>
             ))}
           </div>
         </div>
